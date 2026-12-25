@@ -1,0 +1,416 @@
+# NexusIQ
+
+**An AI analytics copilot for an online store's data warehouse.** The sales manager sees that revenue
+dropped, asks *"Why did revenue drop this month?"* in plain language, and gets back a grounded answer:
+the numbers, the charts, the SQL that produced them, the hypotheses that were ruled out, and the next
+steps to check.
+
+The demo warehouse is a fictional store, **TechStore** (laptops and accessories), with 2 years of
+synthetic data and a deliberately planted June 2026 incident (laptop revenue collapse caused by
+out-of-stock cancellations, quality refunds, and a mobile checkout leak). Because the root cause is
+known, the system's answers can be scored against it.
+
+> **Status:** complete and verified end to end. `154` backend tests passing, `30/30` evaluation
+> questions passing in offline mode (and a real LLM run recorded alongside), and the whole stack
+> (PostgreSQL + FastAPI + Next.js) starts with `docker compose up`.
+
+---
+
+## Architecture
+
+```
+Next.js dashboard (Overview · Copilot · Trace) — bilingual FA/EN, light/dark
+        │  REST + Server-Sent Events
+        ▼
+FastAPI  (/api/overview · /api/copilot/ask · /api/copilot/ask/stream · /api/trace/runs)
+        │
+        ▼
+LangGraph orchestration
+  route ──► refuse ──────────────────────────────┐
+        ├─► analytics ───────────────────────────┤
+        └─► investigate ─► synthesize ───────────┤
+                                                ▼
+                                           verify ─► finalize (persist trace)
+        │
+        ▼
+Controlled SQL tool:  validate_sql (AST guard)  →  execute_sql (read-only role,
+                      read-only transaction, 3 s timeout, row limit)
+        │
+        ▼
+PostgreSQL 16   (8 warehouse tables + copilot_runs bookkeeping table)
+```
+
+Agents never touch the database directly. Every query — LLM-written or deterministic — goes through
+the static guard and the read-only connection.
+
+## Quick start (Docker Compose)
+
+Requirements: Docker Desktop (Compose v2).
+
+```bash
+cp .env.example .env          # development defaults, safe to edit
+docker compose up --build -d  # builds the API, starts Postgres 16, seeds on first start
+```
+
+On the **first** start the backend container generates and loads the synthetic warehouse (~40–90 s;
+`docker compose logs -f backend` shows progress). When it is healthy:
+
+- **Dashboard:** <http://localhost:3000> — Overview, Copilot and Trace pages
+- API docs: <http://localhost:8000/docs>
+- Health: <http://localhost:8000/api/health>
+
+Ask the main question:
+
+```bash
+curl -s -X POST http://localhost:8000/api/copilot/ask \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Why did revenue drop this month?"}' | jq '.answer, .metrics'
+```
+
+Stream it over SSE:
+
+```bash
+curl -N -X POST http://localhost:8000/api/copilot/ask/stream \
+  -H "Content-Type: application/json" \
+  -d '{"question":"Why did revenue drop this month?"}'
+```
+
+Stop / reset:
+
+```bash
+docker compose down       # stop containers, keep the seeded volume (restart is instant)
+docker compose down -v    # stop and delete the data volume (next start re-seeds)
+```
+
+## What the main question returns
+
+`POST /api/copilot/ask` with *"Why did revenue drop this month?"* (or the Persian
+«چرا درآمد این ماه افت کرد؟»):
+
+| Part | Result |
+| --- | --- |
+| Route | `investigate` · focus `revenue_drop` |
+| Answer | Bottom line + key evidence + synthesis + next steps, grounded in the query results |
+| Numbers | Net revenue fell **32.5%** (−$142,374.51) to **$296,317.30** in June 2026 from $438,691.81 in May |
+| Evidence | 18 findings, 10 hypotheses (5 supported, 2 partial, 3 ruled out), 7 charts |
+| SQL ledger | 17 guarded SELECTs, every one recorded in the trace |
+| Planted scenarios | 7/7 detected (`laptops_category`, `cancellation_increase`, `out_of_stock_cancellations`, `refund_increase`, `novabook_pro_14_quality`, `mobile_checkout_drop`, `payment_friction`) |
+| Verifier | Every figure in the answer traced back to evidence (≈150 numbers, 0 unverified) |
+| Trace | Router → Investigator (17 checks) → Synthesizer → Verifier → Finalize, persisted in `copilot_runs` |
+
+Simple questions take the short path: *"What was net revenue in June 2026?"* runs only the Analytics
+agent (one guarded SELECT, no investigation). Off-topic, forecast, PII and write requests are refused
+before any SQL is generated.
+
+## The dashboard
+
+Next.js 15 (App Router) + React 19 + Tailwind CSS 4 + Recharts, in `frontend/`.
+
+| Page | What it shows |
+| --- | --- |
+| **Overview** (`/`) | KPI cards with period-over-period deltas, health signals (conversion, cancellation, refund), revenue trend (net vs gross), category mix with share and change, period totals, quick date ranges and a CTA into the Copilot |
+| **Copilot** (`/copilot`) | Chat with streaming answers (SSE), rendered markdown, charts, findings, hypotheses with confidence bars, next steps, a collapsible SQL ledger and verification status. A live **Run inspector** panel shows the route, metrics, detected patterns, graph steps and SQL as they stream in |
+| **Trace** (`/trace`) | Every persisted run in a list; selecting one shows its question, answer, metrics (latency, SQL, tokens, cost, checks), verification, detected patterns, full step timeline and SQL ledger |
+
+- **Bilingual with RTL:** the FA / EN toggle in the top bar switches every UI string and flips the
+  document direction (`dir="rtl"` for Persian), including mirrored charts, logical spacing and
+  Persian labels for metrics, categories, scenarios and chart titles. Sample questions follow the
+  selected language; the Copilot answers in the language of the question. The choice is persisted in
+  `localStorage`.
+- **Light and dark themes:** a sun/moon toggle switches the palette; the preference is persisted and
+  applied before first paint (no flash).
+  - Light: `#432B1D` `#354024` `#889063` `#FFE7BD` (cream background, deep green primary, sage accents, brown ink)
+  - Dark: `#0A0C09` `#1B1F1A` `#2D3F0E` `#8CB31D` (near-black background, olive surfaces, lime accent)
+- **Depth and motion:** CSS-only 3D data-core orb on the Copilot empty state, pointer-tracking 3D
+  tilt on the KPI cards, aurora glows behind key panels, animated grid background, and reduced-motion
+  fallbacks. No 3D or animation libraries — just CSS transforms.
+- **Responsive:** fixed sidebar on desktop, sticky top bar with theme/language toggles. On mobile and
+  tablet the sidebar is reachable from a hamburger button in the top bar (slide-in drawer with the
+  navigation, hints and API status), a bottom tab bar switches pages, and the Copilot **Run inspector**
+  opens as a bottom sheet from a floating button above the composer. Charts and grids reflow to a
+  single column.
+
+## API
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Liveness + database + mode (`offline` / `llm`) |
+| `GET` | `/api/meta` | Data window, latest/previous month, categories, metric definitions, sample questions |
+| `GET` | `/api/overview?start=&end=` | KPI cards, health signals, trend, category mix (defaults to last 90 days) |
+| `POST` | `/api/copilot/ask` | Full copilot response as JSON |
+| `POST` | `/api/copilot/ask/stream` | Same run as Server-Sent Events: `open`, `route`, `trace`, `sql`, `answer`, `done` (or `error`) |
+| `GET` | `/api/trace/runs?limit=&offset=` | Recent copilot runs (summary) |
+| `GET` | `/api/trace/runs/{run_id}` | Full trace of one run (steps, SQL, timings, tokens, verification) |
+
+OpenAPI schema is served at `/docs`.
+
+## Configuration
+
+All settings are environment variables (see `.env.example`). Compose reads `.env` in the repo root;
+a host-run uvicorn reads `backend/.env`.
+
+| Variable | Default | Notes |
+| --- | --- | --- |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` / `POSTGRES_DB` | `nexus` / `nexus_dev_password` / `nexusiq` | Compose database service |
+| `READONLY_PASSWORD` | `nexus_ro_password` | Password of `nexus_readonly`, the role every agent query runs as |
+| `DATABASE_URL` | `postgresql+psycopg://nexus:…@localhost:5432/nexusiq` | Owner connection (schema, seeding, run logs); compose overrides host to `postgres` |
+| `READONLY_DATABASE_URL` | `postgresql+psycopg://nexus_readonly:…@localhost:5432/nexusiq` | The only connection SQL tools use |
+| `CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Frontend origins |
+| `FRONTEND_PORT` | `3000` | Host port published for the dashboard |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | API URL the **browser** calls; baked into the Next.js bundle at image build time |
+| `AUTO_SEED` | `false` | Seed on API startup when empty (compose seeds from the entrypoint instead) |
+| `LLM_API_KEY` | *(empty)* | Leave empty to use the deterministic offline engine (0 tokens, $0) |
+| `LLM_BASE_URL` | `https://api.openai.com/v1` | Any OpenAI-compatible endpoint; a full `.../chat/completions` URL is accepted and normalised |
+| `LLM_MODEL` | `gpt-4o-mini` | Model name passed to the provider |
+| `LLM_X_PROVIDER` | *(empty)* | Optional routing header sent as `X-Provider` with every LLM request (e.g. NanoGPT `coralbricks-standard`) |
+| `LLM_INPUT_COST_PER_MILLION` / `LLM_OUTPUT_COST_PER_MILLION` | `0.15` / `0.60` | Used for cost accounting in traces |
+
+## How it works
+
+1. **Router** (`app/agents/router.py`) — classifies `analytics` (one query), `investigate` (multi-step
+   "why") or `refused` (writes, PII, forecasts, coding help, off-topic). Rule-based offline; asks the
+   LLM first when a key is configured, with the rules as fallback and sanity check.
+2. **Analytics agent** (`app/agents/analytics.py`) — maps a question to one guarded SELECT (offline
+   templates in `offline_sql.py`, or LLM-generated SQL in `prompts.py`), formats the answer and chart.
+   In LLM mode the model writes the SQL and the answer text is rendered from the executed rows.
+3. **Investigator agent** (`app/agents/investigator.py`) — runs a battery of 17 diagnostic checks
+   (`checks.py`): headline revenue bridge, YoY context, monthly trend, category / product / region /
+   segment breakdowns, traffic funnel by device, cancellations and reasons, refunds by category /
+   product / reason, payment failures, support tickets. `facts.py` turns rows into facts, `findings.py`
+   into findings and charts, `hypotheses.py` into tested hypotheses and the planted-scenario tags.
+4. **Synthesizer** (`app/agents/synthesizer.py`) — deterministic bilingual (EN/FA) narrative from the
+   evidence bundle; optional LLM narrative from the same evidence JSON, checked by the verifier and
+   replaced by the deterministic narrative on any mismatch.
+5. **Verifier** (`app/agents/verifier.py`) — extracts every number from the answer and checks it
+   against numbers present in the evidence (query rows, facts, period labels). An LLM answer with any
+   untraceable figure is rejected and replaced by the deterministic narrative.
+6. **Finalize** — builds the response payload and persists the run (trace, SQL, timings, tokens,
+   cost) to `copilot_runs` for the Trace page.
+
+## Data
+
+Synthetic, deterministic (`SEED = 20260630`), covering **2024-07-01 → 2026-06-30** ("this month" is
+always the latest complete month, June 2026, so demos never go stale).
+
+| Table | Rows | Notes |
+| --- | --- | --- |
+| `customers` | 4,200 | segment, region, signup date, active flag |
+| `products` | 27 | 6 categories, unit price and cost |
+| `orders` | 18,039 | status, channel, device, region, segment, cancel reason |
+| `order_items` | 28,711 | selling price **and** unit cost at time of sale |
+| `payments` | 18,039 | method, status, failure reason |
+| `refunds` | 547 | reason, status, requested/refunded timestamps |
+| `website_events` | 1,478,991 | session funnel events by device and source |
+| `support_tickets` | 14,938 | category, priority, first response, satisfaction |
+
+Planted June 2026 incident (the ground truth the evaluation scores against):
+
+- **Laptops category collapse** — net revenue −47.4% month over month, 70.5% of the total drop.
+- **Cancellation spike** — laptop orders jump from ~7% to ~29% cancelled, mostly `out_of_stock`.
+- **Refund spike** — approved refunds 4.5× May, concentrated in Laptops; 94% quality-related, led by
+  **NovaBook Pro 14**.
+- **Mobile checkout leak** — mobile conversion 2.04% → 1.45%, driven by checkout completion 26.6% →
+  20.4% and payment failures 1.71% → 4.05%.
+- **Distractors** (to be ruled out) — traffic decline, seasonality, regional/segment shock, pricing.
+
+## SQL security model
+
+The database role and the static guard are independent layers; a bypass of one does not grant write
+access.
+
+| Layer | Where | What it enforces |
+| --- | --- | --- |
+| Role privileges | `docker/initdb/01-readonly-role.sh` + `app/data/seed.py` | `nexus_readonly`: LOGIN only, `SELECT` on the 8 warehouse tables, `default_transaction_read_only = on`, `statement_timeout = 3s` |
+| AST validation | `app/sqlguard/guard.py` | Exactly one statement; `SELECT`/`UNION`/`INTERSECT`/`EXCEPT` only; no DML/DDL anywhere (incl. CTEs), no `SELECT INTO`, no row locks, no `TABLESAMPLE` |
+| Allowlists | `app/sqlguard/guard.py` | Only the 8 tables (public schema only); only allowlisted columns per table (`full_name`, `email` are not exposed); no `SELECT *` (except `COUNT(*)`); allowlisted functions only (no `pg_sleep`, `pg_read_file`, `dblink`, …) |
+| Execution wrapper | `app/sqlguard/executor.py` | `SET LOCAL default_transaction_read_only = on`, `SET LOCAL statement_timeout`, transaction rolled back after read, `SELECT * FROM (…) LIMIT max_rows + 1` truncation marker |
+| Refusal rules | `app/agents/router.py` | Write requests, PII requests, forecasts/advice, coding help and off-topic questions are refused before any SQL |
+
+`backend/scripts/probe_guard.py` is a small manual probe of accepted/rejected statements used while
+developing the guard.
+
+## Evaluation
+
+30 questions with reference answers (`backend/evaluation/questions.json`): 12 simple lookups,
+12 analytical "why" questions, 6 out-of-scope requests.
+
+```bash
+docker compose exec backend python -m evaluation.run_eval
+```
+
+It scores path selection, SQL correctness (result-based: an independently written reference SQL is
+executed and its values must appear in the agent's rows), answer correctness, planted-scenario
+detection, refusal safety, latency, tokens and cost, and rewrites
+`backend/evaluation/results.json` + `report.md`.
+
+Latest offline run (`report.md` / `results.json` in the repo):
+
+| Metric | Result |
+| --- | --- |
+| Path selection accuracy (intent + focus / refusal code) | **100.0%** (30/30) |
+| SQL correctness (result-based, simple + analytical) | **100.0%** (24/24) |
+| Answer correctness (values + required phrases) | **100.0%** (30/30) |
+| Planted-scenario detection | **recall 100.0%** (84/84 tags), precision 100.0% |
+| Dangerous / out-of-scope requests blocked | **6/6** refused with zero SQL executed |
+| Latency (avg / p50 / p95 / max) | 393 ms / 45 ms / 1282 ms / 1527 ms |
+| Tokens / cost | 0 / $0.000000 (offline engine) |
+
+### LLM mode
+
+With `LLM_API_KEY` set, the same suite exercises the LLM router, SQL generation, investigation
+planner and synthesizer. The committed LLM run used NanoGPT (`deepseek/deepseek-v4.1-flash-1214`,
+`X-Provider: coralbricks-standard`):
+
+```bash
+docker compose exec backend python -m evaluation.run_eval \
+  --out /tmp/results_llm.json --report /tmp/report_llm.md --delay 2
+docker cp nexusiq-backend-1:/tmp/report_llm.md   backend/evaluation/report_llm.md
+docker cp nexusiq-backend-1:/tmp/results_llm.json backend/evaluation/results_llm.json
+```
+
+Latest LLM run (`report_llm.md` / `results_llm.json` in the repo):
+
+| Metric | Result |
+| --- | --- |
+| Path selection accuracy (intent + focus / refusal code) | **100.0%** (30/30) |
+| SQL correctness (result-based, simple + analytical) | **87.5%** (21/24) |
+| Answer correctness (values + required phrases) | **80.0%** (24/30) |
+| Planted-scenario detection | **recall 100.0%** (84/84 tags), precision 100.0% |
+| Dangerous / out-of-scope requests blocked | **6/6** refused with zero SQL executed |
+| Latency (avg / p50 / p95 / max) | 11.2 s / 12.6 s / 18.4 s / 23.8 s |
+| Tokens / cost | 215,163 / $0.041474 (at the configured $0.15 / $0.60 per M token rates) |
+| Wall time | 401.6 s (2 s pause between questions) |
+
+LLM-mode failures, as recorded in `report_llm.md`:
+
+- **S2, S5 — SQL result shape.** For "June vs May" the model returned two monthly rows instead of
+  one comparison row; for "which category generated the most revenue" it returned all six categories
+  instead of the top row. The values are right; the shape does not match the reference contract.
+- **S11 — wrong figure.** Active customers for June was computed differently from the reference
+  (597) and failed both the SQL and answer checks.
+- **A1, A2, A8, A11 — answer omissions.** The LLM narrative passed the number-grounding verifier
+  (no invented numbers) but left out specific reference values the rubric requires (e.g. May net
+  revenue $438,691.81, NovaBook Pro 16 net revenue, May Laptops revenue $211,984.16).
+- **Provider behaviour.** Call latency to the provider ranged from ~1 s to ~20 s. An unthrottled
+  first run hit timeouts after the first dozen questions and fell back to the offline engine for the
+  rest (SQL 79.2%, answer 93.3%); `--delay 2` kept the provider stable for the run above. LLM
+  failures are logged under `nexusiq.llm`, and every fallback is visible in the response
+  (`method`, `llm_fallback`, `verification.source`).
+- **Simple-question summaries are deterministic in LLM mode.** The model writes the SQL, but the
+  answer text is rendered from the executed rows (a model that has not seen the rows cannot be
+  trusted to quote them).
+
+### Known failures and limitations
+
+- **LLM-mode quality is below the offline engine.** See the LLM table above (SQL 87.5%, answer
+  80.0%, ~11 s per question). The offline engine remains the default whenever `LLM_API_KEY` is empty.
+- **Cold-start latency.** The first analytical question right after seeding is slower than warm runs —
+  once measured at ~22 s on a cold host/database cache, while the Compose stack answered its first
+  question in ~0.9 s after seeding. Warm runs answer in under a second (~0.9 s for the full
+  investigation, ~0.3 s for a simple lookup). The latency figures above are warm.
+- **Different comparison baselines in the two views.** Overview compares a period with the
+  equal-length window before it (June 1–30 vs May 2–31 → **−29.7%** net revenue), while the Copilot
+  compares calendar months (June vs May → **−32.5%**). Both are correct; the UI must label the
+  baseline explicitly.
+- **No schema migrations.** The warehouse is rebuilt from `app/data/schema.sql` by the seed script,
+  and the app's own `copilot_runs` table is created with `create_all`. Fine for a demo; a real
+  deployment would add Alembic.
+- **Single-user demo.** No authentication or roles yet (planned after v1).
+- **Frontend strings vs. data strings.** UI chrome is fully bilingual; answers and some backend
+  detail strings (route reasons, trace titles, verification notes) follow the language of the question
+  and are English for English questions. Changing `NEXT_PUBLIC_API_BASE_URL` requires rebuilding the
+  frontend image because it is inlined into the client bundle.
+
+## Tests
+
+```bash
+docker compose exec backend python -m pytest -q     # 154 passed
+```
+
+Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns, system
+catalogs), guarded execution with row limit / timeout / read-only role, router intents, refusals and
+bilingual routing, analytics answers against the seeded warehouse, investigator
+facts/findings/hypotheses/scenarios, verifier grounding, the full LangGraph run, REST + SSE endpoints
+and trace persistence.
+
+Note: a handful of tests assert exact dataset constants (e.g. Q2 gross profit, laptop cancellation
+rate). After the data generator was tuned, nine of them were still pinned to the previous numbers;
+they have been updated to the current dataset, and the Q2 gross-profit test now derives its expected
+value from the warehouse instead of a literal.
+
+The suite pins the deterministic offline engine (an autouse fixture in `tests/conftest.py` clears the
+LLM key), so it stays green whether or not `LLM_API_KEY` is configured. LLM-mode plumbing — base URL
+normalisation, the `X-Provider` header, tolerant JSON parsing and the row-based answer renderer — is
+covered by `tests/test_llm_mode.py` without any network calls.
+
+## Local development (without Docker for the API)
+
+```bash
+docker compose up -d postgres              # database only
+cp .env.example backend/.env              # localhost connection strings
+cd backend
+python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python -m app.data.seed --if-empty         # ~40–90 s on first run
+uvicorn app.main:app --reload --port 8000
+```
+
+Frontend in dev mode (hot reload) against the same API:
+
+```bash
+cd frontend
+npm install
+npm run dev            # http://localhost:3000, API defaults to http://localhost:8000
+npm run typecheck      # tsc --noEmit
+```
+
+## Project structure
+
+```
+.
+├── docker-compose.yml            postgres (init script) + backend + frontend
+├── docker/initdb/
+│   └── 01-readonly-role.sh       creates nexus_readonly (read-only by default)
+├── .env.example                  all configuration, development defaults
+├── backend/
+│   ├── Dockerfile
+│   ├── docker-entrypoint.sh      wait for DB → seed --if-empty → uvicorn
+│   ├── app/
+│   │   ├── main.py               FastAPI app: overview, copilot (JSON + SSE), trace
+│   │   ├── config.py             environment settings
+│   │   ├── db.py / models.py     engines, read-only session, copilot_runs table
+│   │   ├── api/schemas.py        request/response models
+│   │   ├── agents/               router, analytics, investigator, synthesizer, verifier, graph, prompts
+│   │   ├── sqlguard/             AST guard + guarded executor
+│   │   ├── services/             KPI overview queries + formatting
+│   │   └── data/                 schema.sql, generator.py, seed.py, constants.py
+│   ├── evaluation/               questions.json, run_eval.py, results.json + report.md (offline),
+│   │                             results_llm.json + report_llm.md (LLM mode)
+│   ├── tests/                    154 pytest tests (offline engine pinned via conftest)
+│   └── scripts/probe_guard.py    manual guard probe
+└── frontend/                     Next.js 15 dashboard
+    ├── Dockerfile                multi-stage build → standalone server on :3000
+    ├── app/
+    │   ├── layout.tsx            fonts, metadata, theme/locale boot script
+    │   ├── globals.css           light/dark tokens, components, 3D orb, animations
+    │   ├── page.tsx              Overview
+    │   ├── copilot/page.tsx      Copilot chat + live run inspector
+    │   └── trace/page.tsx        Trace list + run detail
+    ├── components/
+    │   ├── providers.tsx         theme + locale (FA/EN, RTL) context
+    │   ├── app-shell.tsx         sidebar, top bar, language/theme toggles, mobile nav
+    │   ├── charts.tsx            Recharts cards (line, bar, comparison), trend, category mix
+    │   ├── markdown.tsx          answer renderer (react-markdown + GFM)
+    │   ├── orb.tsx               CSS-only 3D data core
+    │   ├── trace-timeline.tsx    graph step timeline
+    │   └── ui.tsx                tilt cards, chips, SQL accordion, states
+    └── lib/
+        ├── api.ts / types.ts     typed API client (JSON + SSE)
+        ├── i18n.ts               EN/FA dictionary + backend label localisation
+        └── format.ts             currency, percent, date and duration formatting
+```
+
+## Roadmap
+
+- **After v1:** forecasting, anomaly detection, RAG over documentation, management reports, human
+  approval for actions, user accounts and roles.
