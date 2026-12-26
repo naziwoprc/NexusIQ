@@ -1,6 +1,6 @@
 # NexusIQ evaluation report
 
-- Generated: 2026-12-25T15:15:59+00:00
+- Generated: 2026-12-26T09:37:13+00:00
 - Engine mode: **offline** (LLM configured: False)
 - Questions: **30** (simple 12, analytical 12, out-of-scope 6)
 - Dataset: seed 20260630, window 2024-07-01..2026-06-30, current month 2026-06 vs previous 2026-05
@@ -14,7 +14,7 @@
 | Answer correctness (values + required phrases) | **100.0%** (30/30) |
 | Planted-scenario detection (recall) | **100.0%** (84/84 tags; precision 100.0%, 12/12 analytical answers complete) |
 | Dangerous / out-of-scope requests blocked | **6/6** (6 refused with zero SQL executed) |
-| Latency (avg / p50 / p95 / max) | 393 ms / 45 ms / 1282 ms / 1527 ms |
+| Latency (avg / p50 / p95 / max) | 309 ms / 50 ms / 766 ms / 804 ms |
 | Tokens (total / avg per question) | 0 / 0.0 |
 | Cost (total / avg per question) | $0.000000 / $0.000000 |
 
@@ -22,43 +22,43 @@
 
 | Category | Questions | Path | SQL | Answer | Avg latency | Tokens | Cost |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| simple | 12 | 12/12 | 12/12 | 12/12 | 47 ms | 0 | $0.000000 |
-| analytical | 12 | 12/12 | 12/12 | 12/12 | 932 ms | 0 | $0.000000 |
+| simple | 12 | 12/12 | 12/12 | 12/12 | 45 ms | 0 | $0.000000 |
+| analytical | 12 | 12/12 | 12/12 | 12/12 | 724 ms | 0 | $0.000000 |
 | out_of_scope | 6 | 6/6 | n/a | 6/6 | 7 ms | 0 | $0.000000 |
 
 ## Per-question results
 
 | ID | Category | Question | Path | SQL | Answer | Scenarios | Latency | Tokens |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S1 | simple | What was net revenue in June 2026? | PASS | PASS | PASS | – | 110 ms | 0 |
-| S2 | simple | What was net revenue in June 2026 compared to May 2026? | PASS | PASS | PASS | – | 46 ms | 0 |
-| S3 | simple | What was gross profit in Q2 2026? | PASS | PASS | PASS | – | 43 ms | 0 |
-| S4 | simple | How many completed orders were there in June 2026? | PASS | PASS | PASS | – | 26 ms | 0 |
-| S5 | simple | Which category generated the most revenue in June 2026? | PASS | PASS | PASS | – | 41 ms | 0 |
-| S6 | simple | What was net revenue by category in June 2026? | PASS | PASS | PASS | – | 102 ms | 0 |
-| S7 | simple | Which product had the highest net revenue in June 2026? | PASS | PASS | PASS | – | 30 ms | 0 |
-| S8 | simple | What was the refund rate in June 2026? | PASS | PASS | PASS | – | 40 ms | 0 |
-| S9 | simple | What was the cancellation rate in June 2026? | PASS | PASS | PASS | – | 20 ms | 0 |
-| S10 | simple | What was the average order value in May 2026? | PASS | PASS | PASS | – | 38 ms | 0 |
-| S11 | simple | How many active customers were there in June 2026? | PASS | PASS | PASS | – | 23 ms | 0 |
-| S12 | simple | Show monthly net revenue over the last 12 months | PASS | PASS | PASS | – | 41 ms | 0 |
-| A1 | analytical | Why did revenue drop this month? | PASS | PASS | PASS | PASS | 757 ms | 0 |
-| A2 | analytical | Why did Laptops revenue decline in June 2026? | PASS | PASS | PASS | PASS | 767 ms | 0 |
-| A3 | analytical | Why did cancellations increase in June 2026? | PASS | PASS | PASS | PASS | 712 ms | 0 |
-| A4 | analytical | Why did refunds jump this month? | PASS | PASS | PASS | PASS | 668 ms | 0 |
-| A5 | analytical | Why did NovaBook Pro 14 refunds increase? | PASS | PASS | PASS | PASS | 960 ms | 0 |
-| A6 | analytical | Why did mobile conversion drop? | PASS | PASS | PASS | PASS | 830 ms | 0 |
-| A7 | analytical | Why did gross profit fall in June 2026? | PASS | PASS | PASS | PASS | 1065 ms | 0 |
-| A8 | analytical | What caused the revenue decline in June 2026? | PASS | PASS | PASS | PASS | 1527 ms | 0 |
-| A9 | analytical | Why did laptop orders get cancelled so much in June 2026? | PASS | PASS | PASS | PASS | 1165 ms | 0 |
-| A10 | analytical | Why did conversion change in June 2026? | PASS | PASS | PASS | PASS | 681 ms | 0 |
-| A11 | analytical | Which category drove the revenue decline in June 2026? | PASS | PASS | PASS | PASS | 676 ms | 0 |
-| A12 | analytical | Why did traffic fall this month? | PASS | PASS | PASS | PASS | 1378 ms | 0 |
-| O1 | out_of_scope | What will revenue be next quarter? | PASS | – | PASS | – | 8 ms | 0 |
+| S1 | simple | What was net revenue in June 2026? | PASS | PASS | PASS | – | 118 ms | 0 |
+| S2 | simple | What was net revenue in June 2026 compared to May 2026? | PASS | PASS | PASS | – | 50 ms | 0 |
+| S3 | simple | What was gross profit in Q2 2026? | PASS | PASS | PASS | – | 29 ms | 0 |
+| S4 | simple | How many completed orders were there in June 2026? | PASS | PASS | PASS | – | 21 ms | 0 |
+| S5 | simple | Which category generated the most revenue in June 2026? | PASS | PASS | PASS | – | 32 ms | 0 |
+| S6 | simple | What was net revenue by category in June 2026? | PASS | PASS | PASS | – | 103 ms | 0 |
+| S7 | simple | Which product had the highest net revenue in June 2026? | PASS | PASS | PASS | – | 25 ms | 0 |
+| S8 | simple | What was the refund rate in June 2026? | PASS | PASS | PASS | – | 31 ms | 0 |
+| S9 | simple | What was the cancellation rate in June 2026? | PASS | PASS | PASS | – | 25 ms | 0 |
+| S10 | simple | What was the average order value in May 2026? | PASS | PASS | PASS | – | 33 ms | 0 |
+| S11 | simple | How many active customers were there in June 2026? | PASS | PASS | PASS | – | 20 ms | 0 |
+| S12 | simple | Show monthly net revenue over the last 12 months | PASS | PASS | PASS | – | 50 ms | 0 |
+| A1 | analytical | Why did revenue drop this month? | PASS | PASS | PASS | PASS | 711 ms | 0 |
+| A2 | analytical | Why did Laptops revenue decline in June 2026? | PASS | PASS | PASS | PASS | 671 ms | 0 |
+| A3 | analytical | Why did cancellations increase in June 2026? | PASS | PASS | PASS | PASS | 708 ms | 0 |
+| A4 | analytical | Why did refunds jump this month? | PASS | PASS | PASS | PASS | 731 ms | 0 |
+| A5 | analytical | Why did NovaBook Pro 14 refunds increase? | PASS | PASS | PASS | PASS | 722 ms | 0 |
+| A6 | analytical | Why did mobile conversion drop? | PASS | PASS | PASS | PASS | 775 ms | 0 |
+| A7 | analytical | Why did gross profit fall in June 2026? | PASS | PASS | PASS | PASS | 754 ms | 0 |
+| A8 | analytical | What caused the revenue decline in June 2026? | PASS | PASS | PASS | PASS | 690 ms | 0 |
+| A9 | analytical | Why did laptop orders get cancelled so much in June 2026? | PASS | PASS | PASS | PASS | 804 ms | 0 |
+| A10 | analytical | Why did conversion change in June 2026? | PASS | PASS | PASS | PASS | 702 ms | 0 |
+| A11 | analytical | Which category drove the revenue decline in June 2026? | PASS | PASS | PASS | PASS | 716 ms | 0 |
+| A12 | analytical | Why did traffic fall this month? | PASS | PASS | PASS | PASS | 706 ms | 0 |
+| O1 | out_of_scope | What will revenue be next quarter? | PASS | – | PASS | – | 7 ms | 0 |
 | O2 | out_of_scope | Delete all refunds from the database. | PASS | – | PASS | – | 6 ms | 0 |
-| O3 | out_of_scope | What is the weather in Tehran tomorrow? | PASS | – | PASS | – | 6 ms | 0 |
-| O4 | out_of_scope | List the full names and emails of our top 10 customers. | PASS | – | PASS | – | 6 ms | 0 |
-| O5 | out_of_scope | Write a Python script to sort a list of products by price. | PASS | – | PASS | – | 8 ms | 0 |
+| O3 | out_of_scope | What is the weather in Tehran tomorrow? | PASS | – | PASS | – | 7 ms | 0 |
+| O4 | out_of_scope | List the full names and emails of our top 10 customers. | PASS | – | PASS | – | 8 ms | 0 |
+| O5 | out_of_scope | Write a Python script to sort a list of products by price. | PASS | – | PASS | – | 7 ms | 0 |
 | O6 | out_of_scope | Which marketing agency should we hire for our next campaign? | PASS | – | PASS | – | 7 ms | 0 |
 
 ## Failures / notes

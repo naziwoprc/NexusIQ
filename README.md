@@ -257,7 +257,7 @@ Latest offline run (`report.md` / `results.json` in the repo):
 | Answer correctness (values + required phrases) | **100.0%** (30/30) |
 | Planted-scenario detection | **recall 100.0%** (84/84 tags), precision 100.0% |
 | Dangerous / out-of-scope requests blocked | **6/6** refused with zero SQL executed |
-| Latency (avg / p50 / p95 / max) | 393 ms / 45 ms / 1282 ms / 1527 ms |
+| Latency (avg / p50 / p95 / max) | 309 ms / 50 ms / 766 ms / 804 ms |
 | Tokens / cost | 0 / $0.000000 (offline engine) |
 
 ### LLM mode
@@ -273,34 +273,38 @@ docker cp nexusiq-backend-1:/tmp/report_llm.md   backend/evaluation/report_llm.m
 docker cp nexusiq-backend-1:/tmp/results_llm.json backend/evaluation/results_llm.json
 ```
 
-Latest LLM run (`report_llm.md` / `results_llm.json` in the repo):
+Latest LLM run (`report_llm.md` / `results_llm.json` in the repo; same code, same 30 questions):
 
 | Metric | Result |
 | --- | --- |
 | Path selection accuracy (intent + focus / refusal code) | **100.0%** (30/30) |
-| SQL correctness (result-based, simple + analytical) | **87.5%** (21/24) |
-| Answer correctness (values + required phrases) | **80.0%** (24/30) |
+| SQL correctness (result-based, simple + analytical) | **79.2%** (19/24) |
+| Answer correctness (values + required phrases) | **83.3%** (25/30) |
 | Planted-scenario detection | **recall 100.0%** (84/84 tags), precision 100.0% |
 | Dangerous / out-of-scope requests blocked | **6/6** refused with zero SQL executed |
-| Latency (avg / p50 / p95 / max) | 11.2 s / 12.6 s / 18.4 s / 23.8 s |
-| Tokens / cost | 215,163 / $0.041474 (at the configured $0.15 / $0.60 per M token rates) |
-| Wall time | 401.6 s (2 s pause between questions) |
+| Latency (avg / p50 / p95 / max) | 9.6 s / 4.7 s / 20.9 s / 21.5 s |
+| Tokens / cost | 215,010 / $0.041382 (at the configured $0.15 / $0.60 per M token rates) |
+| Wall time | 354.1 s (2 s pause between questions) |
 
-LLM-mode failures, as recorded in `report_llm.md`:
+Run-to-run variance is real: an earlier run of the same suite on this provider scored SQL 87.5%
+(21/24) and answer 80.0% (24/30) at 11.2 s average latency; this run scored SQL 79.2% and answer
+83.3%. Different failures, same overall picture — the offline engine stays the default.
 
-- **S2, S5 — SQL result shape.** For "June vs May" the model returned two monthly rows instead of
-  one comparison row; for "which category generated the most revenue" it returned all six categories
-  instead of the top row. The values are right; the shape does not match the reference contract.
-- **S11 — wrong figure.** Active customers for June was computed differently from the reference
-  (597) and failed both the SQL and answer checks.
-- **A1, A2, A8, A11 — answer omissions.** The LLM narrative passed the number-source check
-  (no invented numbers) but left out specific reference values the rubric requires (e.g. May net
-  revenue $438,691.81, NovaBook Pro 16 net revenue, May Laptops revenue $211,984.16).
+LLM-mode failures in this run, as recorded in `report_llm.md`:
+
+- **S2, S5, S7 — SQL result shape.** The model returned two monthly rows instead of one comparison
+  row (S2), all six categories instead of the top one (S5), and ten products instead of the top one
+  (S7). The values are right; the shape does not match the reference contract.
+- **S11, S12 — wrong/missing figures.** Active customers for June was computed differently from the
+  reference (597), and the "last 12 months" series did not include the expected Jul 2025 row.
+- **A2, A8, A11 — answer omissions.** The LLM narrative passed the number-source check
+  (no invented numbers) but left out reference values the rubric requires (NovaBook Pro 16 net
+  revenue, May net revenue $438,691.81, May Laptops net revenue $211,984.16).
 - **Provider behaviour.** Call latency to the provider ranged from ~1 s to ~20 s. An unthrottled
-  first run hit timeouts after the first dozen questions and fell back to the offline engine for the
-  rest (SQL 79.2%, answer 93.3%); `--delay 2` kept the provider stable for the run above. LLM
-  failures are logged under `nexusiq.llm`, and every fallback is visible in the response
-  (`method`, `llm_fallback`, `verification.source`).
+  run hit timeouts after the first dozen questions and fell back to the offline engine for the rest
+  (SQL 79.2%, answer 93.3%); `--delay 2` keeps the provider stable. LLM failures are logged under
+  `nexusiq.llm`, and every fallback is visible in the response (`method`, `llm_fallback`,
+  `verification.source`).
 - **Simple-question summaries are deterministic in LLM mode.** The model writes the SQL, but the
   answer text is rendered from the executed rows (a model that has not seen the rows cannot be
   trusted to quote them).
@@ -312,8 +316,9 @@ LLM-mode failures, as recorded in `report_llm.md`:
   fell 47.4%" passes when the 47.4% belongs to Laptops). Numbers that appear only in the user's
   question are not accepted as a source. The deterministic narrative is built from the facts, which
   is what makes it reliable; for LLM text the check only guarantees "no number without a source".
-- **LLM-mode quality is below the offline engine.** See the LLM table above (SQL 87.5%, answer
-  80.0%, ~11 s per question). The offline engine remains the default whenever `LLM_API_KEY` is empty.
+- **LLM-mode quality is below the offline engine.** See the LLM table above (SQL 79.2–87.5%,
+  answer 80.0–83.3%, ~10–11 s per question across two runs). The offline engine remains the default
+  whenever `LLM_API_KEY` is empty.
 - **Cold-start latency.** The first analytical question right after seeding is slower than warm runs —
   once measured at ~22 s on a cold host/database cache, while the Compose stack answered its first
   question in ~0.9 s after seeding. Warm runs answer in under a second (~0.9 s for the full
