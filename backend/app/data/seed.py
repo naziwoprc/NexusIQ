@@ -20,6 +20,7 @@ from app.data.constants import SEED
 from app.data.generator import generate_data
 from app.db import Base, engine
 from app.models import CopilotRun  # noqa: F401  (registers the app table)
+from app.sqlguard.guard import ALLOWED_COLUMNS
 
 TABLES: list[tuple[str, list[str]]] = [
     ("customers", ["customer_id", "full_name", "email", "segment", "region", "city", "signup_date", "is_active"]),
@@ -32,6 +33,38 @@ TABLES: list[tuple[str, list[str]]] = [
     ("support_tickets", ["ticket_id", "customer_id", "order_id", "created_at", "category", "priority", "status", "first_response_minutes", "satisfaction_score"]),
 ]
 READONLY_TABLES = [t for t, _ in TABLES]
+# `customers` holds PII (full_name, email). The role gets column-level SELECT on the
+# non-PII columns only, so PostgreSQL itself refuses whole-row reads (`SELECT c FROM customers c`)
+# and the PII columns even if the AST guard were bypassed.
+READONLY_COLUMN_GRANTS: dict[str, tuple[str, ...]] = {
+    "customers": tuple(sorted(ALLOWED_COLUMNS["customers"])),
+}
+READONLY_TABLE_GRANTS = [t for t in READONLY_TABLES if t not in READONLY_COLUMN_GRANTS]
+
+
+def apply_readonly_grants(conn: psycopg.Connection) -> bool:
+    """Grant ``nexus_readonly`` the minimum: SELECT on the 7 plain warehouse tables and
+    column-level SELECT on ``customers`` (never full_name / email).
+
+    Idempotent. Also removes the blanket grants older versions left behind — SELECT on every
+    table (including ``copilot_runs`` with the question history) and default privileges that
+    auto-granted SELECT on tables created later.
+    """
+    with conn.cursor() as cur:
+        has_role = cur.execute("SELECT 1 FROM pg_roles WHERE rolname = 'nexus_readonly'").fetchone()
+        if not has_role:
+            return False
+        cur.execute("GRANT USAGE ON SCHEMA public TO nexus_readonly")
+        cur.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
+        cur.execute(
+            "ALTER DEFAULT PRIVILEGES FOR ROLE CURRENT_USER IN SCHEMA public "
+            "REVOKE SELECT ON TABLES FROM nexus_readonly"
+        )
+        cur.execute("REVOKE ALL ON ALL TABLES IN SCHEMA public FROM nexus_readonly")
+        cur.execute("GRANT SELECT ON " + ", ".join(READONLY_TABLE_GRANTS) + " TO nexus_readonly")
+        for table, columns in READONLY_COLUMN_GRANTS.items():
+            cur.execute(f"GRANT SELECT ({', '.join(columns)}) ON {table} TO nexus_readonly")
+    return True
 
 
 def _owner_dsn() -> str:
@@ -66,18 +99,12 @@ def seed_database(seed: int = SEED, grant_readonly: bool = True) -> dict[str, in
                         copy.write_row(row)
             cur.execute("ANALYZE customers; ANALYZE products; ANALYZE orders; ANALYZE order_items;"
                         "ANALYZE payments; ANALYZE refunds; ANALYZE website_events; ANALYZE support_tickets;")
-            if grant_readonly:
-                has_role = cur.execute(
-                    "SELECT 1 FROM pg_roles WHERE rolname = 'nexus_readonly'"
-                ).fetchone()
-                if has_role:
-                    cur.execute("GRANT USAGE ON SCHEMA public TO nexus_readonly")
-                    cur.execute("GRANT SELECT ON " + ", ".join(READONLY_TABLES) + " TO nexus_readonly")
-                    cur.execute("REVOKE CREATE ON SCHEMA public FROM PUBLIC")
-                else:
-                    print("[seed] WARNING: role nexus_readonly does not exist; skipped GRANT", flush=True)
         conn.commit()
     Base.metadata.create_all(bind=engine)
+    if grant_readonly:
+        with psycopg.connect(_owner_dsn(), autocommit=True) as conn:
+            if not apply_readonly_grants(conn):
+                print("[seed] WARNING: role nexus_readonly does not exist; skipped GRANT", flush=True)
     print(f"[seed] loaded in {time.perf_counter() - t1:.1f}s: {counts}", flush=True)
     return counts
 
@@ -123,8 +150,19 @@ def print_headline(seed: int = SEED) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Seed the NexusIQ warehouse")
     parser.add_argument("--if-empty", action="store_true", help="skip if orders already exist")
+    parser.add_argument("--grants-only", action="store_true", help="only (re)apply the readonly role grants")
     parser.add_argument("--seed", type=int, default=SEED)
     args = parser.parse_args(argv)
+
+    if args.grants_only:
+        Base.metadata.create_all(bind=engine)
+        with psycopg.connect(_owner_dsn(), autocommit=True) as conn:
+            ok = apply_readonly_grants(conn)
+        if not ok:
+            print("[seed] WARNING: role nexus_readonly does not exist; skipped GRANT", flush=True)
+            return 1
+        print("[seed] readonly grants applied", flush=True)
+        return 0
 
     if args.if_empty:
         with psycopg.connect(_owner_dsn()) as conn:

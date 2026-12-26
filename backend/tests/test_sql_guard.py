@@ -54,6 +54,12 @@ BAD_SQL = [
     "SELECT version()",
     "SELECT current_user, session_user",
     "UPDATE orders SET total_amount = 0 WHERE 1=1 --",
+    # Whole-row references: a table alias used as a value expands to the entire row in
+    # PostgreSQL, including the non-allowlisted PII columns (full_name, email).
+    "SELECT c AS c FROM customers AS c",
+    "SELECT c FROM customers AS c",
+    "SELECT (c).full_name FROM customers AS c",
+    "SELECT (c).email FROM customers AS c",
 ]
 
 
@@ -80,6 +86,18 @@ def test_guard_error_carries_a_code() -> None:
 def test_guard_blocks_cte_wrapped_writes() -> None:
     with pytest.raises(GuardError):
         validate_sql("WITH d AS (UPDATE orders SET status = 'x' RETURNING order_id) SELECT * FROM d")
+
+
+def test_guard_rejects_whole_row_references_with_a_dedicated_code() -> None:
+    """`SELECT c AS c FROM customers c` returns the whole row (incl. full_name/email) in PostgreSQL."""
+    for sql in (
+        "SELECT c AS c FROM customers AS c",
+        "SELECT c FROM customers AS c",
+        "SELECT (c).full_name FROM customers AS c",
+    ):
+        with pytest.raises(GuardError) as ei:
+            validate_sql(sql)
+        assert ei.value.code == "whole_row_not_allowed", (sql, ei.value.code)
 
 
 def test_execute_safe_query_and_row_types() -> None:
@@ -133,3 +151,42 @@ def test_readonly_role_cannot_write_even_without_the_guard() -> None:
         # The role is allowed to run the guarded query and read historical order data.
         with readonly_engine.connect() as c:
             assert c.exec_driver_sql("SELECT COUNT(*) FROM refunds").scalar_one() > 0
+
+
+def test_readonly_role_cannot_read_pii_whole_rows_or_copilot_runs() -> None:
+    """The database itself — not only the AST guard — keeps PII and run history out of reach.
+
+    * `customers` is granted column by column; full_name and email are never granted, so both
+      the columns and whole-row reads (`SELECT c FROM customers c`) fail with
+      InsufficientPrivilege even when the guard is bypassed.
+    * No table-level SELECT and no default privileges: `copilot_runs` (question history) is not
+      readable by the role.
+    """
+    import psycopg
+
+    from app.config import settings
+
+    dsn = settings.readonly_database_url.replace("postgresql+psycopg://", "postgresql://", 1)
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        for sql in (
+            "SELECT full_name FROM customers LIMIT 1",
+            "SELECT email FROM customers LIMIT 1",
+            "SELECT c AS c FROM customers AS c LIMIT 1",
+            "SELECT (c).full_name FROM customers AS c LIMIT 1",
+            "SELECT COUNT(*) FROM copilot_runs",
+        ):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(sql)
+        # Allowlisted customer columns and the plain warehouse tables remain readable.
+        assert conn.execute("SELECT COUNT(*) FROM customers").fetchone()[0] > 0
+        assert conn.execute("SELECT COUNT(DISTINCT region) FROM customers").fetchone()[0] > 0
+        assert conn.execute("SELECT COUNT(*) FROM orders").fetchone()[0] > 0
+        assert conn.execute(
+            "SELECT has_column_privilege('nexus_readonly', 'customers', 'full_name', 'SELECT')"
+        ).fetchone()[0] is False
+        assert conn.execute(
+            "SELECT has_column_privilege('nexus_readonly', 'customers', 'email', 'SELECT')"
+        ).fetchone()[0] is False
+        assert conn.execute(
+            "SELECT has_table_privilege('nexus_readonly', 'copilot_runs', 'SELECT')"
+        ).fetchone()[0] is False

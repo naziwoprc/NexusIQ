@@ -27,5 +27,8 @@ PY
 
 wait_for_db
 python -m app.data.seed --if-empty
+# Re-apply the read-only role's grants on every start (idempotent): needed when the volume
+# already has data and the seed step is skipped, and it tightens grants on older volumes.
+python -m app.data.seed --grants-only
 
 exec "$@"

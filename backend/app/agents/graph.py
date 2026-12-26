@@ -268,7 +268,7 @@ def synthesizer_node(state: CopilotState) -> dict[str, Any]:
     trace = [
         _step(
             "synthesizer", "draft", "ok" if syn["method"] == "offline" else "llm",
-            "Answer drafted from verified facts" if syn["method"] == "offline" else "Answer drafted by the LLM from evidence JSON",
+            "Answer drafted from the facts" if syn["method"] == "offline" else "Answer drafted by the LLM from evidence JSON",
             f"{len(inv['findings'])} findings, {len(inv['hypotheses'])} hypotheses, {len(inv['charts'])} charts.",
             (time.perf_counter() - t0) * 1000, method=syn["method"],
         )
@@ -280,7 +280,7 @@ def synthesizer_node(state: CopilotState) -> dict[str, Any]:
 
 
 def _safe_analytics_summary(outcome: dict[str, Any]) -> str:
-    """Deterministic fallback summary when an LLM-written summary fails verification."""
+    """Deterministic fallback summary when an LLM-written summary fails the source check."""
     title, unit = outcome["title"], outcome["unit"]
     scalar = outcome.get("scalar")
     if scalar is not None:
@@ -318,12 +318,18 @@ def verify_node(state: CopilotState) -> dict[str, Any]:
             period_label = (outcome.get("period") or {}).get("label") or ""
             comp_label = (outcome.get("comparison") or {}).get("label") or ""
             ev = [{"title": outcome.get("title"), "columns": outcome.get("columns"), "rows": outcome.get("rows")}]
-            extra = [period_label, comp_label, state["question"], outcome.get("title", "")]
+            # The user's question is deliberately NOT a number source: otherwise a figure the
+            # user made up ("did revenue fall 90%?") would make "Revenue fell 90%" pass.
+            extra = [period_label, comp_label, outcome.get("title", "")]
             res = verify_answer(state["answer"], ev, extra_texts=extra)
             if res["status"] == "verified":
-                verification = {**res, "status": "verified", "notes": ["LLM summary checked against the query result."], "source": "llm"}
-                trace.append(_step("verifier", "numbers", "ok", f"Verified {res['checked']} figure(s) in the LLM summary",
-                                   "Every number matches the query result.", (time.perf_counter() - t0) * 1000))
+                verification = {**res, "status": "verified",
+                                "notes": ["Source check: every number in the LLM summary was found in the query result."],
+                                "source": "llm"}
+                trace.append(_step("verifier", "numbers", "ok",
+                                   f"Source check: {res['checked']} figure(s) in the LLM summary found in the query result",
+                                   "Every number was found in the query result (source check, not a truth check).",
+                                   (time.perf_counter() - t0) * 1000))
             else:
                 fallback = _safe_analytics_summary(outcome)
                 res2 = verify_answer(fallback, ev, extra_texts=extra)
@@ -339,8 +345,8 @@ def verify_node(state: CopilotState) -> dict[str, Any]:
                     "source": "offline_fallback",
                 }
                 trace.append(_step("verifier", "numbers", "fallback",
-                                   f"LLM summary rejected: {len(res['unverified'])} unverified figure(s)",
-                                   "Unverified: " + ", ".join(res["unverified"][:8]), (time.perf_counter() - t0) * 1000))
+                                   f"LLM summary rejected: {len(res['unverified'])} figure(s) without a source",
+                                   "Without a source: " + ", ".join(res["unverified"][:8]), (time.perf_counter() - t0) * 1000))
                 emit("answer", {"answer": fallback, "method": "offline_fallback"})
                 return {"answer": fallback, "method": "offline_fallback", "llm_fallback": True,
                         "verification": verification, "trace": trace}
@@ -348,7 +354,7 @@ def verify_node(state: CopilotState) -> dict[str, Any]:
         else:
             verification["notes"].append("Deterministic offline answer rendered directly from the query result.")
             trace.append(_step("verifier", "numbers", "skipped",
-                               "No LLM-written figures to verify (deterministic template from query rows)", "", 0.0))
+                               "No LLM-written figures to source-check (deterministic template from query rows)", "", 0.0))
             emit("answer", {"answer": state["answer"], "method": state.get("method", "offline")})
         return {"verification": verification, "trace": trace}
 
@@ -359,20 +365,24 @@ def verify_node(state: CopilotState) -> dict[str, Any]:
         return {"verification": verification, "trace": trace}
 
     ev = _investigation_evidence(inv)
-    extra = [inv["period"]["label"], inv["previous"]["label"], inv["yoy_period"]["label"], state["question"]]
+    # Period labels only — the question text is not a number source (see analytics path).
+    extra = [inv["period"]["label"], inv["previous"]["label"], inv["yoy_period"]["label"]]
     res = verify_answer(state["answer"], ev, extra_texts=extra)
     llm_used = bool(state.get("method") == "llm")
     if res["status"] == "verified":
         verification = {
             **res, "status": "verified",
             "notes": [
-                "LLM-written narrative checked against the evidence bundle." if llm_used
-                else "Deterministic narrative checked against the evidence bundle (facts, findings, hypotheses).",
+                "Source check: every number in the LLM-written narrative was found in the evidence bundle."
+                if llm_used
+                else "Source check: every number in the deterministic narrative was found in the evidence bundle.",
             ],
             "source": "llm" if llm_used else "offline",
         }
-        trace.append(_step("verifier", "numbers", "ok", f"Verified {res['checked']} figure(s) against evidence",
-                           "Every number in the answer traces back to the executed checks.", (time.perf_counter() - t0) * 1000,
+        trace.append(_step("verifier", "numbers", "ok", f"Source check: {res['checked']} figure(s) found in evidence",
+                           "Every number in the answer appears in the evidence (rows/facts). This checks where the "
+                           "numbers come from, not whether the claims are true.",
+                           (time.perf_counter() - t0) * 1000,
                            source=verification["source"]))
     elif llm_used:
         fallback = offline_answer(inv)
@@ -388,13 +398,13 @@ def verify_node(state: CopilotState) -> dict[str, Any]:
                 **res2, "status": "mismatch_fallback", "draft_unverified": res["unverified"],
                 "notes": [
                     "LLM narrative contained figures not traceable to the evidence: " + ", ".join(res["unverified"][:8]),
-                    "Replaced by the deterministic narrative, which passes verification.",
+                    "Replaced by the deterministic narrative, which passes the source check.",
                 ],
                 "source": "offline_fallback",
             }
         trace.append(_step("verifier", "numbers", "fallback",
-                           f"LLM narrative rejected: {len(res['unverified'])} unverified figure(s); deterministic fallback used",
-                           "Unverified: " + ", ".join(res["unverified"][:8]), (time.perf_counter() - t0) * 1000))
+                           f"LLM narrative rejected: {len(res['unverified'])} figure(s) without a source; deterministic fallback used",
+                           "Without a source: " + ", ".join(res["unverified"][:8]), (time.perf_counter() - t0) * 1000))
         emit("answer", {"answer": fallback["answer"], "method": "offline_fallback"})
         return {"answer": fallback["answer"], "next_steps": fallback["next_steps"], "method": "offline_fallback",
                 "llm_fallback": True, "verification": verification, "trace": trace}
@@ -405,8 +415,8 @@ def verify_node(state: CopilotState) -> dict[str, Any]:
             "source": "offline",
         }
         trace.append(_step("verifier", "numbers", "warning",
-                           f"{len(res['unverified'])} figure(s) not traced to evidence",
-                           "Unverified: " + ", ".join(res["unverified"][:8]), (time.perf_counter() - t0) * 1000))
+                           f"{len(res['unverified'])} figure(s) without a source",
+                           "Without a source: " + ", ".join(res["unverified"][:8]), (time.perf_counter() - t0) * 1000))
     emit("answer", {"answer": state["answer"], "method": state.get("method", "offline")})
     return {"verification": verification, "trace": trace}
 

@@ -78,13 +78,13 @@ const en = {
   "overview.ctaButton": "Ask why revenue dropped",
   "overview.ctaSecondary": "Inspect a run",
 
-  "copilot.eyebrow": "ASK · VERIFY · EXPLAIN",
+  "copilot.eyebrow": "ASK · SOURCE-CHECK · EXPLAIN",
   "copilot.title": "Copilot",
   "copilot.subtitle":
-    "Ask about revenue, orders, refunds or conversion — every number is traced back to a guarded SQL query.",
+    "Ask about revenue, orders, refunds or conversion — every number is checked against a guarded SQL query.",
   "copilot.heroTitle": "Ask why. Get evidence.",
   "copilot.heroSubtitle":
-    "NexusIQ routes the question, runs guarded SQL checks, tests hypotheses and verifies every figure before answering.",
+    "NexusIQ routes the question, runs guarded SQL checks, tests hypotheses and checks the source of every figure before answering.",
   "copilot.sampleTitle": "Try one of these",
   "copilot.placeholder": "Ask about the TechStore warehouse…",
   "copilot.hint": "Enter to send · Shift+Enter for a new line",
@@ -92,15 +92,15 @@ const en = {
   "copilot.you": "You",
   "copilot.inspectorTitle": "Run inspector",
   "copilot.inspectorEmpty":
-    "Ask a question to see the live run: route, graph steps, SQL and verification.",
+    "Ask a question to see the live run: route, graph steps, SQL and number-source checks.",
   "copilot.route": "Route",
   "copilot.intent": "Intent",
   "copilot.focus": "Focus",
   "copilot.confidence": "Confidence",
   "copilot.reason": "Reason",
-  "copilot.verification": "Verification",
+  "copilot.verification": "Number sources",
   "copilot.checked": "checked",
-  "copilot.unverified": "unverified",
+  "copilot.unverified": "without a source",
   "copilot.metrics": "Metrics",
   "copilot.latency": "Latency",
   "copilot.tokens": "Tokens",
@@ -122,7 +122,7 @@ const en = {
   "copilot.showSql": "Show SQL",
   "copilot.hideSql": "Hide SQL",
   "copilot.runId": "Run",
-  "copilot.sourceNote": "Every figure in the answer is checked against the executed queries.",
+  "copilot.sourceNote": "Every figure in the answer is checked for a source in the executed queries — a source check, not a guarantee that the claim is true.",
   "copilot.streaming": "Streaming…",
   "copilot.rows": "rows",
   "copilot.method": "Method",
@@ -147,7 +147,7 @@ const en = {
   "trace.sqlLedger": "SQL ledger",
   "trace.noSql": "No SQL was executed for this run.",
   "trace.errorLabel": "Error",
-  "trace.verification": "Verification",
+  "trace.verification": "Number sources",
   "trace.loadFailed": "Could not load runs",
   "trace.detailFailed": "Could not load this run",
   "trace.showAnswer": "Show answer",
@@ -232,13 +232,13 @@ const fa: Record<DictKey, string> = {
   "overview.ctaButton": "بپرس چرا درآمد افت کرد",
   "overview.ctaSecondary": "بررسی یک اجرا",
 
-  "copilot.eyebrow": "بپرس · بررسی کن · توضیح بده",
+  "copilot.eyebrow": "بپرس · منبع اعداد را بررسی کن · توضیح بده",
   "copilot.title": "کوپایلت",
   "copilot.subtitle":
     "دربارهٔ درآمد، سفارش، بازپرداخت یا نرخ تبدیل بپرس — هر عدد به یک کوئری SQL کنترل‌شده متصل است.",
   "copilot.heroTitle": "بپرس چرا. شواهد بگیر.",
   "copilot.heroSubtitle":
-    "NexusIQ سؤال را مسیردهی می‌کند، کوئری‌های کنترل‌شده اجرا می‌کند، فرضیه‌ها را می‌آزماید و پیش از پاسخ همهٔ اعداد را بررسی می‌کند.",
+    "NexusIQ سؤال را مسیردهی می‌کند، کوئری‌های کنترل‌شده اجرا می‌کند، فرضیه‌ها را می‌آزماید و پیش از پاسخ منبع همهٔ اعداد را بررسی می‌کند.",
   "copilot.sampleTitle": "یکی از این‌ها را امتحان کن",
   "copilot.placeholder": "دربارهٔ داده‌های تک‌استور بپرس…",
   "copilot.hint": "Enter برای ارسال · Shift+Enter برای خط جدید",
@@ -246,15 +246,15 @@ const fa: Record<DictKey, string> = {
   "copilot.you": "شما",
   "copilot.inspectorTitle": "جزئیات اجرا",
   "copilot.inspectorEmpty":
-    "یک سؤال بپرس تا اجرای زنده را ببینی: مسیر، مراحل گراف، SQL و تأیید اعداد.",
+    "یک سؤال بپرس تا اجرای زنده را ببینی: مسیر، مراحل گراف، SQL و بررسی منبع اعداد.",
   "copilot.route": "مسیر",
   "copilot.intent": "قصد",
   "copilot.focus": "تمرکز",
   "copilot.confidence": "اطمینان",
   "copilot.reason": "دلیل",
-  "copilot.verification": "تأیید اعداد",
+  "copilot.verification": "منبع اعداد",
   "copilot.checked": "بررسی‌شده",
-  "copilot.unverified": "تأییدنشده",
+  "copilot.unverified": "بی‌منبع",
   "copilot.metrics": "سنجه‌ها",
   "copilot.latency": "زمان اجرا",
   "copilot.tokens": "توکن",
@@ -276,7 +276,7 @@ const fa: Record<DictKey, string> = {
   "copilot.showSql": "نمایش SQL",
   "copilot.hideSql": "بستن SQL",
   "copilot.runId": "اجرا",
-  "copilot.sourceNote": "هر عدد پاسخ با نتیجهٔ کوئری‌های اجراشده مقایسه شده است.",
+  "copilot.sourceNote": "هر عدد پاسخ در برابر نتیجهٔ کوئری‌های اجراشده بررسی می‌شود؛ این یک بررسی منبع است، نه تضمین درستی ادعا.",
   "copilot.streaming": "در حال دریافت…",
   "copilot.rows": "ردیف",
   "copilot.method": "روش",
@@ -301,7 +301,7 @@ const fa: Record<DictKey, string> = {
   "trace.sqlLedger": "دفتر SQL",
   "trace.noSql": "برای این اجرا SQL اجرا نشد.",
   "trace.errorLabel": "خطا",
-  "trace.verification": "تأیید اعداد",
+  "trace.verification": "منبع اعداد",
   "trace.loadFailed": "بارگذاری اجراها ناموفق بود",
   "trace.detailFailed": "بارگذاری این اجرا ناموفق بود",
   "trace.showAnswer": "نمایش پاسخ",
@@ -316,7 +316,15 @@ export function translate(locale: Locale, key: DictKey): string {
 
 /* ------------------------------------------------------------------ backend labels */
 const LABELS: Record<Locale, Record<string, string>> = {
-  en: {},
+  en: {
+    // verification statuses — the verifier checks where numbers come from, not that claims are true
+    verified: "numbers sourced",
+    mismatch: "number without a source",
+    needs_review: "needs review",
+    mismatch_fallback: "replaced (sourced fallback)",
+    not_applicable: "not needed",
+    verifier: "number-source check",
+  },
   fa: {
     // KPIs & signals
     net_revenue: "درآمد خالص",
@@ -357,11 +365,11 @@ const LABELS: Record<Locale, Record<string, string>> = {
     general: "عمومی",
     none: "—",
     // verification / statuses
-    verified: "تأیید شده",
-    mismatch: "ناهمخوان",
+    verified: "منبع اعداد بررسی شد",
+    mismatch: "عدد بی‌منبع",
     needs_review: "نیاز به بازبینی",
-    mismatch_fallback: "جایگزین تأییدشده",
-    not_applicable: "بدون نیاز",
+    mismatch_fallback: "جایگزین با منبع بررسی‌شده",
+    not_applicable: "نیازی نیست",
     ok: "موفق",
     error: "خطا",
     skipped: "رد شد",
@@ -379,7 +387,7 @@ const LABELS: Record<Locale, Record<string, string>> = {
     router: "مسیریاب",
     investigator: "بررسی‌کننده",
     synthesizer: "جمع‌بندی‌کننده",
-    verifier: "تأییدکننده",
+    verifier: "بررسی‌کنندهٔ منبع اعداد",
     finalize: "ثبت اجرا",
     refusal: "رد درخواست",
     graph: "گراف",
@@ -467,10 +475,10 @@ const MONTHS_FA: Record<string, string> = {
 /** Localise a label coming from the backend (enum keys, month names, …). */
 export function localize(locale: Locale, value: string | null | undefined): string {
   if (!value) return "";
-  if (locale === "en") return value;
-  const map = LABELS.fa;
+  const map = LABELS[locale];
   const direct = map[value] ?? map[value.toLowerCase()];
   if (direct) return direct;
+  if (locale === "en") return value;
   let replaced = value;
   for (const [pattern, replacement] of PHRASES_FA) replaced = replaced.replace(pattern, replacement);
   // Month names inside labels such as "June 2026" or "Jun 01"

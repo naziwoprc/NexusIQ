@@ -367,7 +367,7 @@ def run_analytics(question: str, usage: UsageTracker | None = None) -> dict[str,
     if offline is not None:
         return offline
     if settings.llm_enabled and usage is not None:
-        # LLM was enabled but failed before producing a verified query: surface a clean error outcome
+        # LLM was enabled but failed before producing a usable query: surface a clean error outcome
         pass
     return {
         "title": "Unsupported analytics question", "metric": "none", "metric_label": "n/a", "unit": "number",

@@ -45,3 +45,20 @@ def test_verify_answer_counts_extra_text_numbers() -> None:
     res = verify_answer("Net revenue was $296,317.30 (June 2026).", [{"x": 1}], extra_texts=["June 2026 = 296317.3"])
     assert res["status"] == "verified"
     assert res["unverified_count"] == 0
+
+
+def test_verifier_is_a_source_check_not_a_truth_check() -> None:
+    """Known limitation, pinned: the verifier checks that a number exists in the evidence, not
+    that the sentence using it is true. Both sentences below pass against Laptops: -47.4%."""
+    evidence = [{"category": "Laptops", "change_pct": -47.4}]
+    assert verify_answer("Monitors fell 47.4%", evidence)["status"] == "verified"
+    assert verify_answer("Laptops rose 47.4%", evidence)["status"] == "verified"
+
+
+def test_numbers_only_in_the_question_are_not_accepted_as_evidence() -> None:
+    """The question text must not be passed as a number source (the graph no longer does)."""
+    evidence = [{"net_revenue": 296317.30, "change_pct": -32.45}]
+    assert verify_answer("Revenue fell 90%.", evidence)["status"] == "mismatch"
+    assert verify_answer("Revenue fell 90%.", evidence)["unverified"] == ["90"]
+    # Passing the question would have accepted the made-up 90% — that is why it is excluded.
+    assert verify_answer("Revenue fell 90%.", evidence, extra_texts=["did revenue fall 90%?"])["status"] == "verified"

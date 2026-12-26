@@ -10,7 +10,7 @@ synthetic data and a deliberately planted June 2026 incident (laptop revenue col
 out-of-stock cancellations, quality refunds, and a mobile checkout leak). Because the root cause is
 known, the system's answers can be scored against it.
 
-> **Status:** complete and verified end to end. `154` backend tests passing, `30/30` evaluation
+> **Status:** complete and verified end to end. `163` backend tests passing, `30/30` evaluation
 > questions passing in offline mode (and a real LLM run recorded alongside), and the whole stack
 > (PostgreSQL + FastAPI + Next.js) starts with `docker compose up`.
 
@@ -95,7 +95,7 @@ docker compose down -v    # stop and delete the data volume (next start re-seeds
 | Evidence | 18 findings, 10 hypotheses (5 supported, 2 partial, 3 ruled out), 7 charts |
 | SQL ledger | 17 guarded SELECTs, every one recorded in the trace |
 | Planted scenarios | 7/7 detected (`laptops_category`, `cancellation_increase`, `out_of_stock_cancellations`, `refund_increase`, `novabook_pro_14_quality`, `mobile_checkout_drop`, `payment_friction`) |
-| Verifier | Every figure in the answer traced back to evidence (≈150 numbers, 0 unverified) |
+| Verifier (source check) | Every figure in the answer is found in the evidence (≈150 numbers, 0 without a source). It checks where the numbers come from, not whether the claims are true |
 | Trace | Router → Investigator (17 checks) → Synthesizer → Verifier → Finalize, persisted in `copilot_runs` |
 
 Simple questions take the short path: *"What was net revenue in June 2026?"* runs only the Analytics
@@ -109,8 +109,8 @@ Next.js 15 (App Router) + React 19 + Tailwind CSS 4 + Recharts, in `frontend/`.
 | Page | What it shows |
 | --- | --- |
 | **Overview** (`/`) | KPI cards with period-over-period deltas, health signals (conversion, cancellation, refund), revenue trend (net vs gross), category mix with share and change, period totals, quick date ranges and a CTA into the Copilot |
-| **Copilot** (`/copilot`) | Chat with streaming answers (SSE), rendered markdown, charts, findings, hypotheses with confidence bars, next steps, a collapsible SQL ledger and verification status. A live **Run inspector** panel shows the route, metrics, detected patterns, graph steps and SQL as they stream in |
-| **Trace** (`/trace`) | Every persisted run in a list; selecting one shows its question, answer, metrics (latency, SQL, tokens, cost, checks), verification, detected patterns, full step timeline and SQL ledger |
+| **Copilot** (`/copilot`) | Chat with streaming answers (SSE), rendered markdown, charts, findings, hypotheses with confidence bars, next steps, a collapsible SQL ledger and number-source status. A live **Run inspector** panel shows the route, metrics, detected patterns, graph steps and SQL as they stream in |
+| **Trace** (`/trace`) | Every persisted run in a list; selecting one shows its question, answer, metrics (latency, SQL, tokens, cost, checks), number-source check, detected patterns, full step timeline and SQL ledger |
 
 - **Bilingual with RTL:** the FA / EN toggle in the top bar switches every UI string and flips the
   document direction (`dir="rtl"` for Persian), including mirrored charts, logical spacing and
@@ -140,7 +140,7 @@ Next.js 15 (App Router) + React 19 + Tailwind CSS 4 + Recharts, in `frontend/`.
 | `POST` | `/api/copilot/ask` | Full copilot response as JSON |
 | `POST` | `/api/copilot/ask/stream` | Same run as Server-Sent Events: `open`, `route`, `trace`, `sql`, `answer`, `done` (or `error`) |
 | `GET` | `/api/trace/runs?limit=&offset=` | Recent copilot runs (summary) |
-| `GET` | `/api/trace/runs/{run_id}` | Full trace of one run (steps, SQL, timings, tokens, verification) |
+| `GET` | `/api/trace/runs/{run_id}` | Full trace of one run (steps, SQL, timings, tokens, number-source check) |
 
 OpenAPI schema is served at `/docs`.
 
@@ -181,9 +181,13 @@ a host-run uvicorn reads `backend/.env`.
 4. **Synthesizer** (`app/agents/synthesizer.py`) — deterministic bilingual (EN/FA) narrative from the
    evidence bundle; optional LLM narrative from the same evidence JSON, checked by the verifier and
    replaced by the deterministic narrative on any mismatch.
-5. **Verifier** (`app/agents/verifier.py`) — extracts every number from the answer and checks it
-   against numbers present in the evidence (query rows, facts, period labels). An LLM answer with any
-   untraceable figure is rejected and replaced by the deterministic narrative.
+5. **Verifier — a number-source check** (`app/agents/verifier.py`) — extracts every number from the
+   answer and checks that it appears in the evidence (query rows, facts, findings, period labels).
+   It does **not** check whether a sentence is true: with evidence `Laptops: −47.4%`, both
+   "Monitors fell 47.4%" and "Laptops rose 47.4%" pass, because the number has a source. The user's
+   question is deliberately **not** a number source — otherwise "did revenue fall 90%?" would make
+   "Revenue fell 90%" pass. An LLM answer with any figure that has no source is rejected and
+   replaced by the deterministic narrative.
 6. **Finalize** — builds the response payload and persists the run (trace, SQL, timings, tokens,
    cost) to `copilot_runs` for the Trace page.
 
@@ -216,13 +220,14 @@ Planted June 2026 incident (the ground truth the evaluation scores against):
 ## SQL security model
 
 The database role and the static guard are independent layers; a bypass of one does not grant write
-access.
+access. PII (`customers.full_name`, `customers.email`) is protected by two of them: the column
+allowlist in the guard and column-level `GRANT`s on the database role — not by all layers.
 
 | Layer | Where | What it enforces |
 | --- | --- | --- |
-| Role privileges | `docker/initdb/01-readonly-role.sh` + `app/data/seed.py` | `nexus_readonly`: LOGIN only, `SELECT` on the 8 warehouse tables, `default_transaction_read_only = on`, `statement_timeout = 3s` |
+| Role privileges | `docker/initdb/01-readonly-role.sh` + `apply_readonly_grants` in `app/data/seed.py` | `nexus_readonly`: LOGIN only, `default_transaction_read_only = on`, `statement_timeout = 3s`; `SELECT` on the 7 warehouse tables without PII columns, and **column-level** `SELECT` on `customers` (never `full_name` / `email`, so PostgreSQL refuses both those columns and whole-row reads); **no** table-level `SELECT` on `customers`, **no** default privileges, and no access to `copilot_runs` (question history) |
 | AST validation | `app/sqlguard/guard.py` | Exactly one statement; `SELECT`/`UNION`/`INTERSECT`/`EXCEPT` only; no DML/DDL anywhere (incl. CTEs), no `SELECT INTO`, no row locks, no `TABLESAMPLE` |
-| Allowlists | `app/sqlguard/guard.py` | Only the 8 tables (public schema only); only allowlisted columns per table (`full_name`, `email` are not exposed); no `SELECT *` (except `COUNT(*)`); allowlisted functions only (no `pg_sleep`, `pg_read_file`, `dblink`, …) |
+| Allowlists | `app/sqlguard/guard.py` | Only the 8 tables (public schema only); only allowlisted columns per table (`full_name`, `email` are not exposed); no `SELECT *` (except `COUNT(*)`); **no whole-row references** (`SELECT c AS c FROM customers c` / `(c).full_name` are rejected with `whole_row_not_allowed`); allowlisted functions only (no `pg_sleep`, `pg_read_file`, `dblink`, …) |
 | Execution wrapper | `app/sqlguard/executor.py` | `SET LOCAL default_transaction_read_only = on`, `SET LOCAL statement_timeout`, transaction rolled back after read, `SELECT * FROM (…) LIMIT max_rows + 1` truncation marker |
 | Refusal rules | `app/agents/router.py` | Write requests, PII requests, forecasts/advice, coding help and off-topic questions are refused before any SQL |
 
@@ -288,7 +293,7 @@ LLM-mode failures, as recorded in `report_llm.md`:
   instead of the top row. The values are right; the shape does not match the reference contract.
 - **S11 — wrong figure.** Active customers for June was computed differently from the reference
   (597) and failed both the SQL and answer checks.
-- **A1, A2, A8, A11 — answer omissions.** The LLM narrative passed the number-grounding verifier
+- **A1, A2, A8, A11 — answer omissions.** The LLM narrative passed the number-source check
   (no invented numbers) but left out specific reference values the rubric requires (e.g. May net
   revenue $438,691.81, NovaBook Pro 16 net revenue, May Laptops revenue $211,984.16).
 - **Provider behaviour.** Call latency to the provider ranged from ~1 s to ~20 s. An unthrottled
@@ -302,6 +307,11 @@ LLM-mode failures, as recorded in `report_llm.md`:
 
 ### Known failures and limitations
 
+- **The verifier is a source check, not a truth check.** It proves that every number in the answer
+  exists in the evidence; it cannot prove that the sentence around the number is correct ("Monitors
+  fell 47.4%" passes when the 47.4% belongs to Laptops). Numbers that appear only in the user's
+  question are not accepted as a source. The deterministic narrative is built from the facts, which
+  is what makes it reliable; for LLM text the check only guarantees "no number without a source".
 - **LLM-mode quality is below the offline engine.** See the LLM table above (SQL 87.5%, answer
   80.0%, ~11 s per question). The offline engine remains the default whenever `LLM_API_KEY` is empty.
 - **Cold-start latency.** The first analytical question right after seeding is slower than warm runs —
@@ -317,21 +327,23 @@ LLM-mode failures, as recorded in `report_llm.md`:
   deployment would add Alembic.
 - **Single-user demo.** No authentication or roles yet (planned after v1).
 - **Frontend strings vs. data strings.** UI chrome is fully bilingual; answers and some backend
-  detail strings (route reasons, trace titles, verification notes) follow the language of the question
+  detail strings (route reasons, trace titles, number-source notes) follow the language of the question
   and are English for English questions. Changing `NEXT_PUBLIC_API_BASE_URL` requires rebuilding the
   frontend image because it is inlined into the client bundle.
 
 ## Tests
 
 ```bash
-docker compose exec backend python -m pytest -q     # 154 passed
+docker compose exec backend python -m pytest -q     # 163 passed
 ```
 
-Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns, system
-catalogs), guarded execution with row limit / timeout / read-only role, router intents, refusals and
-bilingual routing, analytics answers against the seeded warehouse, investigator
-facts/findings/hypotheses/scenarios, verifier grounding, the full LangGraph run, REST + SSE endpoints
-and trace persistence.
+Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns,
+whole-row references like `SELECT c AS c FROM customers c`, system catalogs), guarded execution with
+row limit / timeout / read-only role, database-level privileges (column grants on `customers`,
+`copilot_runs` unreadable by `nexus_readonly`), router intents, refusals and bilingual routing,
+analytics answers against the seeded warehouse, investigator facts/findings/hypotheses/scenarios,
+verifier source-check behaviour (including the pinned "not a truth check" limitation and exclusion
+of question numbers), the full LangGraph run, REST + SSE endpoints and trace persistence.
 
 Note: a handful of tests assert exact dataset constants (e.g. Q2 gross profit, laptop cancellation
 rate). After the data generator was tuned, nine of them were still pinned to the previous numbers;
@@ -386,7 +398,7 @@ npm run typecheck      # tsc --noEmit
 │   │   └── data/                 schema.sql, generator.py, seed.py, constants.py
 │   ├── evaluation/               questions.json, run_eval.py, results.json + report.md (offline),
 │   │                             results_llm.json + report_llm.md (LLM mode)
-│   ├── tests/                    154 pytest tests (offline engine pinned via conftest)
+│   ├── tests/                    163 pytest tests (offline engine pinned via conftest)
 │   └── scripts/probe_guard.py    manual guard probe
 └── frontend/                     Next.js 15 dashboard
     ├── Dockerfile                multi-stage build → standalone server on :3000

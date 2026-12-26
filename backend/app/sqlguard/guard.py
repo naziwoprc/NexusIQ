@@ -240,6 +240,21 @@ def validate_sql(
     except Exception as exc:  # sqlglot can raise other optimizer errors on odd SQL
         raise GuardError("invalid_sql", f"SQL could not be validated: {exc}") from exc
 
+    # Whole-row / composite references. After qualification, `SELECT c FROM customers c` and
+    # `SELECT c AS c FROM customers c` become an exp.TableColumn — the table alias used as a
+    # value — which PostgreSQL expands to the whole row (including full_name / email). The
+    # exp.Column loop below never sees that node, so reject it explicitly.
+    if qualified.find(exp.TableColumn) is not None:
+        raise GuardError(
+            "whole_row_not_allowed",
+            "Whole-row references (a table alias used as a value) are not allowed; select explicit columns.",
+        )
+    if qualified.find(exp.Dot) is not None:
+        raise GuardError(
+            "whole_row_not_allowed",
+            "Composite field access such as (alias).column is not allowed; select explicit columns.",
+        )
+
     # Resolve every column against the FROM/JOIN sources of its own SELECT scope.
     # A subquery/CTE alias may legitimately shadow a base-table alias (e.g. ``r`` for the
     # refunds subquery vs ``refunds r`` inside it), so a global alias map would be wrong.

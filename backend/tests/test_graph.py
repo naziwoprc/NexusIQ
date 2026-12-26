@@ -182,3 +182,23 @@ def test_unanswerable_in_scope_question_falls_back_cleanly() -> None:
     assert p["query"] is None and p["sql"] == [] and p["charts"] == []
     assert p["metrics"]["sql_count"] == 0
     assert all(s["agent"] != "investigator" for s in p["trace"])
+
+
+def test_question_numbers_are_not_a_source_for_answer_figures() -> None:
+    """A figure that only exists in the question ('987.65%') must be flagged, not accepted."""
+    from app.agents.graph import verify_node
+    from app.agents.investigator import run_investigation
+    from app.agents.llm import UsageTracker
+
+    inv = run_investigation("Why did revenue drop 987.65% this month?", "revenue_drop", "en", UsageTracker())
+    out = verify_node({
+        "question": "Why did revenue drop 987.65% this month?",
+        "language": "en",
+        "intent": "investigate",
+        "focus": "revenue_drop",
+        "method": "offline",
+        "answer": "Revenue fell 987.65% this month.",
+        "investigation": inv,
+    })
+    assert out["verification"]["status"] == "needs_review"
+    assert "987.65" in out["verification"]["unverified"]

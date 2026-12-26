@@ -1,9 +1,14 @@
-"""Verifier: checks that every number in an answer is grounded in the evidence.
+"""Verifier: checks where every number in an answer comes from (a source check).
 
-The offline narrative is generated from the facts, so it should always pass. For the
-optional LLM narrative the verifier is the safety net: any figure that cannot be traced
-back to the evidence (query results, facts, period labels, the question) makes the answer
-fail verification and the deterministic narrative is used instead.
+Every number in the answer text must appear in the evidence: executed query rows, facts,
+findings and period labels. This is NOT a truth check — a number that exists in the evidence
+passes even inside a wrong statement (with evidence "Laptops: -47.4%", the sentence "Monitors
+fell 47.4%" passes), and the user's question is deliberately NOT used as a number source
+(otherwise "did revenue fall 90%?" would make "Revenue fell 90%" pass).
+
+For the optional LLM narrative the verifier is the safety net: any figure that cannot be
+found in the evidence makes the answer fail the check and the deterministic narrative, which
+is rendered from the facts, is used instead.
 """
 from __future__ import annotations
 
@@ -74,7 +79,7 @@ class Whitelist:
 
 
 def verify_answer(text: str, evidence_objects: Iterable[Any], *, extra_texts: Iterable[str] = ()) -> dict[str, Any]:
-    """Verify all numbers in ``text`` against numbers found in the evidence objects."""
+    """Check that every number in ``text`` appears in the evidence objects (source check only)."""
     objs = list(evidence_objects)
     wl = Whitelist.from_objects(*objs)
     extra: list[float] = []

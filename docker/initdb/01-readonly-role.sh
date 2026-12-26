@@ -2,9 +2,15 @@
 # Create the read-only role that every agent SQL query runs as.
 #
 # Runs once, on first initialisation of the postgres volume, as $POSTGRES_USER
-# (the database owner). Tables are created later by `python -m app.data.seed`,
-# so privileges for them are granted both by ALTER DEFAULT PRIVILEGES (here)
-# and explicitly by the seed script.
+# (the database owner). Warehouse tables are created later by `python -m app.data.seed`,
+# so table privileges are granted explicitly by the seed script (`apply_readonly_grants`):
+#   * SELECT on the 7 warehouse tables without PII columns
+#   * column-level SELECT on `customers` — full_name and email are never granted, so
+#     PostgreSQL itself refuses whole-row reads and the PII columns
+#   * nothing else: tables created later (e.g. copilot_runs, which stores the question
+#     history) are NOT readable by the role
+# No ALTER DEFAULT PRIVILEGES is set here — that would auto-grant SELECT on every table
+# the owner creates in the future.
 #
 # The role is read-only at three levels:
 #   * no write privileges on any warehouse table (SELECT only)
@@ -15,7 +21,6 @@
 
   psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
     -v ro_password="$READONLY_PASSWORD" \
-    -v owner="$POSTGRES_USER" \
     -v dbname="$POSTGRES_DB" <<-'EOSQL'
     CREATE ROLE nexus_readonly LOGIN PASSWORD :'ro_password'
         NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
@@ -26,9 +31,5 @@
     GRANT CONNECT ON DATABASE :"dbname" TO nexus_readonly;
     GRANT USAGE ON SCHEMA public TO nexus_readonly;
     REVOKE CREATE ON SCHEMA public FROM PUBLIC;
-
-    -- Tables created later by the owner (the seed script) are readable by the role.
-    ALTER DEFAULT PRIVILEGES FOR ROLE :"owner" IN SCHEMA public
-        GRANT SELECT ON TABLES TO nexus_readonly;
 EOSQL
 )

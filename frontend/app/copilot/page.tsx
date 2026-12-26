@@ -717,8 +717,8 @@ export default function CopilotPage() {
 
   const orbChips =
     locale === "fa"
-      ? ["افت 32.5% درآمد", "17 کوئری SQL", "150 عدد تأییدشده", "7 الگوی عمدی"]
-      : ["−32.5% revenue", "17 SQL queries", "150 figures verified", "7 planted patterns"];
+      ? ["افت 32.5% درآمد", "17 کوئری SQL", "150 عدد با منبع مشخص", "7 الگوی عمدی"]
+      : ["−32.5% revenue", "17 SQL queries", "150 numbers with a source", "7 planted patterns"];
 
   return (
     <>
