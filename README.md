@@ -16,6 +16,40 @@ known, the system's answers can be scored against it.
 
 ---
 
+## Screenshots
+
+Captured from the running stack (`docker compose up`, optional LLM mode on NanoGPT).
+
+| Overview — dark, FA | Overview — light, EN |
+| --- | --- |
+| ![Overview, dark theme, Persian](docs/screenshots/overview-dark-fa.png) | ![Overview, light theme, English](docs/screenshots/overview-light-en.png) |
+
+**Copilot — “Why did revenue drop this month?”** (Persian, dark): the answer, the live Run inspector
+(17 SQL queries · 17/17 checks · tokens · cost), the charts, the key evidence, the tested hypotheses
+(supported / partial / ruled out) and the SQL ledger in the Trace page.
+
+| Copilot — answer + run inspector | Copilot — charts |
+| --- | --- |
+| ![Copilot answer](docs/screenshots/copilot-dark-fa.png) | ![Copilot charts](docs/screenshots/copilot-charts-dark-fa.png) |
+
+| Key evidence | Hypotheses |
+| --- | --- |
+| ![Key evidence](docs/screenshots/copilot-findings-dark-fa.png) | ![Hypotheses](docs/screenshots/copilot-hypotheses-dark-fa.png) |
+
+| Copilot — light, EN (simple question, one guarded query) | Trace — run summary, number-source check, timeline |
+| --- | --- |
+| ![Copilot light English](docs/screenshots/copilot-light-en.png) | ![Trace](docs/screenshots/trace-dark-fa.png) |
+
+| Trace — step timeline | Trace — SQL ledger (expanded) |
+| --- | --- |
+| ![Trace timeline](docs/screenshots/trace-timeline-dark-fa.png) | ![Trace SQL ledger](docs/screenshots/trace-sql-dark-fa.png) |
+
+| Mobile — Overview | Mobile — Copilot | Mobile — navigation drawer |
+| --- | --- | --- |
+| ![Mobile overview](docs/screenshots/mobile-overview-dark-fa.png) | ![Mobile copilot](docs/screenshots/mobile-copilot-dark-fa.png) | ![Mobile drawer](docs/screenshots/mobile-drawer-dark-fa.png) |
+
+---
+
 ## Architecture
 
 ```
@@ -389,6 +423,7 @@ npm run typecheck      # tsc --noEmit
 ├── docker/initdb/
 │   └── 01-readonly-role.sh       creates nexus_readonly (read-only by default)
 ├── .env.example                  all configuration, development defaults
+├── docs/screenshots/             UI screenshots used in this README (Overview, Copilot, Trace, mobile)
 ├── backend/
 │   ├── Dockerfile
 │   ├── docker-entrypoint.sh      wait for DB → seed --if-empty → uvicorn
