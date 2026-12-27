@@ -74,6 +74,27 @@ export interface Signal {
   worsened: boolean;
 }
 
+export interface AnomalyAlert {
+  week_start: string;
+  week_end: string;
+  metric: "cancellation_rate" | "refund_rate" | "payment_failure_rate" | string;
+  value: number;
+  baseline_mean: number;
+  baseline_std: number;
+  baseline_weeks: number;
+  z_score: number;
+  delta_pp: number;
+  severity: "critical" | "warning" | string;
+  kind: "single_week" | "sustained" | string;
+  sustained: boolean;
+}
+
+export interface ImmatureWeek {
+  week_start: string;
+  week_end: string;
+  reason: "refund_maturity" | "partial_week" | string;
+}
+
 export interface CategoryRow {
   category: string;
   net_revenue: number;
@@ -104,6 +125,8 @@ export interface Overview {
   previous_period: PeriodRange;
   kpis: Kpi[];
   signals: Signal[];
+  alerts: AnomalyAlert[];
+  immature_weeks: ImmatureWeek[];
   trend: TrendPoint[];
   categories: CategoryRow[];
   data_window: DataWindow;

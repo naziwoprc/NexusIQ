@@ -9,6 +9,7 @@ from sqlalchemy.engine import Connection
 
 from app.data.constants import DATA_END, DATA_START
 from app.db import engine
+from app.services.anomalies import get_anomalies_between
 from app.services.formatting import format_money, format_number, format_percent, pct_change, round2, to_float
 
 # ------------------------------------------------------------------ metric definitions
@@ -211,6 +212,7 @@ def get_overview(start: str | date | None = None, end: str | date | None = None)
 
         cat_cur = _category_breakdown(conn, start_d, end_excl)
         cat_prev = _category_breakdown(conn, prev_start_d, prev_end_excl)
+        alerts, immature_weeks = get_anomalies_between(conn, start_d, end_d)
 
     # ------------------------------------------------------------- trend buckets
     buckets = _build_buckets(start_d, end_d, granularity)
@@ -328,6 +330,8 @@ def get_overview(start: str | date | None = None, end: str | date | None = None)
         "previous_period": {"start": prev_start_d.isoformat(), "end": prev_end_d.isoformat()},
         "kpis": kpis,
         "signals": signals,
+        "alerts": alerts,
+        "immature_weeks": immature_weeks,
         "trend": trend,
         "categories": categories,
         "data_window": {"start": DATA_START.isoformat(), "end": DATA_END.isoformat()},
