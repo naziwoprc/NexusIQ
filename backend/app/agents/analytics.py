@@ -384,9 +384,16 @@ def _chart_from_rows(rows: list[dict[str, Any]], columns: list[str], title: str,
     return _chart("analytics_main", title, ctype, unit, data, [{"key": value_cols[0], "label": value_cols[0].replace("_", " ").title()}], x_key=label_col), None
 
 
+def _asks_single_ranking(question: str) -> bool:
+    """True when the question asks for a single top/bottom item (e.g. "which category ... most")."""
+    spec = off.build_query_spec(question, default_period=latest_month())
+    return bool(spec and spec.mode == "ranking" and spec.limit == 1)
+
+
 def _run_llm(question: str, usage: UsageTracker) -> dict[str, Any] | None:
     error: str | None = None
     lang = detect_language(question)
+    single_ranking = _asks_single_ranking(question)
     for _attempt in range(2):
         data = llm_json(SQL_SYSTEM, render_sql_user(question, error, lang), usage, max_output_tokens=900)
         sql = str(data.get("sql") or "").strip()
@@ -401,6 +408,12 @@ def _run_llm(question: str, usage: UsageTracker) -> dict[str, Any] | None:
             continue
         except QueryExecutionError as exc:
             error = f"Database error [{exc.code}]: {exc.message}"
+            continue
+        if single_ranking and len(qr.rows) != 1:
+            error = (
+                f"The question asks for the single top/highest result, but the query returned "
+                f"{len(qr.rows)} rows. Return exactly ONE row using ORDER BY ... DESC LIMIT 1."
+            )
             continue
         unit = str(data.get("unit") or "number").lower()
         if unit not in ("currency", "percent", "number"):

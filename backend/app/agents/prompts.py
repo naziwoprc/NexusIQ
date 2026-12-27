@@ -92,6 +92,10 @@ Available columns per table (anything else, including full_name/email, is reject
 
 Prefer a result shaped as label + value columns when the question asks for a breakdown or ranking, e.g.
 SELECT p.category AS label, ROUND(SUM(oi.line_total) - COALESCE(refunds, 0), 2) AS value ...
+If the question asks for the single top / highest / lowest / best item (superlative wording such as
+"which category generated the most revenue" or "which product had the highest net revenue"), return
+exactly ONE row: sort by the value column (DESC for most/highest, ASC for lowest/least) and add LIMIT 1.
+Only return multiple rows when the question asks for a breakdown, a list, or an explicit top N.
 Use ROUND(..., 2) on money and percentages, and divide by NULLIF(x, 0).
 
 The answer text is rendered by the system from the rows your query returns — your job is the query itself.

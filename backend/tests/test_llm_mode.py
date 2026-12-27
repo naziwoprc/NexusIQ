@@ -90,6 +90,65 @@ def test_render_rows_answer_persian() -> None:
     assert analytics._humanize_column("unknown_col", "en") == "Unknown col"
 
 
+def test_sql_prompt_requires_single_row_for_superlatives() -> None:
+    from app.agents.prompts import SQL_SYSTEM
+
+    assert "exactly ONE row" in SQL_SYSTEM
+    assert "LIMIT 1" in SQL_SYSTEM
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Which category generated the most revenue in June 2026?",
+        "Which product had the highest net revenue in June 2026?",
+    ],
+)
+def test_llm_single_top_question_retries_multi_row_ranking(
+    monkeypatch: pytest.MonkeyPatch, question: str
+) -> None:
+    """S5/S7-style superlatives must return one row; a full ranking is rejected and retried."""
+    from types import SimpleNamespace
+
+    from app.agents.llm import UsageTracker
+
+    multi_sql = "SELECT label, value FROM t ORDER BY value DESC"
+    single_sql = "SELECT label, value FROM t ORDER BY value DESC LIMIT 1"
+    replies = [
+        {"sql": multi_sql, "title": "Ranking", "unit": "currency", "chart_type": "bar"},
+        {"sql": single_sql, "title": "Top", "unit": "currency", "chart_type": "bar"},
+    ]
+    rows_by_sql = {
+        multi_sql: [{"label": "Laptops", "value": 111560.23}, {"label": "Monitors", "value": 183578.4}],
+        single_sql: [{"label": "Laptops", "value": 111560.23}],
+    }
+    seen_users: list[str] = []
+
+    def fake_llm_json(system: str, user: str, usage, max_output_tokens: int = 0):
+        seen_users.append(user)
+        return replies.pop(0)
+
+    def fake_execute(sql: str):
+        rows = rows_by_sql[sql]
+        return SimpleNamespace(
+            columns=["label", "value"], rows=rows, row_count=len(rows), truncated=False,
+            duration_ms=1.0, guard={"tables": []},
+        )
+
+    monkeypatch.setattr(analytics, "llm_json", fake_llm_json)
+    monkeypatch.setattr(analytics, "validate_sql", lambda sql: None)
+    monkeypatch.setattr(analytics, "execute_sql", fake_execute)
+
+    out = analytics._run_llm(question, UsageTracker())
+    assert out is not None
+    assert out["sql"] == single_sql
+    assert out["rows"] == [{"label": "Laptops", "value": 111560.23}]
+    assert len(seen_users) == 2
+    assert "previous SQL failed" in seen_users[1]
+    assert "returned 2 rows" in seen_users[1]
+    assert "exactly ONE row" in seen_users[1]
+
+
 def test_llm_analytics_renders_answer_in_the_question_language(monkeypatch: pytest.MonkeyPatch) -> None:
     """`_run_llm` passes the detected language to the prompt and to the row renderer."""
     from types import SimpleNamespace
