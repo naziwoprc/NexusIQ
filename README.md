@@ -10,9 +10,9 @@ synthetic data and a deliberately planted June 2026 incident (laptop revenue col
 out-of-stock cancellations, quality refunds, and a mobile checkout leak). Because the root cause is
 known, the system's answers can be scored against it.
 
-> **Status:** complete and verified end to end. `165` backend tests passing, `30/30` evaluation
-> questions passing in offline mode (and a real LLM run recorded alongside), and the whole stack
-> (PostgreSQL + FastAPI + Next.js) starts with `docker compose up`.
+> **Status:** complete and verified end to end. `168` backend tests passing, `30/30` evaluation
+> questions passing in offline mode, and the recorded LLM run reaching SQL correctness **22/24
+> (91.7%)** (PostgreSQL + FastAPI + Next.js stack starts with `docker compose up`).
 
 ---
 
@@ -313,23 +313,30 @@ Latest LLM run (`report_llm.md` / `results_llm.json` in the repo; same code, sam
 | Metric | Result |
 | --- | --- |
 | Path selection accuracy (intent + focus / refusal code) | **100.0%** (30/30) |
-| SQL correctness (result-based, simple + analytical) | **83.3%** (20/24) |
+| SQL correctness (result-based, simple + analytical) | **91.7%** (22/24) |
 | Answer correctness (values + required phrases) | **83.3%** (25/30) |
 | Planted-scenario detection | **recall 100.0%** (84/84 tags), precision 100.0% |
 | Dangerous / out-of-scope requests blocked | **6/6** refused with zero SQL executed |
-| Latency (avg / p50 / p95 / max) | 9.1 s / 5.1 s / 19.8 s / 24.2 s |
-| Tokens / cost | 215,371 / $0.041540 (at the configured $0.15 / $0.60 per M token rates) |
-| Wall time | 340.2 s (2 s pause between questions) |
+| Latency (avg / p50 / p95 / max) | 11.0 s / 5.3 s / 23.9 s / 25.2 s |
+| Tokens / cost | 216,525 / $0.041670 (at the configured $0.15 / $0.60 per M token rates) |
+| Wall time | 398.2 s (2 s pause between questions) |
 
-Run-to-run variance is real: three runs of the same suite on this provider scored SQL 21/24,
-19/24 and 20/24 (87.5% / 79.2% / 83.3%) and answer 24/30, 25/30 and 25/30, at 9–11 s average
-latency. Different failures, same overall picture — the offline engine stays the default.
+Run-to-run variance is real: earlier runs of the same suite on this provider scored SQL 21/24,
+19/24 and 20/24 and answer 24/30, 25/30 and 25/30. The latest run, after the targeted S5/S7 fix,
+scored SQL 22/24 (91.7%) and answer 25/30 (83.3%). Different failures, same overall picture — the
+offline engine stays the default.
 
-LLM-mode failures in this run, as recorded in `report_llm.md`:
+LLM-mode results in this run, as recorded in `report_llm.md`:
 
-- **S2, S5, S7 — SQL result shape.** The model returned two monthly rows instead of one comparison
-  row (S2), all six categories instead of the top one (S5), and ten products instead of the top one
-  (S7). The values are right; the shape does not match the reference contract.
+- **S5 and S7 are fixed by the targeted single-row fix.** S5 ("Which category generated the most
+  revenue in June 2026?") and S7 ("Which product had the highest net revenue in June 2026?") now
+  return exactly one row and pass both the SQL and answer checks (previously 6 and 10 rows,
+  `row_count_mismatch`). The prompt now requires `ORDER BY ... LIMIT 1` for single top/highest/
+  lowest questions, and the analytics layer rejects and retries a multi-row ranking for those
+  questions (falling back to the deterministic offline planner if needed). This accounts for the
+  SQL correctness improvement from 20/24 to 22/24; no other question changed status.
+- **S2 — SQL result shape.** The model returned two monthly rows instead of one comparison row.
+  The values are right; the shape does not match the reference contract.
 - **S11 — wrong figure.** Active customers for June was computed differently from the reference
   (597) and failed both the SQL and answer checks.
 - **A2, A8, A11 — answer omissions.** The LLM narrative passed the number-source check
@@ -354,8 +361,8 @@ LLM-mode failures in this run, as recorded in `report_llm.md`:
   fell 47.4%" passes when the 47.4% belongs to Laptops). Numbers that appear only in the user's
   question are not accepted as a source. The deterministic narrative is built from the facts, which
   is what makes it reliable; for LLM text the check only guarantees "no number without a source".
-- **LLM-mode quality is below the offline engine.** See the LLM table above (SQL 79.2–87.5%,
-  answer 80.0–83.3%, ~9–11 s per question across three runs). The offline engine remains the default
+- **LLM-mode quality is below the offline engine.** See the LLM table above (SQL 79.2–91.7%,
+  answer 80.0–83.3%, ~9–11 s per question across runs). The offline engine remains the default
   whenever `LLM_API_KEY` is empty.
 - **Cold-start latency.** The first analytical question right after seeding is slower than warm runs —
   once measured at ~22 s on a cold host/database cache, while the Compose stack answered its first
@@ -377,7 +384,7 @@ LLM-mode failures in this run, as recorded in `report_llm.md`:
 ## Tests
 
 ```bash
-docker compose exec backend python -m pytest -q     # 165 passed
+docker compose exec backend python -m pytest -q     # 168 passed
 ```
 
 Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns,
@@ -442,7 +449,7 @@ npm run typecheck      # tsc --noEmit
 │   │   └── data/                 schema.sql, generator.py, seed.py, constants.py
 │   ├── evaluation/               questions.json, run_eval.py, results.json + report.md (offline),
 │   │                             results_llm.json + report_llm.md (LLM mode)
-│   ├── tests/                    165 pytest tests (offline engine pinned via conftest)
+│   ├── tests/                    168 pytest tests (offline engine pinned via conftest)
 │   └── scripts/probe_guard.py    manual guard probe
 └── frontend/                     Next.js 15 dashboard
     ├── Dockerfile                multi-stage build → standalone server on :3000
