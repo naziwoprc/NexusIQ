@@ -143,6 +143,41 @@ def test_overview_june_2026_kpis(client: TestClient) -> None:
     assert d["period"]["granularity"] == "day" and d["trend"][0]["bucket"] == "2026-06-01"
     assert d["trend"][-1]["bucket"] == "2026-06-30"
 
+    # Deterministic weekly anomaly alerts (frozen thresholds tuned on seeds 1-10).
+    alerts = d["alerts"]
+    assert {(a["metric"], a["week_start"]) for a in alerts} == {
+        ("payment_failure_rate", "2026-06-01"),
+        ("payment_failure_rate", "2026-06-15"),
+        ("refund_rate", "2026-06-01"),
+        ("refund_rate", "2026-06-08"),
+    }
+    assert all(a["week_end"] <= "2026-06-28" for a in alerts)
+    assert all(a["baseline_weeks"] >= 8 and a["z_score"] >= 3.0 for a in alerts)
+    assert d["immature_weeks"] == [
+        {"week_start": "2026-06-15", "week_end": "2026-06-21", "reason": "refund_maturity"},
+        {"week_start": "2026-06-22", "week_end": "2026-06-28", "reason": "refund_maturity"},
+        {"week_start": "2026-06-29", "week_end": "2026-07-05", "reason": "partial_week"},
+    ]
+
+
+def test_overview_has_no_alerts_in_normal_months(client: TestClient) -> None:
+    for params in (
+        {"start": "2025-01-01", "end": "2025-12-31"},
+        {"start": "2026-01-01", "end": "2026-05-31"},
+        {"start": "2026-05-01", "end": "2026-05-31"},
+    ):
+        r = client.get("/api/overview", params=params)
+        assert r.status_code == 200
+        assert r.json()["alerts"] == []
+        assert r.json()["immature_weeks"] == []
+
+    # The default last-90-days view includes the June 2026 alerts and marks
+    # the not-yet-mature refund weeks / trailing partial week.
+    default = client.get("/api/overview").json()
+    assert len(default["alerts"]) == 4
+    assert all(a["week_start"] >= "2026-06-01" for a in default["alerts"])
+    assert len(default["immature_weeks"]) == 3
+
 
 def test_overview_custom_range_q2_2026(client: TestClient) -> None:
     r = client.get("/api/overview", params={"start": "2026-04-01", "end": "2026-06-30"})

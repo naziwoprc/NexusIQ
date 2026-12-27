@@ -5,9 +5,13 @@ import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   ArrowRight,
+  Clock,
   Coins,
+  CreditCard,
   Database,
+  FlaskConical,
   Gauge,
+  Info,
   Receipt,
   RefreshCw,
   ShieldCheck,
@@ -24,7 +28,7 @@ import { CategoryBars, TrendChart } from "@/components/charts";
 import { useI18n } from "@/components/providers";
 import { DeltaChip, ErrorBox, SectionHeading, Skeleton, TiltCard } from "@/components/ui";
 import { getMeta, getOverview } from "@/lib/api";
-import { cn, fmtDateRange, fmtMoney, fmtSignedPoints, fmtUnit } from "@/lib/format";
+import { cn, fmtDateRange, fmtMoney, fmtPercent, fmtSignedPoints, fmtUnit } from "@/lib/format";
 import { localize, localizeRange, type DictKey } from "@/lib/i18n";
 import type { Meta, Overview, QuickDate } from "@/lib/types";
 
@@ -41,6 +45,21 @@ const SIGNAL_ICONS: Record<string, LucideIcon> = {
   cancellation_rate: TriangleAlert,
   refund_rate: Coins,
 };
+
+const ALERT_METRIC_META: Record<string, { icon: LucideIcon; key: DictKey }> = {
+  cancellation_rate: { icon: TriangleAlert, key: "overview.metric.cancellation_rate" },
+  refund_rate: { icon: Coins, key: "overview.metric.refund_rate" },
+  payment_failure_rate: { icon: CreditCard, key: "overview.metric.payment_failure_rate" },
+};
+
+function fmtWeekRange(start: string, end: string): string {
+  const s = new Date(`${start}T00:00:00Z`);
+  const e = new Date(`${end}T00:00:00Z`);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return `${start} – ${end}`;
+  const monthDay = (d: Date) => d.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  const year = e.toLocaleDateString("en-US", { year: "numeric", timeZone: "UTC" });
+  return `${monthDay(s)} – ${monthDay(e)}, ${year}`;
+}
 
 export default function OverviewPage() {
   const { locale, t } = useI18n();
@@ -174,6 +193,129 @@ export default function OverviewPage() {
               </span>
             </span>
           </div>
+
+          {/* ------------------------------------------------------- alerts */}
+          <section className="space-y-3">
+            <SectionHeading
+              eyebrow={t("overview.alertsEyebrow")}
+              title={t("overview.alertsTitle")}
+              subtitle={t("overview.alertsSubtitle")}
+              action={
+                <>
+                  <span className="chip chip-warn">
+                    <FlaskConical className="h-3.5 w-3.5" />
+                    {t("overview.alertsExperimental")}
+                  </span>
+                  {data.alerts.length > 0 ? (
+                    <span className="chip chip-bad tabular">
+                      <TriangleAlert className="h-3.5 w-3.5" />
+                      {data.alerts.length} {t("overview.alertsCount")}
+                    </span>
+                  ) : (
+                    <span className="chip chip-good">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      {t("overview.alertsClear")}
+                    </span>
+                  )}
+                </>
+              }
+            />
+            <p className="flex items-start gap-1.5 text-[11px] leading-5 text-ink-faint">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>{t("overview.alertsDisclaimer")}</span>
+            </p>
+            {data.alerts.length === 0 ? (
+              <div className="card flex items-center gap-3 p-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-ink">{t("overview.alertsNone")}</p>
+                  <p className="mt-0.5 text-xs text-ink-soft">{t("overview.alertsNoneHint")}</p>
+                </div>
+              </div>
+            ) : (
+              <div className="grid gap-3 lg:grid-cols-2">
+                {data.alerts.map((a) => {
+                  const meta = ALERT_METRIC_META[a.metric];
+                  const Icon = meta?.icon ?? TriangleAlert;
+                  const critical = a.severity === "critical";
+                  return (
+                    <div
+                      key={`${a.metric}-${a.week_start}`}
+                      className="card flex flex-col gap-3 p-4"
+                      style={{
+                        borderColor: critical
+                          ? "color-mix(in srgb, var(--nx-bad) 40%, var(--nx-line))"
+                          : "color-mix(in srgb, var(--nx-warn) 42%, var(--nx-line))",
+                      }}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="flex items-center gap-2 text-xs font-medium text-ink-soft">
+                          <span
+                            className={cn(
+                              "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
+                              critical ? "bg-bad/12 text-bad" : "bg-warn/12 text-warn",
+                            )}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                          </span>
+                          {meta ? t(meta.key) : localize(locale, a.metric)}
+                        </span>
+                        <span className="flex flex-wrap items-center gap-1.5">
+                          <span className="tabular ltr text-[11px] text-ink-faint">
+                            {localize(locale, fmtWeekRange(a.week_start, a.week_end))}
+                          </span>
+                          <span className={cn("chip", critical ? "chip-bad" : "chip-warn")}>
+                            {critical ? t("overview.alertCritical") : t("overview.alertWarning")}
+                          </span>
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className="tabular ltr text-2xl font-extrabold tracking-tight text-ink">
+                          {fmtPercent(a.value)}
+                        </span>
+                        <span className={cn("tabular ltr text-xs font-medium", critical ? "text-bad" : "text-warn")}>
+                          {fmtSignedPoints(a.delta_pp)}
+                        </span>
+                        <span className="chip">
+                          {a.kind === "sustained" ? t("overview.alertSustained") : t("overview.alertSingle")}
+                        </span>
+                      </div>
+                      <p className="text-[11px] leading-5 text-ink-faint">
+                        {t("overview.alertBaseline")}:{" "}
+                        <span className="tabular ltr inline-block text-ink-soft">
+                          {fmtPercent(a.baseline_mean)} ± {fmtPercent(a.baseline_std)}
+                        </span>{" "}
+                        ({a.baseline_weeks} {t("overview.alertWeeks")}) ·{" "}
+                        <span className="tabular ltr inline-block">z = {a.z_score.toFixed(2)}</span>
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {(data.immature_weeks?.length ?? 0) > 0 ? (
+              <div className="card flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2.5 text-[11px] text-ink-faint">
+                <span className="flex items-center gap-1.5 font-medium text-ink-soft">
+                  <Clock className="h-3.5 w-3.5" />
+                  {t("overview.immatureTitle")}:
+                </span>
+                {data.immature_weeks.map((w) => (
+                  <span key={`${w.week_start}-${w.reason}`} className="flex items-center gap-1.5">
+                    <span className="tabular ltr text-ink-soft">
+                      {localize(locale, fmtWeekRange(w.week_start, w.week_end))}
+                    </span>
+                    <span className="chip">
+                      {w.reason === "partial_week"
+                        ? t("overview.immaturePartial")
+                        : t("overview.immatureRefund")}
+                    </span>
+                  </span>
+                ))}
+              </div>
+            ) : null}
+          </section>
 
           {/* ---------------------------------------------------------- KPIs */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">

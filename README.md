@@ -12,7 +12,7 @@ synthetic data and a deliberately planted June 2026 incident (laptop revenue col
 out-of-stock cancellations, quality refunds, and a mobile checkout leak). Because the root cause is
 known, the system's answers can be scored against it.
 
-> **Status:** complete and verified end to end. `168` backend tests passing, `30/30` evaluation
+> **Status:** complete and verified end to end. `177` backend tests passing, `30/30` evaluation
 > questions passing in offline mode, and the recorded LLM run reaching SQL correctness **22/24
 > (91.7%)** (PostgreSQL + FastAPI + Next.js stack starts with `docker compose up`).
 
@@ -144,7 +144,7 @@ Next.js 15 (App Router) + React 19 + Tailwind CSS 4 + Recharts, in `frontend/`.
 
 | Page | What it shows |
 | --- | --- |
-| **Overview** (`/`) | KPI cards with period-over-period deltas, health signals (conversion, cancellation, refund), revenue trend (net vs gross), category mix with share and change, period totals, quick date ranges and a CTA into the Copilot |
+| **Overview** (`/`) | KPI cards with period-over-period deltas, deterministic weekly anomaly alerts (cancellation, order-week refund and payment-failure rates vs prior weeks, with incomplete refund/partial weeks listed), health signals (conversion, cancellation, refund), revenue trend (net vs gross), category mix with share and change, period totals, quick date ranges and a CTA into the Copilot |
 | **Copilot** (`/copilot`) | Chat with streaming answers (SSE), rendered markdown, charts, findings, hypotheses with confidence bars, next steps, a collapsible SQL ledger and number-source status. A live **Run inspector** panel shows the route, metrics, detected patterns, graph steps and SQL as they stream in |
 | **Trace** (`/trace`) | Every persisted run in a list; selecting one shows its question, answer, metrics (latency, SQL, tokens, cost, checks), number-source check, detected patterns, full step timeline and SQL ledger |
 
@@ -172,13 +172,96 @@ Next.js 15 (App Router) + React 19 + Tailwind CSS 4 + Recharts, in `frontend/`.
 | --- | --- | --- |
 | `GET` | `/api/health` | Liveness + database + mode (`offline` / `llm`) |
 | `GET` | `/api/meta` | Data window, latest/previous month, categories, metric definitions, sample questions |
-| `GET` | `/api/overview?start=&end=` | KPI cards, health signals, trend, category mix (defaults to last 90 days) |
+| `GET` | `/api/overview?start=&end=` | KPI cards, weekly anomaly alerts, incomplete weeks (`immature_weeks`), health signals, trend, category mix (defaults to last 90 days) |
 | `POST` | `/api/copilot/ask` | Full copilot response as JSON |
 | `POST` | `/api/copilot/ask/stream` | Same run as Server-Sent Events: `open`, `route`, `trace`, `sql`, `answer`, `done` (or `error`) |
 | `GET` | `/api/trace/runs?limit=&offset=` | Recent copilot runs (summary) |
 | `GET` | `/api/trace/runs/{run_id}` | Full trace of one run (steps, SQL, timings, tokens, number-source check) |
 
 OpenAPI schema is served at `/docs`.
+
+## Weekly anomaly detection (offline)
+
+`GET /api/overview` also returns deterministic weekly alerts (`alerts`) and a list of incomplete weeks (`immature_weeks`) for the selected period. No LLM is involved: `backend/app/services/anomalies.py` aggregates complete Monday–Sunday weeks from SQL and scores each week against prior weeks.
+
+### Frozen method
+
+- **Rates:** cancellation = cancelled orders / all orders placed; payment failure = failed payments / payments joined to orders by `order_date`; refund = approved refunds of the orders placed in a week / gross revenue of completed orders placed in that same week (order-week cohort, not `refunded_at`).
+- **Baseline:** mean and sample standard deviation of the previous valid complete weeks (at least 8, at most 52). Previously flagged weeks stay in the baseline.
+- **Alert rules:** single-week spike at `z >= 3.5` (cancellation), `3.0` (payment failure), `5.0` (refund); two adjacent weeks at `z >= 3.0` are a sustained shift. `z >= 4.0` is critical, otherwise warning.
+- **Volume floors:** at least 100 orders, 100 payments or $50,000 gross revenue depending on the metric.
+- **Refund maturity:** normal refunds can arrive up to 15 days after purchase. A complete week is scored for refunds only when `week_end + 15 days <= 2026-06-30`; otherwise it is returned in `immature_weeks` with reason `refund_maturity`. Partial weeks at the data-window edges are returned with reason `partial_week` and are never scored.
+
+### Tuning on seeds 1–10 only
+
+All method and threshold selection used synthetic seeds 1–10; seeds 11–30 were untouched until the method above was frozen. A **problem** is one of the three planted June shifts per seed (cancellation, refund, payment failure; 30 problems over seeds 1–10, 60 over seeds 11–30). A problem is detected when that metric raises at least one June alert. **False alerts** are alerts whose week starts before `2026-06-01`.
+
+Variant comparison at the old thresholds (3σ cancellation/payment, 4σ refund, 2σ sustained) on seeds 1–10:
+
+| Baseline | Flagged weeks in baseline | Refund basis | Detected | False alerts |
+| --- | --- | --- | ---: | ---: |
+| mean/std (old) | kept | `refunded_at` (old) | 25/30 (83.3%) | 25 |
+| mean/std | kept | order-week cohort, mature weeks | 25/30 (83.3%) | 30 |
+| mean/std | dropped | order-week cohort, mature weeks | 26/30 (86.7%) | 44 |
+| median/MAD | kept | order-week cohort, mature weeks | 27/30 (90.0%) | 73 |
+| median/MAD | dropped | order-week cohort, mature weeks | 27/30 (90.0%) | 146 |
+
+Median/MAD failed on normal weeks because payment-failure rates are right-skewed: the median sits near zero and MAD becomes tiny, so ordinary high weeks look like extreme outliers. Dropping flagged weeks tightened the baseline further; with median/MAD, seed 5 alone generated 86 false alerts. Both were rejected.
+
+Selection rule: maximize detected problems on seeds 1–10 while keeping normal-period false alerts at or below 1.0 per seed (10 total). That selected mean/std, flagged weeks kept, order-week refund cohort with mature weeks only, and thresholds 3.5σ cancellation / 3.0σ payment failure / 5.0σ refund / 3.0σ sustained. On the tuning seeds this detected 22/30 (73.3%) with 8 false alerts (0.80 per seed, 6/10 seeds with any false alert).
+
+### Old vs new results
+
+`Old` = mean/std with flagged weeks kept, refunds bucketed by `refunded_at`, thresholds 3σ cancellation / 3σ payment / 4σ refund / 2σ sustained. `New` = the frozen method above. Seeds 11–30 were evaluated once; no threshold or method was changed after seeing them.
+
+| Set | Method | Problems detected | Cancellation | Refund | Payment failure | False alerts | Avg false/seed | Seeds with false |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Seeds 1–10 (tuning) | Old | 25/30 (83.3%) | 9/10 | 10/10 | 6/10 | 25 | 2.50 | 10/10 |
+| Seeds 1–10 (tuning) | New | 22/30 (73.3%) | 9/10 | 9/10 | 4/10 | 8 | 0.80 | 6/10 |
+| Seeds 11–30 (holdout) | Old | 50/60 (83.3%) | 20/20 | 18/20 | 12/20 | 67 | 3.35 | 19/20 |
+| Seeds 11–30 (holdout) | New | 35/60 (58.3%) | 15/20 | 9/20 | 11/20 | 32 | 1.60 | 17/20 |
+
+Seeds 1–10:
+
+| Seed | Old detected | Old false alerts | New detected | New false alerts |
+|---:|---:|---:|---:|---:|
+| 1 | 3/3 | 2 | 3/3 | 0 |
+| 2 | 2/3 | 1 | 2/3 | 1 |
+| 3 | 3/3 | 2 | 2/3 | 0 |
+| 4 | 2/3 | 1 | 2/3 | 0 |
+| 5 | 3/3 | 5 | 3/3 | 3 |
+| 6 | 2/3 | 1 | 2/3 | 1 |
+| 7 | 3/3 | 2 | 3/3 | 1 |
+| 8 | 3/3 | 3 | 1/3 | 1 |
+| 9 | 2/3 | 1 | 2/3 | 1 |
+| 10 | 2/3 | 7 | 2/3 | 0 |
+
+Seeds 11–30 (holdout, run once):
+
+| Seed | Old detected | Old false alerts | New detected | New false alerts |
+|---:|---:|---:|---:|---:|
+| 11 | 2/3 | 0 | 2/3 | 0 |
+| 12 | 2/3 | 3 | 0/3 | 1 |
+| 13 | 2/3 | 1 | 2/3 | 1 |
+| 14 | 3/3 | 6 | 3/3 | 3 |
+| 15 | 3/3 | 3 | 2/3 | 0 |
+| 16 | 3/3 | 1 | 3/3 | 1 |
+| 17 | 2/3 | 6 | 1/3 | 1 |
+| 18 | 3/3 | 5 | 2/3 | 2 |
+| 19 | 3/3 | 4 | 2/3 | 2 |
+| 20 | 3/3 | 5 | 1/3 | 0 |
+| 21 | 2/3 | 3 | 1/3 | 2 |
+| 22 | 3/3 | 3 | 2/3 | 3 |
+| 23 | 2/3 | 6 | 1/3 | 4 |
+| 24 | 3/3 | 3 | 3/3 | 3 |
+| 25 | 2/3 | 2 | 2/3 | 1 |
+| 26 | 2/3 | 3 | 1/3 | 1 |
+| 27 | 2/3 | 1 | 1/3 | 1 |
+| 28 | 3/3 | 2 | 2/3 | 1 |
+| 29 | 3/3 | 5 | 2/3 | 1 |
+| 30 | 2/3 | 5 | 2/3 | 4 |
+
+The frozen recipe halved false alerts (holdout average 3.35 → 1.60 per seed) but also lost detection (83.3% → 58.3% on holdout, and refund detection fell from 18/20 to 9/20). It is not a strict improvement. On the shipped default (main) seed (`20260630`), the planted June cancellation spike is **not detected**; Overview shows 4 alerts (payment failure Jun 1 and Jun 15, refund Jun 1 and Jun 8) and 3 incomplete weeks (Jun 15–21 and Jun 22–28 refund maturity; Jun 29–Jul 5 partial).
 
 ## Configuration
 
@@ -374,6 +457,7 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
   equal-length window before it (June 1–30 vs May 2–31 → **−29.7%** net revenue), while the Copilot
   compares calendar months (June vs May → **−32.5%**). Both are correct; the UI must label the
   baseline explicitly.
+- **Anomaly thresholds are tuned on synthetic data.** The frozen weekly thresholds (3.5σ cancellation, 3.0σ payment failure, 5.0σ refund, 3.0σ sustained, 52-week baseline) were selected on synthetic seeds 1–10, not calibrated on production traffic. On the held-out seeds 11–30 they halved false alerts (3.35 → 1.60 per seed) but cut planted-problem detection from 83.3% to 58.3%; see [Weekly anomaly detection](#weekly-anomaly-detection-offline). Re-tune on real data before operational use.
 - **No schema migrations.** The warehouse is rebuilt from `app/data/schema.sql` by the seed script,
   and the app's own `copilot_runs` table is created with `create_all`. Fine for a demo; a real
   deployment would add Alembic.
@@ -386,7 +470,7 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
 ## Tests
 
 ```bash
-docker compose exec backend python -m pytest -q     # 168 passed
+docker compose exec backend python -m pytest -q     # 177 passed
 ```
 
 Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns,
@@ -447,11 +531,11 @@ npm run typecheck      # tsc --noEmit
 │   │   ├── api/schemas.py        request/response models
 │   │   ├── agents/               router, analytics, investigator, synthesizer, verifier, graph, prompts
 │   │   ├── sqlguard/             AST guard + guarded executor
-│   │   ├── services/             KPI overview queries + formatting
+│   │   ├── services/             KPI overview queries, weekly anomaly detection + formatting
 │   │   └── data/                 schema.sql, generator.py, seed.py, constants.py
 │   ├── evaluation/               questions.json, run_eval.py, results.json + report.md (offline),
 │   │                             results_llm.json + report_llm.md (LLM mode)
-│   ├── tests/                    168 pytest tests (offline engine pinned via conftest)
+│   ├── tests/                    177 pytest tests (offline engine pinned via conftest)
 │   └── scripts/probe_guard.py    manual guard probe
 └── frontend/                     Next.js 15 dashboard
     ├── Dockerfile                multi-stage build → standalone server on :3000
@@ -477,5 +561,7 @@ npm run typecheck      # tsc --noEmit
 
 ## Roadmap
 
-- **After v1:** forecasting, anomaly detection, RAG over documentation, management reports, human
-  approval for actions, user accounts and roles.
+- **After v1:** forecasting, RAG over documentation, management reports, human approval for actions,
+  user accounts and roles.
+- **Anomaly detection follow-ups:** per-category detection (score cancellation, refund and
+  payment-failure rates separately by product category) and calibration on real traffic.
