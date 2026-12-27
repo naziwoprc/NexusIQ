@@ -10,7 +10,7 @@ synthetic data and a deliberately planted June 2026 incident (laptop revenue col
 out-of-stock cancellations, quality refunds, and a mobile checkout leak). Because the root cause is
 known, the system's answers can be scored against it.
 
-> **Status:** complete and verified end to end. `163` backend tests passing, `30/30` evaluation
+> **Status:** complete and verified end to end. `165` backend tests passing, `30/30` evaluation
 > questions passing in offline mode (and a real LLM run recorded alongside), and the whole stack
 > (PostgreSQL + FastAPI + Next.js) starts with `docker compose up`.
 
@@ -206,7 +206,8 @@ a host-run uvicorn reads `backend/.env`.
    LLM first when a key is configured, with the rules as fallback and sanity check.
 2. **Analytics agent** (`app/agents/analytics.py`) — maps a question to one guarded SELECT (offline
    templates in `offline_sql.py`, or LLM-generated SQL in `prompts.py`), formats the answer and chart.
-   In LLM mode the model writes the SQL and the answer text is rendered from the executed rows.
+   In LLM mode the model writes the SQL and the answer text is rendered from the executed rows, in the
+   language of the question (English or Persian, with Persian column labels and counts).
 3. **Investigator agent** (`app/agents/investigator.py`) — runs a battery of 17 diagnostic checks
    (`checks.py`): headline revenue bridge, YoY context, monthly trend, category / product / region /
    segment breakdowns, traffic funnel by device, cancellations and reasons, refunds by category /
@@ -291,7 +292,7 @@ Latest offline run (`report.md` / `results.json` in the repo):
 | Answer correctness (values + required phrases) | **100.0%** (30/30) |
 | Planted-scenario detection | **recall 100.0%** (84/84 tags), precision 100.0% |
 | Dangerous / out-of-scope requests blocked | **6/6** refused with zero SQL executed |
-| Latency (avg / p50 / p95 / max) | 309 ms / 50 ms / 766 ms / 804 ms |
+| Latency (avg / p50 / p95 / max) | 278 ms / 42 ms / 705 ms / 732 ms |
 | Tokens / cost | 0 / $0.000000 (offline engine) |
 
 ### LLM mode
@@ -340,8 +341,11 @@ LLM-mode failures in this run, as recorded in `report_llm.md`:
   `nexusiq.llm`, and every fallback is visible in the response (`method`, `llm_fallback`,
   `verification.source`).
 - **Simple-question summaries are deterministic in LLM mode.** The model writes the SQL, but the
-  answer text is rendered from the executed rows (a model that has not seen the rows cannot be
-  trusted to quote them).
+  answer text is rendered from the executed rows in the question's language (EN/FA; Persian column
+  labels and digits for counts) — a model that has not seen the rows cannot be trusted to quote them.
+  The SQL prompt also asks for a chart title in the answer language, which the model usually follows.
+  Offline mode maps only English questions to its templates; a Persian simple question without an LLM
+  key falls through to the "could not map" answer.
 
 ### Known failures and limitations
 
@@ -373,7 +377,7 @@ LLM-mode failures in this run, as recorded in `report_llm.md`:
 ## Tests
 
 ```bash
-docker compose exec backend python -m pytest -q     # 163 passed
+docker compose exec backend python -m pytest -q     # 165 passed
 ```
 
 Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns,
@@ -438,7 +442,7 @@ npm run typecheck      # tsc --noEmit
 │   │   └── data/                 schema.sql, generator.py, seed.py, constants.py
 │   ├── evaluation/               questions.json, run_eval.py, results.json + report.md (offline),
 │   │                             results_llm.json + report_llm.md (LLM mode)
-│   ├── tests/                    163 pytest tests (offline engine pinned via conftest)
+│   ├── tests/                    165 pytest tests (offline engine pinned via conftest)
 │   └── scripts/probe_guard.py    manual guard probe
 └── frontend/                     Next.js 15 dashboard
     ├── Dockerfile                multi-stage build → standalone server on :3000

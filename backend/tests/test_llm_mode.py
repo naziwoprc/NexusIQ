@@ -57,3 +57,63 @@ def test_render_rows_answer_scalar_single_row_and_table() -> None:
     )
     assert "- **Laptops:** Value: $111,560.23" in table
     assert "- **Monitors:** Value: $183,578.40" in table
+
+
+def test_render_rows_answer_persian() -> None:
+    """Persian questions get Persian wrapper text, Persian digits for counts and Persian column labels."""
+    scalar = analytics._render_rows_answer("درآمد خالص", "currency", ["value"], [{"value": 296317.3}], 296317.3, "fa")
+    assert scalar == "**درآمد خالص: $296,317.30**"
+
+    single = analytics._render_rows_answer(
+        "ژوئن 2026", "currency", ["gross_revenue", "net_revenue"],
+        [{"gross_revenue": 315236.07, "net_revenue": 296317.3}], None, "fa",
+    )
+    assert "**درآمد ناخالص:** $315,236.07" in single
+    assert "**درآمد خالص:** $296,317.30" in single
+
+    table = analytics._render_rows_answer(
+        "درآمد خالص به تفکیک دسته", "currency", ["label", "value"],
+        [{"label": "Laptops", "value": 111560.23}, {"label": "Monitors", "value": 183578.4}], None, "fa",
+    )
+    assert table.startswith("**درآمد خالص به تفکیک دسته** — ۲ ردیف برگشت:")
+    assert "- **Laptops:** مقدار: $111,560.23" in table
+    assert "- **Monitors:** مقدار: $183,578.40" in table
+
+    many = analytics._render_rows_answer(
+        "x", "number", ["label", "value"], [{"label": f"r{i}", "value": i} for i in range(10)], None, "fa",
+    )
+    assert "…و ۲ ردیف دیگر (جدول را ببین)." in many
+
+    empty = analytics._render_rows_answer("x", "number", ["value"], [], None, "fa")
+    assert "ردیفی برنگشت." in empty
+    assert analytics._humanize_column("unknown_col", "fa") == "unknown col"
+    assert analytics._humanize_column("unknown_col", "en") == "Unknown col"
+
+
+def test_llm_analytics_renders_answer_in_the_question_language(monkeypatch: pytest.MonkeyPatch) -> None:
+    """`_run_llm` passes the detected language to the prompt and to the row renderer."""
+    from types import SimpleNamespace
+
+    from app.agents.llm import UsageTracker
+
+    seen: dict[str, str] = {}
+
+    def fake_llm_json(system, user, usage, max_output_tokens=0):
+        seen["user"] = user
+        return {"sql": "SELECT 1 AS value", "title": "درآمد خالص", "unit": "currency", "chart_type": "value"}
+
+    qr = SimpleNamespace(
+        columns=["value"], rows=[{"value": 296317.3}], row_count=1, truncated=False, duration_ms=1.0, guard={"tables": []}
+    )
+    monkeypatch.setattr(analytics, "llm_json", fake_llm_json)
+    monkeypatch.setattr(analytics, "validate_sql", lambda sql: None)
+    monkeypatch.setattr(analytics, "execute_sql", lambda sql: qr)
+
+    out_fa = analytics._run_llm("درآمد خالص ژوئن 2026 چقدر بود؟", UsageTracker())
+    assert out_fa is not None
+    assert out_fa["answer"] == "**درآمد خالص: $296,317.30**"
+    assert "Answer language: Persian (Farsi)" in seen["user"]
+
+    out_en = analytics._run_llm("What was net revenue in June 2026?", UsageTracker())
+    assert out_en is not None
+    assert "Answer language: English" in seen["user"]

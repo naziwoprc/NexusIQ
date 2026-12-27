@@ -96,7 +96,7 @@ Use ROUND(..., 2) on money and percentages, and divide by NULLIF(x, 0).
 
 The answer text is rendered by the system from the rows your query returns — your job is the query itself.
 Respond with ONLY a JSON object:
-{{"sql": "the single SELECT statement", "title": "short chart title", "chart_type": "bar|line|value|comparison", "unit": "currency|percent|number"}}
+{{"sql": "the single SELECT statement", "title": "short chart title, written in the answer language", "chart_type": "bar|line|value|comparison", "unit": "currency|percent|number"}}
 """
 
 INVESTIGATOR_SYSTEM = f"""You are the Investigator agent for NexusIQ. You plan which diagnostic checks to run for a "why" question.
@@ -139,8 +139,9 @@ def render_router_user(question: str, history: list[dict[str, str]] | None = Non
     return f"{hist}Question: {question}"
 
 
-def render_sql_user(question: str, previous_error: str | None = None) -> str:
-    base = f"Question: {question}"
+def render_sql_user(question: str, previous_error: str | None = None, language: str = "en") -> str:
+    lang = "Persian (Farsi)" if language == "fa" else "English"
+    base = f"Question: {question}\nAnswer language: {lang}"
     if previous_error:
         base += (
             f"\n\nYour previous SQL failed with: {previous_error}\n"

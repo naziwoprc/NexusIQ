@@ -16,6 +16,7 @@ from sqlalchemy.exc import DBAPIError
 from app.agents import offline_sql as off
 from app.agents.llm import LLMError, UsageTracker, llm_json
 from app.agents.prompts import SQL_SYSTEM, render_sql_user
+from app.agents.router import detect_language
 from app.agents.timeparse import Period, latest_month
 from app.config import settings
 from app.services.formatting import format_money, format_number, format_percent, format_signed_percent
@@ -246,41 +247,118 @@ def _looks_numeric(v: Any) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def _humanize_column(name: str) -> str:
-    return name.replace("_", " ").strip().capitalize()
+_FA_DIGITS = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+
+# Column aliases that LLM-written SQL commonly produces, rendered in Persian for Persian answers.
+_COLUMN_LABELS_FA: dict[str, str] = {
+    "value": "مقدار",
+    "label": "برچسب",
+    "name": "نام",
+    "month": "ماه",
+    "category": "دسته",
+    "product": "محصول",
+    "brand": "برند",
+    "region": "منطقه",
+    "segment": "بخش مشتری",
+    "device": "دستگاه",
+    "channel": "کانال",
+    "source": "منبع",
+    "count": "تعداد",
+    "orders": "سفارش‌ها",
+    "order_count": "تعداد سفارش",
+    "completed_orders": "سفارش‌های تکمیل‌شده",
+    "customers": "مشتریان",
+    "active_customers": "مشتریان فعال",
+    "units": "تعداد فروش",
+    "units_sold": "تعداد فروش",
+    "sessions": "نشست‌ها",
+    "refunds": "بازپرداخت",
+    "refund_rate": "نرخ بازپرداخت",
+    "cancellation_rate": "نرخ لغو",
+    "conversion_rate": "نرخ تبدیل",
+    "checkout_completion": "نرخ تکمیل پرداخت",
+    "payment_failure_rate": "نرخ خطای پرداخت",
+    "net_revenue": "درآمد خالص",
+    "gross_revenue": "درآمد ناخالص",
+    "gross_profit": "سود ناخالص",
+    "aov": "میانگین ارزش سفارش",
+    "previous_value": "مقدار دوره قبل",
+    "prev_value": "مقدار دوره قبل",
+    "previous": "دوره قبل",
+    "prev": "دوره قبل",
+    "change_value": "تغییر",
+    "delta": "تغییر",
+    "delta_pct": "درصد تغییر",
+    "change_pct": "درصد تغییر",
+    "pct_change": "درصد تغییر",
+    "share": "سهم",
+    "share_pct": "سهم",
+    "rate": "نرخ",
+}
+
+_ROW_TEXT: dict[str, dict[str, str]] = {
+    "en": {
+        "no_rows": "no rows returned.",
+        "rows": "{n} row(s) returned:",
+        "more": "…and {n} more rows (see the table).",
+    },
+    "fa": {
+        "no_rows": "ردیفی برنگشت.",
+        "rows": "{n} ردیف برگشت:",
+        "more": "…و {n} ردیف دیگر (جدول را ببین).",
+    },
+}
+
+
+def _humanize_column(name: str, lang: str = "en") -> str:
+    raw = str(name).replace("_", " ").strip()
+    if lang == "fa":
+        return _COLUMN_LABELS_FA.get(str(name).strip().lower().replace(" ", "_"), raw)
+    return raw.capitalize()
 
 
 def _render_rows_answer(
-    title: str, unit: str, columns: list[str], rows: list[dict[str, Any]], scalar: Any
+    title: str, unit: str, columns: list[str], rows: list[dict[str, Any]], scalar: Any, lang: str = "en"
 ) -> str:
     """Deterministic markdown answer built only from the executed query's rows.
 
     Used for LLM-written SQL: the model produced the query without seeing the result,
     so its own summary cannot be trusted — every figure here comes from the rows.
+    ``lang`` ("en" or "fa") localises the wrapper text and the column labels.
     """
+    fa = lang == "fa"
+    text = _ROW_TEXT["fa" if fa else "en"]
+
+    def fmt(u: str, v: Any) -> str:
+        out = fmt_value(u, v)
+        return "—" if fa and out == "n/a" else out
+
+    def count(n: int) -> str:
+        return str(n).translate(_FA_DIGITS) if fa else str(n)
+
     if scalar is not None and len(columns) == 1:
-        return f"**{title}: {fmt_value(unit, scalar)}**"
+        return f"**{title}: {fmt(unit, scalar)}**"
     if not rows:
-        return f"**{title}** — no rows returned."
-    lines: list[str] = [f"**{title}** — {len(rows)} row(s) returned:"]
+        return f"**{title}** — {text['no_rows']}"
+    lines: list[str] = [f"**{title}** — {text['rows'].format(n=count(len(rows)))}"]
     if len(rows) == 1:
         lines.append("")
         for col in columns:
             v = rows[0].get(col)
             if _looks_numeric(v):
-                lines.append(f"- **{_humanize_column(col)}:** {fmt_value(unit, v)}")
+                lines.append(f"- **{_humanize_column(col, lang)}:** {fmt(unit, v)}")
         return "\n".join(lines)
     label_col = next((c for c in columns if not all(_looks_numeric(r.get(c)) for r in rows)), None)
     value_cols = [c for c in columns if c != label_col and any(_looks_numeric(r.get(c)) for r in rows)][:2]
     lines.append("")
     for r in rows[:8]:
         if label_col and value_cols:
-            vals = ", ".join(f"{_humanize_column(c)}: {fmt_value(unit, r.get(c))}" for c in value_cols)
+            vals = ", ".join(f"{_humanize_column(c, lang)}: {fmt(unit, r.get(c))}" for c in value_cols)
             lines.append(f"- **{r.get(label_col)}:** {vals}")
         else:
-            lines.append("- " + ", ".join(f"{_humanize_column(c)}: {r.get(c)}" for c in columns[:4]))
+            lines.append("- " + ", ".join(f"{_humanize_column(c, lang)}: {r.get(c)}" for c in columns[:4]))
     if len(rows) > 8:
-        lines.append(f"- …and {len(rows) - 8} more rows (see the table).")
+        lines.append(f"- {text['more'].format(n=count(len(rows) - 8))}")
     return "\n".join(lines)
 
 
@@ -308,8 +386,9 @@ def _chart_from_rows(rows: list[dict[str, Any]], columns: list[str], title: str,
 
 def _run_llm(question: str, usage: UsageTracker) -> dict[str, Any] | None:
     error: str | None = None
+    lang = detect_language(question)
     for _attempt in range(2):
-        data = llm_json(SQL_SYSTEM, render_sql_user(question, error), usage, max_output_tokens=900)
+        data = llm_json(SQL_SYSTEM, render_sql_user(question, error, lang), usage, max_output_tokens=900)
         sql = str(data.get("sql") or "").strip()
         if not sql:
             error = "No SQL was returned."
@@ -333,7 +412,7 @@ def _run_llm(question: str, usage: UsageTracker) -> dict[str, Any] | None:
         # The model wrote the SQL without seeing the rows, so its own "summary" cannot be
         # trusted (it tends to invent figures). Render the answer from the executed rows;
         # the verifier treats it as deterministic because every figure comes from the result.
-        summary = _render_rows_answer(title, unit, qr.columns, qr.rows, scalar)
+        summary = _render_rows_answer(title, unit, qr.columns, qr.rows, scalar, lang)
         return {
             "title": title, "metric": "llm", "metric_label": title, "unit": unit,
             "period": _period_dict(period), "comparison": None, "mode": "llm", "group": None,
