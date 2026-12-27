@@ -1,5 +1,7 @@
 # NexusIQ
 
+[![CI](https://github.com/naziwoprc/NexusIQ/actions/workflows/ci.yml/badge.svg)](https://github.com/naziwoprc/NexusIQ/actions/workflows/ci.yml)
+
 **An AI analytics copilot for an online store's data warehouse.** The sales manager sees that revenue
 dropped, asks *"Why did revenue drop this month?"* in plain language, and gets back a grounded answer:
 the numbers, the charts, the SQL that produced them, the hypotheses that were ruled out, and the next
