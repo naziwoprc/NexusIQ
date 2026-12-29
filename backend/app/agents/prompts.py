@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 
 from app.data.constants import DATA_END, DATA_START
+from app.services.kpi import METRIC_DEFINITIONS
 from app.sqlguard.guard import ALLOWED_COLUMNS
 
 DATA_WINDOW_NOTE = (
@@ -29,21 +30,11 @@ SCHEMA_DOC = """Tables (schema public, PostgreSQL):
 - support_tickets(ticket_id PK, customer_id FK, order_id FK, created_at TIMESTAMPTZ, category TEXT [payment|shipping|product|refund|technical|other], priority TEXT, status TEXT, first_response_minutes INT, satisfaction_score INT)
 """
 
-SEMANTIC_DOC = """Metric definitions (use exactly these in SQL):
-- gross_revenue = SUM(order_items.line_total) over orders with status='completed', attributed to the month of orders.order_date
-- approved refunds = SUM(refunds.amount) where refunds.status='approved', attributed to the month of refunds.refunded_at; join refunds.order_item_id -> order_items -> products for category/product
-- net_revenue = gross_revenue - approved refunds
-- cogs = SUM(order_items.quantity * order_items.unit_cost) on completed orders
-- gross_profit = gross_revenue - cogs - approved refunds
-- completed orders = COUNT(DISTINCT orders.order_id) with status='completed'
-- AOV = gross_revenue / completed orders
-- conversion_rate = 100 * sessions with a 'purchase' event / all sessions in website_events (COUNT DISTINCT session_id)
-- checkout_start_rate = sessions with 'checkout_start' / sessions; checkout_completion_rate = purchase sessions / checkout_start sessions
-- cancellation_rate = 100 * orders with status='cancelled' / all placed orders in the period (by order_date)
-- refund_rate = 100 * approved refunds / gross_revenue
-- payment failure rate = failed payments / all payments (payments joined to orders by order_id, orders in period)
-- 'revenue' without a qualifier means net_revenue
-"""
+SEMANTIC_DOC = (
+    "Metric definitions (use exactly these in SQL):\n"
+    + "\n".join(f"- {name} = {definition}" for name, definition in METRIC_DEFINITIONS.items())
+    + "\n- 'revenue' without a qualifier means net_revenue\n"
+)
 
 GUARD_RULES = """SQL rules (a static guard rejects violations, and the DB role is read-only):
 1. Exactly ONE statement, starting with SELECT or WITH ... SELECT. No INSERT/UPDATE/DELETE/DDL, no SELECT INTO, no row locks, no comments needed.

@@ -97,6 +97,18 @@ def test_sql_prompt_requires_single_row_for_superlatives() -> None:
     assert "LIMIT 1" in SQL_SYSTEM
 
 
+def test_sql_prompt_uses_shared_metric_definitions_including_active_customers() -> None:
+    from app.agents.prompts import SEMANTIC_DOC, SQL_SYSTEM
+    from app.services.kpi import METRIC_DEFINITIONS
+
+    assert "active customers" in METRIC_DEFINITIONS
+    assert "COUNT(DISTINCT orders.customer_id)" in METRIC_DEFINITIONS["active customers"]
+    assert "active customers" in SEMANTIC_DOC
+    assert METRIC_DEFINITIONS["active customers"] in SQL_SYSTEM
+    for name, definition in METRIC_DEFINITIONS.items():
+        assert f"- {name} = {definition}" in SEMANTIC_DOC
+
+
 @pytest.mark.parametrize(
     "question",
     [
