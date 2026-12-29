@@ -113,3 +113,48 @@ def test_evaluate_item_uses_month_label_normalization(monkeypatch) -> None:
     payload["query"]["rows"] = [{"label": "2025-08", "value": 327273.38}]
     result = run_eval.evaluate_item(item)
     assert result["sql_ok"] is False
+
+
+def _eval_item(qid: str, category: str, method: str, **overrides):
+    item = {
+        "id": qid, "category": category, "question": "q", "path_ok": True,
+        "sql_ok": None if category == "out_of_scope" else True,
+        "answer_ok": True, "latency_ms": 1.0, "tokens": 0, "cost_usd": 0.0,
+        "method": method, "llm_fallback": False,
+    }
+    item.update(overrides)
+    return item
+
+
+def _eval_meta(llm_enabled: bool = True) -> dict:
+    return {
+        "generated_at": "2026-01-01T00:00:00+00:00", "mode": "llm" if llm_enabled else "offline",
+        "llm_enabled": llm_enabled,
+        "dataset": {"seed": 1, "window": "2024-07-01..2026-06-30", "current_month": "2026-06", "previous_month": "2026-05"},
+    }
+
+
+def test_summary_counts_fallbacks_and_report_shows_them() -> None:
+    items = [
+        _eval_item("S1", "simple", "llm"),
+        _eval_item("S2", "simple", "offline"),
+        _eval_item("A1", "analytical", "offline_fallback", llm_fallback=True,
+                   expected_scenarios=["x"], returned_scenarios=["x"], scenario_recall_ok=True),
+        _eval_item("A2", "analytical", "llm", llm_fallback=True,
+                   expected_scenarios=["x"], returned_scenarios=["x"], scenario_recall_ok=True),
+        _eval_item("O1", "out_of_scope", "refused"),
+    ]
+    summary = run_eval.summarize(items, _eval_meta(llm_enabled=True))
+    overall = summary["overall"]
+    assert overall["fallback_count"] == 3
+    assert overall["fallback_items"] == ["S2", "A1", "A2"]
+    assert overall["method_counts"] == {"llm": 2, "offline": 1, "offline_fallback": 1, "refused": 1}
+    assert summary["by_category"]["simple"]["fallback_count"] == 1
+    assert summary["by_category"]["analytical"]["fallback_count"] == 2
+    report = run_eval.render_report(summary)
+    assert "| Fallback answers (offline when LLM enabled) | **3** (S2, A1, A2) |" in report
+
+
+def test_summary_does_not_count_offline_mode_answers_as_fallbacks() -> None:
+    summary = run_eval.summarize([_eval_item("S1", "simple", "offline")], _eval_meta(llm_enabled=False))
+    assert summary["overall"]["fallback_count"] == 0

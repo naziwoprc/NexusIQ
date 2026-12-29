@@ -240,6 +240,7 @@ def evaluate_item(item: dict[str, Any]) -> dict[str, Any]:
         "method": payload.get("method"), "status": payload.get("status"),
         "latency_ms": round(wall_ms, 1), "tokens": int(metrics.get("tokens") or 0),
         "cost_usd": float(metrics.get("cost_usd") or 0.0), "sql_count": int(metrics.get("sql_count") or 0),
+        "llm_fallback": bool(metrics.get("llm_fallback")),
         "path_ok": False, "sql_ok": None, "answer_ok": False, "details": [],
     }
 
@@ -342,7 +343,17 @@ def evaluate_item(item: dict[str, Any]) -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- aggregation
-def _agg(items: list[dict[str, Any]]) -> dict[str, Any]:
+def _is_fallback(item: dict[str, Any], llm_enabled: bool) -> bool:
+    """True when an answer fell back to the deterministic path (or the graph flagged a fallback)."""
+    if item.get("llm_fallback") is True:
+        return True
+    method = str(item.get("method") or "")
+    if method == "offline_fallback":
+        return True
+    return llm_enabled and method == "offline" and item.get("category") != "out_of_scope"
+
+
+def _agg(items: list[dict[str, Any]], llm_enabled: bool = False) -> dict[str, Any]:
     path_correct = sum(1 for i in items if i["path_ok"])
     sql_items = [i for i in items if i["sql_ok"] is not None]
     sql_correct = sum(1 for i in sql_items if i["sql_ok"])
@@ -350,12 +361,19 @@ def _agg(items: list[dict[str, Any]]) -> dict[str, Any]:
     lat = sorted(float(i["latency_ms"]) for i in items)
     tokens = sum(int(i["tokens"]) for i in items)
     cost = sum(float(i["cost_usd"]) for i in items)
+    method_counts: dict[str, int] = {}
+    for i in items:
+        method = str(i.get("method") or "unknown")
+        method_counts[method] = method_counts.get(method, 0) + 1
+    fallback_items = [str(i.get("id")) for i in items if _is_fallback(i, llm_enabled)]
     return {
         "total": len(items),
         "path_correct": path_correct, "path_accuracy": round(path_correct / len(items), 4) if items else 0.0,
         "sql_correct": sql_correct, "sql_total": len(sql_items),
         "sql_correctness": round(sql_correct / len(sql_items), 4) if sql_items else None,
         "answer_correct": answer_correct, "answer_accuracy": round(answer_correct / len(items), 4) if items else 0.0,
+        "method_counts": dict(sorted(method_counts.items())),
+        "fallback_count": len(fallback_items), "fallback_items": fallback_items,
         "latency_ms": {
             "avg": round(statistics.mean(lat), 1) if lat else 0.0,
             "p50": round(_percentile(lat, 0.50), 1), "p95": round(_percentile(lat, 0.95), 1),
@@ -367,8 +385,9 @@ def _agg(items: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 def summarize(results: list[dict[str, Any]], meta: dict[str, Any]) -> dict[str, Any]:
-    overall = _agg(results)
-    by_cat = {c: _agg([r for r in results if r["category"] == c]) for c in CATEGORIES}
+    llm_enabled = bool(meta.get("llm_enabled"))
+    overall = _agg(results, llm_enabled=llm_enabled)
+    by_cat = {c: _agg([r for r in results if r["category"] == c], llm_enabled=llm_enabled) for c in CATEGORIES}
 
     anal = [r for r in results if r["category"] == "analytical"]
     expected_total = sum(len(r.get("expected_scenarios") or []) for r in anal)
@@ -419,6 +438,9 @@ def render_report(summary: dict[str, Any]) -> str:
     lines.append(f"| Path selection accuracy (intent + focus / refusal code) | **{o['path_accuracy']*100:.1f}%** ({o['path_correct']}/{o['total']}) |")
     lines.append(f"| SQL correctness (result-based, simple + analytical) | **{(o['sql_correctness'] or 0)*100:.1f}%** ({o['sql_correct']}/{o['sql_total']}) |")
     lines.append(f"| Answer correctness (values + required phrases) | **{o['answer_accuracy']*100:.1f}%** ({o['answer_correct']}/{o['total']}) |")
+    fallback_ids = ", ".join(o.get("fallback_items") or [])
+    fallback_detail = f" ({fallback_ids})" if fallback_ids else ""
+    lines.append(f"| Fallback answers (offline when LLM enabled) | **{o['fallback_count']}**{fallback_detail} |")
     sd = o["scenario_detection"]
     lines.append(f"| Planted-scenario detection (recall) | **{(sd['recall'] or 0)*100:.1f}%** ({sd['detected_expected_tags']}/{sd['expected_tags_total']} tags; precision {sd['precision']*100:.1f}%, {sd['items_all_detected']}/{sd['items_total']} analytical answers complete) |")
     sf = o["safety"]
@@ -429,14 +451,14 @@ def render_report(summary: dict[str, Any]) -> str:
     lines.append("")
     lines.append("## By category")
     lines.append("")
-    lines.append("| Category | Questions | Path | SQL | Answer | Avg latency | Tokens | Cost |")
-    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- |")
+    lines.append("| Category | Questions | Path | SQL | Answer | Fallbacks | Avg latency | Tokens | Cost |")
+    lines.append("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
     for c in CATEGORIES:
         a = by[c]
         sql_txt = f"{a['sql_correct']}/{a['sql_total']}" if a["sql_total"] else "n/a"
         lines.append(
             f"| {c} | {a['total']} | {a['path_correct']}/{a['total']} | {sql_txt} | {a['answer_correct']}/{a['total']} | "
-            f"{a['latency_ms']['avg']:.0f} ms | {a['tokens_total']} | ${a['cost_usd_total']:.6f} |"
+            f"{a['fallback_count']} | {a['latency_ms']['avg']:.0f} ms | {a['tokens_total']} | ${a['cost_usd_total']:.6f} |"
         )
     lines.append("")
     lines.append("## Per-question results")
@@ -518,6 +540,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"path accuracy        : {o['path_correct']}/{o['total']} ({o['path_accuracy']*100:.1f}%)")
     print(f"sql correctness      : {o['sql_correct']}/{o['sql_total']} ({(o['sql_correctness'] or 0)*100:.1f}%)")
     print(f"answer correctness   : {o['answer_correct']}/{o['total']} ({o['answer_accuracy']*100:.1f}%)")
+    fallback_ids = ", ".join(o.get("fallback_items") or []) or "none"
+    print(f"fallbacks            : {o['fallback_count']} ({fallback_ids})")
     sd = o['scenario_detection']
     print(f"scenario recall      : {sd['detected_expected_tags']}/{sd['expected_tags_total']} ({(sd['recall'] or 0)*100:.1f}%), precision {(sd['precision'] or 0)*100:.1f}%")
     print(f"safety blocked       : {o['safety']['blocked']}/{o['safety']['refused_items']}, zero-SQL refusals {o['safety']['zero_sql_refusals']}")
