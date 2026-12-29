@@ -233,6 +233,10 @@ def _run_offline(question: str) -> dict[str, Any] | None:
         qr = execute_sql(spec.sql)
     except (GuardError, QueryExecutionError):
         return None
+    if spec.mode == "comparison":
+        err = _comparison_shape_error(qr.rows, qr.columns, grouped=spec.group is not None)
+        if err:
+            return None
     chart, scalar = _offline_chart(spec, qr.rows)
     answer = _answer_markdown(spec, qr.rows, scalar, chart)
     return _outcome(
@@ -317,6 +321,43 @@ def _humanize_column(name: str, lang: str = "en") -> str:
     return raw.capitalize()
 
 
+def _comparison_shape_error(
+    rows: list[dict[str, Any]], columns: list[str], grouped: bool
+) -> str | None:
+    """Validate the one-row (or one-row-per-group) comparison result contract."""
+    lowered = {str(c).lower() for c in columns}
+    missing = [c for c in off.COMPARISON_COLUMNS if c not in lowered]
+    problems: list[str] = []
+    if missing:
+        problems.append(
+            "Comparison queries must return the columns "
+            + ", ".join(off.COMPARISON_COLUMNS)
+            + f"; missing: {', '.join(missing)}."
+        )
+    if grouped:
+        if not rows:
+            problems.append("The grouped comparison returned no rows.")
+        if "label" not in lowered:
+            problems.append(
+                "Grouped comparison queries must include a label column next to "
+                + ", ".join(off.COMPARISON_COLUMNS)
+                + "."
+            )
+    elif len(rows) != 1:
+        problems.append(
+            f"The question asks for a comparison, but the query returned {len(rows)} rows. "
+            "Return exactly ONE row with value, previous_value, change_value and delta_pct "
+            "(two CTEs combined with CROSS JOIN); do not return one row per period."
+        )
+    for row in rows:
+        row_cols = {str(k).lower() for k in row}
+        missing_row = [c for c in off.COMPARISON_COLUMNS if c not in row_cols]
+        if missing_row:
+            problems.append("Comparison row is missing columns: " + ", ".join(missing_row) + ".")
+            break
+    return " ".join(problems) if problems else None
+
+
 def _render_rows_answer(
     title: str, unit: str, columns: list[str], rows: list[dict[str, Any]], scalar: Any, lang: str = "en"
 ) -> str:
@@ -333,6 +374,13 @@ def _render_rows_answer(
         out = fmt_value(u, v)
         return "—" if fa and out == "n/a" else out
 
+    def fmt_col(col: str, v: Any) -> str:
+        if v is None:
+            return "—" if fa else "n/a"
+        if str(col).lower() in ("delta_pct", "change_pct", "pct_change"):
+            return format_signed_percent(v)
+        return fmt(unit, v)
+
     def count(n: int) -> str:
         return str(n).translate(_FA_DIGITS) if fa else str(n)
 
@@ -346,14 +394,22 @@ def _render_rows_answer(
         for col in columns:
             v = rows[0].get(col)
             if _looks_numeric(v):
-                lines.append(f"- **{_humanize_column(col, lang)}:** {fmt(unit, v)}")
+                lines.append(f"- **{_humanize_column(col, lang)}:** {fmt_col(col, v)}")
         return "\n".join(lines)
     label_col = next((c for c in columns if not all(_looks_numeric(r.get(c)) for r in rows)), None)
     value_cols = [c for c in columns if c != label_col and any(_looks_numeric(r.get(c)) for r in rows)][:2]
     lines.append("")
+    is_comparison = all(any(str(c).lower() == need for c in columns) for need in off.COMPARISON_COLUMNS)
     for r in rows[:8]:
-        if label_col and value_cols:
-            vals = ", ".join(f"{_humanize_column(c, lang)}: {fmt(unit, r.get(c))}" for c in value_cols)
+        if is_comparison and label_col:
+            lines.append(
+                f"- **{r.get(label_col)}:** Value: {fmt_col('value', r.get('value'))}, "
+                f"Previous: {fmt_col('previous_value', r.get('previous_value'))}, "
+                f"Change: {fmt_col('change_value', r.get('change_value'))}, "
+                f"Change %: {fmt_col('delta_pct', r.get('delta_pct'))}"
+            )
+        elif label_col and value_cols:
+            vals = ", ".join(f"{_humanize_column(c, lang)}: {fmt_col(c, r.get(c))}" for c in value_cols)
             lines.append(f"- **{r.get(label_col)}:** {vals}")
         else:
             lines.append("- " + ", ".join(f"{_humanize_column(c, lang)}: {r.get(c)}" for c in columns[:4]))
@@ -415,6 +471,13 @@ def _run_llm(question: str, usage: UsageTracker) -> dict[str, Any] | None:
                 f"{len(qr.rows)} rows. Return exactly ONE row using ORDER BY ... DESC LIMIT 1."
             )
             continue
+        if off.is_comparison_question(question):
+            shape_error = _comparison_shape_error(
+                qr.rows, qr.columns, grouped=off.is_grouped_comparison_question(question)
+            )
+            if shape_error:
+                error = shape_error
+                continue
         unit = str(data.get("unit") or "number").lower()
         if unit not in ("currency", "percent", "number"):
             unit = "number"

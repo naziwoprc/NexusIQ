@@ -97,6 +97,22 @@ def test_sql_prompt_requires_single_row_for_superlatives() -> None:
     assert "LIMIT 1" in SQL_SYSTEM
 
 
+def test_sql_prompt_requires_one_row_comparison_contract() -> None:
+    from app.agents.prompts import SQL_SYSTEM
+
+    for token in ("previous_value", "change_value", "delta_pct", "CROSS JOIN", "one row per group"):
+        assert token in SQL_SYSTEM
+
+
+def test_comparison_detection_bilingual_and_grouped() -> None:
+    from app.agents import offline_sql
+
+    assert offline_sql.is_comparison_question("What was net revenue in May 2026 compared to April 2026?")
+    assert offline_sql.is_comparison_question("درآمد خالص ژوئن ۲۰۲۶ در مقایسه با مه ۲۰۲۶ چقدر بود؟")
+    assert not offline_sql.is_grouped_comparison_question("What was net revenue in May 2026 compared to April 2026?")
+    assert offline_sql.is_grouped_comparison_question("Compare net revenue by category in June vs May 2026")
+
+
 def test_sql_prompt_uses_shared_metric_definitions_including_active_customers() -> None:
     from app.agents.prompts import SEMANTIC_DOC, SQL_SYSTEM
     from app.services.kpi import METRIC_DEFINITIONS
@@ -159,6 +175,84 @@ def test_llm_single_top_question_retries_multi_row_ranking(
     assert "previous SQL failed" in seen_users[1]
     assert "returned 2 rows" in seen_users[1]
     assert "exactly ONE row" in seen_users[1]
+
+
+def test_llm_comparison_retries_time_series_to_one_wide_row(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Comparison questions must return one row with value/previous/change/percent, not two period rows."""
+    from types import SimpleNamespace
+
+    from app.agents.llm import UsageTracker
+
+    long_sql = "SELECT label, value FROM t ORDER BY label"
+    wide_sql = "WITH cur AS (SELECT 1 AS value), prev AS (SELECT 2 AS value) SELECT cur.value AS value, prev.value AS previous_value, -1 AS change_value, -50.0 AS delta_pct FROM cur CROSS JOIN prev"
+    replies = [
+        {"sql": long_sql, "title": "Net revenue — Jun vs May", "unit": "currency", "chart_type": "line"},
+        {"sql": wide_sql, "title": "Net revenue — Jun vs May", "unit": "currency", "chart_type": "comparison"},
+    ]
+    rows_by_sql = {
+        long_sql: [{"label": "2026-05", "value": 438691.81}, {"label": "2026-06", "value": 296317.3}],
+        wide_sql: [{
+            "value": 296317.3, "previous_value": 438691.81,
+            "change_value": -142374.51, "delta_pct": -32.45,
+        }],
+    }
+    cols_by_sql = {
+        long_sql: ["label", "value"],
+        wide_sql: ["value", "previous_value", "change_value", "delta_pct"],
+    }
+    seen_users: list[str] = []
+
+    def fake_llm_json(system: str, user: str, usage, max_output_tokens: int = 0):
+        seen_users.append(user)
+        return replies.pop(0)
+
+    def fake_execute(sql: str):
+        rows = rows_by_sql[sql]
+        return SimpleNamespace(
+            columns=cols_by_sql[sql], rows=rows, row_count=len(rows), truncated=False,
+            duration_ms=1.0, guard={"tables": []},
+        )
+
+    monkeypatch.setattr(analytics, "llm_json", fake_llm_json)
+    monkeypatch.setattr(analytics, "validate_sql", lambda sql: None)
+    monkeypatch.setattr(analytics, "execute_sql", fake_execute)
+
+    out = analytics._run_llm("What was net revenue in June 2026 compared to May 2026?", UsageTracker())
+    assert out is not None
+    assert out["sql"] == wide_sql
+    assert out["rows"] == rows_by_sql[wide_sql]
+    assert len(seen_users) == 2
+    assert "previous_value" in seen_users[1] and "returned 2 rows" in seen_users[1]
+    assert "$296,317.30" in out["answer"] and "$438,691.81" in out["answer"]
+    assert "-$142,374.51" in out["answer"] and "32.5%" in out["answer"]
+
+
+def test_llm_comparison_wrong_shape_is_rejected_after_retries(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from app.agents.llm import UsageTracker
+
+    long_sql = "SELECT label, value FROM t ORDER BY label"
+    replies = [
+        {"sql": long_sql, "title": "Net revenue", "unit": "currency", "chart_type": "line"},
+        {"sql": long_sql, "title": "Net revenue", "unit": "currency", "chart_type": "line"},
+    ]
+
+    def fake_llm_json(system: str, user: str, usage, max_output_tokens: int = 0):
+        return replies.pop(0)
+
+    def fake_execute(sql: str):
+        rows = [{"label": "2026-05", "value": 438691.81}, {"label": "2026-06", "value": 296317.3}]
+        return SimpleNamespace(
+            columns=["label", "value"], rows=rows, row_count=2, truncated=False,
+            duration_ms=1.0, guard={"tables": []},
+        )
+
+    monkeypatch.setattr(analytics, "llm_json", fake_llm_json)
+    monkeypatch.setattr(analytics, "validate_sql", lambda sql: None)
+    monkeypatch.setattr(analytics, "execute_sql", fake_execute)
+
+    assert analytics._run_llm("What was net revenue in June 2026 compared to May 2026?", UsageTracker()) is None
 
 
 def test_llm_analytics_renders_answer_in_the_question_language(monkeypatch: pytest.MonkeyPatch) -> None:

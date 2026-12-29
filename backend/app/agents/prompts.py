@@ -87,6 +87,14 @@ If the question asks for the single top / highest / lowest / best item (superlat
 "which category generated the most revenue" or "which product had the highest net revenue"), return
 exactly ONE row: sort by the value column (DESC for most/highest, ASC for lowest/least) and add LIMIT 1.
 Only return multiple rows when the question asks for a breakdown, a list, or an explicit top N.
+When the question compares two periods (for example "June 2026 compared to May 2026", "vs", "versus",
+"در مقایسه با", "نسبت به"), return a comparison query, NOT a time series:
+- Without a grouping dimension, return exactly ONE row with four numeric columns aliased
+  `value` (current period), `previous_value` (comparison period), `change_value`
+  (value - previous_value) and `delta_pct` (100 * change_value / NULLIF(ABS(previous_value), 0)).
+  Compute the two periods in separate CTEs and combine them with CROSS JOIN; never return one row per period.
+- If the question also asks for a breakdown by category/product/etc., return one row per group with
+  `label` plus those same four columns (`value`, `previous_value`, `change_value`, `delta_pct`).
 Use ROUND(..., 2) on money and percentages, and divide by NULLIF(x, 0).
 
 The answer text is rendered by the system from the rows your query returns — your job is the query itself.

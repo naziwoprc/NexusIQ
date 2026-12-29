@@ -75,6 +75,26 @@ DIM_LABEL = {
 }
 TIME_DIMS = {"month", "week", "day"}
 _NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10}
+COMPARISON_COLUMNS: tuple[str, ...] = ("value", "previous_value", "change_value", "delta_pct")
+
+_COMPARISON_RE = re.compile(
+    r"\b(?:compared?\s+(?:to|with)|versus|against|relative\s+to)\b"
+    r"|(?<!\w)vs\.?(?!\w)"
+    r"|در\s*مقایسه\s*با|در\s*مقایسه|نسبت\s*به|نسبت\s*با|در\s*برابر",
+    re.IGNORECASE,
+)
+_FA_GROUP_RE = re.compile(r"به\s*تفکیک|بر\s*اساس|بر\s*حسب|برحسب|به\s*ازای|در\s*هر")
+
+
+def is_comparison_question(question: str) -> bool:
+    """Detect a two-period comparison wording in English or Persian."""
+    return bool(_COMPARISON_RE.search(question or ""))
+
+
+def is_grouped_comparison_question(question: str) -> bool:
+    """True when a comparison also asks for a breakdown dimension."""
+    q = _q(question)
+    return detect_group(q) is not None or bool(_FA_GROUP_RE.search(question or ""))
 
 
 @dataclass
@@ -478,6 +498,8 @@ def _comparison_sql(metric: str, period: Period, prev: Period, f: Filters, group
         )
     cur_expr = _value_expr_sql(metric, period, f)  # SELECT ... AS value
     prev_expr = _value_expr_sql(metric, prev, f)
+    if not cur_expr or not prev_expr:
+        return ""
     return (
         f"WITH cur AS ({cur_expr}), prev AS ({prev_expr}) "
         "SELECT cur.value AS value, prev.value AS previous_value, "
@@ -575,16 +597,8 @@ def build_query_spec(question: str, default_period: Period | None = None) -> Que
 
     if comparison is not None and metric != "refund_rate":
         if group is None:
-            cur_sql = _value_expr_sql(metric, period, f)
-            prev_sql = _value_expr_sql(metric, comparison, f)
-            if cur_sql and prev_sql:
-                sql = (
-                    f"WITH cur AS ({cur_sql}), prev AS ({prev_sql}) "
-                    "SELECT cur.value AS value, prev.value AS previous_value, "
-                    "ROUND(cur.value - prev.value, 2) AS change_value, "
-                    "ROUND(100.0 * (cur.value - prev.value) / NULLIF(ABS(prev.value), 0), 2) AS delta_pct "
-                    "FROM cur CROSS JOIN prev"
-                )
+            sql = _comparison_sql(metric, period, comparison, f, None)
+            if sql:
                 title = f"{meta['label']} — {period.label} vs {comparison.label}"
                 return QuerySpec(
                     metric=metric, metric_label=meta["label"], unit=meta["unit"], period=period,
