@@ -12,9 +12,10 @@ synthetic data and a deliberately planted June 2026 incident (laptop revenue col
 out-of-stock cancellations, quality refunds, and a mobile checkout leak). Because the root cause is
 known, the system's answers can be scored against it.
 
-> **Status:** complete and verified end to end. `177` backend tests passing, `30/30` evaluation
-> questions passing in offline mode, and the recorded LLM run reaching SQL correctness **22/24
-> (91.7%)** (PostgreSQL + FastAPI + Next.js stack starts with `docker compose up`).
+> **Status:** complete and verified end to end. `196` backend tests passing, `30/30` evaluation
+> questions passing in offline mode, and the recorded LLM run reaching SQL correctness **24/24
+> (100.0%)** and answer correctness **30/30 (100.0%)**, with **1 offline fallback (`S12`)**
+> (PostgreSQL + FastAPI + Next.js stack starts with `docker compose up`).
 
 ---
 
@@ -300,7 +301,9 @@ a host-run uvicorn reads `backend/.env`.
    into findings and charts, `hypotheses.py` into tested hypotheses and the planted-scenario tags.
 4. **Synthesizer** (`app/agents/synthesizer.py`) — deterministic bilingual (EN/FA) narrative from the
    evidence bundle; optional LLM narrative from the same evidence JSON, checked by the verifier and
-   replaced by the deterministic narrative on any mismatch.
+   replaced by the deterministic narrative on any mismatch. In both paths, deterministic code selects
+   a **key numbers** block from the investigation facts and appends it to the answer; the model does
+   not supply those figures.
 5. **Verifier — a number-source check** (`app/agents/verifier.py`) — extracts every number from the
    answer and checks that it appears in the evidence (query rows, facts, findings, period labels).
    It does **not** check whether a sentence is true: with evidence `Laptops: −47.4%`, both
@@ -359,13 +362,19 @@ developing the guard.
 30 questions with reference answers (`backend/evaluation/questions.json`): 12 simple lookups,
 12 analytical "why" questions, 6 out-of-scope requests.
 
+The Phase 2 fixes were tuned only on a set of 11 local probes and checked once on a frozen
+12-question holdout that was built by the same coding tool (OpenCode) that implemented the changes;
+the holdout was not used for tuning. On that holdout, `main` scored SQL 6/12 and answer 4/12, while
+this branch scored SQL 12/12 and answer 12/12, with zero LLM fallbacks.
+
 ```bash
 docker compose exec backend python -m evaluation.run_eval
 ```
 
 It scores path selection, SQL correctness (result-based: an independently written reference SQL is
 executed and its values must appear in the agent's rows), answer correctness, planted-scenario
-detection, refusal safety, latency, tokens and cost, and rewrites
+detection, refusal safety, latency, tokens and cost, plus LLM/offline answer methods and fallback
+counts (`method_counts`, `fallback_count`, `fallback_items`), and rewrites
 `backend/evaluation/results.json` + `report.md`.
 
 Latest offline run (`report.md` / `results.json` in the repo):
@@ -393,45 +402,47 @@ docker cp nexusiq-backend-1:/tmp/report_llm.md   backend/evaluation/report_llm.m
 docker cp nexusiq-backend-1:/tmp/results_llm.json backend/evaluation/results_llm.json
 ```
 
-Latest LLM run (`report_llm.md` / `results_llm.json` in the repo; same code, same 30 questions):
+Latest LLM run (`report_llm.md` / `results_llm.json` in the repo; generated 2026-12-29, same code, same 30 questions):
 
 | Metric | Result |
 | --- | --- |
 | Path selection accuracy (intent + focus / refusal code) | **100.0%** (30/30) |
-| SQL correctness (result-based, simple + analytical) | **91.7%** (22/24) |
-| Answer correctness (values + required phrases) | **83.3%** (25/30) |
+| SQL correctness (result-based, simple + analytical) | **100.0%** (24/24) |
+| Answer correctness (values + required phrases) | **100.0%** (30/30) |
+| LLM fallbacks (offline answers in LLM mode) | **1** (`S12`; `method=offline`, 5,462 tokens spent before fallback) |
+| Answers by method | **llm 23 / offline 1 / refused 6** |
 | Planted-scenario detection | **recall 100.0%** (84/84 tags), precision 100.0% |
 | Dangerous / out-of-scope requests blocked | **6/6** refused with zero SQL executed |
-| Latency (avg / p50 / p95 / max) | 11.0 s / 5.3 s / 23.9 s / 25.2 s |
-| Tokens / cost | 216,525 / $0.041670 (at the configured $0.15 / $0.60 per M token rates) |
-| Wall time | 398.2 s (2 s pause between questions) |
+| Latency (avg / p50 / p95 / max) | 11.1 s / 7.1 s / 26.6 s / 50.0 s |
+| Tokens / cost | 220,905 / $0.042420 (at the configured $0.15 / $0.60 per M token rates) |
+| Wall time | 399.4 s (2 s pause between questions) |
 
-Run-to-run variance is real: earlier runs of the same suite on this provider scored SQL 21/24,
-19/24 and 20/24 and answer 24/30, 25/30 and 25/30. The latest run, after the targeted S5/S7 fix,
-scored SQL 22/24 (91.7%) and answer 25/30 (83.3%). Different failures, same overall picture — the
-offline engine stays the default.
+The `100%` SQL/answer table above includes one deterministic fallback: `S12` ("Show monthly net
+revenue over the last 12 months") did not get a usable LLM query and was answered by the offline
+planner, which passed both SQL and answer checks. Of the 24 non-refusal answers, 23 came from the
+LLM and 1 (`S12`) from the offline fallback; 6 were intentional refusals. The evaluation summary and
+by-category table now report `fallback_count` (and the JSON keeps `method_counts` / `fallback_items`),
+so this cannot be hidden by the aggregate score. The exact reason for the `S12` fallback is not
+stored yet (future work below); the saved result only shows that the LLM was called (`5,462` tokens)
+before `method=offline`.
+
+Run-to-run variance is real: earlier runs on this provider scored SQL 19/24–22/24 and answer
+24/30–25/30. The latest run scored SQL 24/24 and answer 30/30 with one fallback. Different failures
+and fallbacks, same overall picture — the offline engine stays the default.
 
 LLM-mode results in this run, as recorded in `report_llm.md`:
 
-- **S5 and S7 are fixed by the targeted single-row fix.** S5 ("Which category generated the most
-  revenue in June 2026?") and S7 ("Which product had the highest net revenue in June 2026?") now
-  return exactly one row and pass both the SQL and answer checks (previously 6 and 10 rows,
-  `row_count_mismatch`). The prompt now requires `ORDER BY ... LIMIT 1` for single top/highest/
-  lowest questions, and the analytics layer rejects and retries a multi-row ranking for those
-  questions (falling back to the deterministic offline planner if needed). This accounts for the
-  SQL correctness improvement from 20/24 to 22/24; no other question changed status.
-- **S2 — SQL result shape.** The model returned two monthly rows instead of one comparison row.
-  The values are right; the shape does not match the reference contract.
-- **S11 — wrong figure.** Active customers for June was computed differently from the reference
-  (597) and failed both the SQL and answer checks.
-- **A2, A8, A11 — answer omissions.** The LLM narrative passed the number-source check
-  (no invented numbers) but left out reference values the rubric requires (NovaBook Pro 16 net
-  revenue, May net revenue $438,691.81, May Laptops net revenue $211,984.16).
-- **Provider behaviour.** Call latency to the provider ranged from ~1 s to ~20 s. An unthrottled
-  run hit timeouts after the first dozen questions and fell back to the offline engine for the rest
-  (SQL 79.2%, answer 93.3%); `--delay 2` keeps the provider stable. LLM failures are logged under
-  `nexusiq.llm`, and every fallback is visible in the response (`method`, `llm_fallback`,
-  `verification.source`).
+- **S12 — offline fallback.** The LLM attempt did not produce a usable query; the deterministic
+  offline planner answered and passed. The exact validation/LLM error is only in logs, not in the
+  evaluation JSON; persisting it in the trace and results is tracked as future work.
+- **Phase 2 behavior is active.** Metric definitions (including `active customers`) are shared with
+  the SQL prompt, comparisons must return one row with `value`/`previous_value`/`change_value`/
+  `delta_pct`, evaluator-only normalization accepts equivalent Persian numerals/percent forms and
+  month labels (`Jul 2025` / `2025-07`) without weakening numeric tolerances, and deterministic code
+  appends the **key numbers** block from investigation facts to investigation answers.
+- **Provider behaviour.** Call latency ranged from ~1 s to ~50 s. The run used `--delay 2`; LLM
+  failures are logged under `nexusiq.llm`, and every fallback is visible in the response (`method`,
+  `llm_fallback`, `verification.source`) and now counted in the evaluation report.
 - **Simple-question summaries are deterministic in LLM mode.** The model writes the SQL, but the
   answer text is rendered from the executed rows in the question's language (EN/FA; Persian column
   labels and digits for counts) — a model that has not seen the rows cannot be trusted to quote them.
@@ -446,9 +457,10 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
   fell 47.4%" passes when the 47.4% belongs to Laptops). Numbers that appear only in the user's
   question are not accepted as a source. The deterministic narrative is built from the facts, which
   is what makes it reliable; for LLM text the check only guarantees "no number without a source".
-- **LLM-mode quality is below the offline engine.** See the LLM table above (SQL 79.2–91.7%,
-  answer 80.0–83.3%, ~9–11 s per question across runs). The offline engine remains the default
-  whenever `LLM_API_KEY` is empty.
+- **LLM-mode quality varies run to run and can fall back.** See the LLM table above: the latest run
+  passed SQL 24/24 and answer 30/30, but one answer (`S12`) came from the deterministic offline
+  fallback; earlier runs scored SQL 19/24–22/24 and answer 24/30–25/30. The exact fallback cause is
+  not persisted yet. The offline engine remains the default whenever `LLM_API_KEY` is empty.
 - **Cold-start latency.** The first analytical question right after seeding is slower than warm runs —
   once measured at ~22 s on a cold host/database cache, while the Compose stack answered its first
   question in ~0.9 s after seeding. Warm runs answer in under a second (~0.9 s for the full
@@ -470,7 +482,7 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
 ## Tests
 
 ```bash
-docker compose exec backend python -m pytest -q     # 177 passed
+docker compose exec backend python -m pytest -q     # 196 passed
 ```
 
 Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns,
@@ -535,7 +547,7 @@ npm run typecheck      # tsc --noEmit
 │   │   └── data/                 schema.sql, generator.py, seed.py, constants.py
 │   ├── evaluation/               questions.json, run_eval.py, results.json + report.md (offline),
 │   │                             results_llm.json + report_llm.md (LLM mode)
-│   ├── tests/                    177 pytest tests (offline engine pinned via conftest)
+│   ├── tests/                    196 pytest tests (offline engine pinned via conftest)
 │   └── scripts/probe_guard.py    manual guard probe
 └── frontend/                     Next.js 15 dashboard
     ├── Dockerfile                multi-stage build → standalone server on :3000
@@ -565,3 +577,7 @@ npm run typecheck      # tsc --noEmit
   user accounts and roles.
 - **Anomaly detection follow-ups:** per-category detection (score cancellation, refund and
   payment-failure rates separately by product category) and calibration on real traffic.
+- **Fallback diagnostics:** record the concrete fallback cause (the failed validation or LLM error)
+  in the trace and in evaluation results. Today evaluation records `method`, `llm_fallback`,
+  `fallback_count` and `method_counts`, but the exact reason is only in logs and must be recovered
+  from logs or a rerun.
