@@ -323,6 +323,8 @@ def _refunds(F: dict[str, Any], results: dict[str, list[dict[str, Any]]]) -> Non
     out["prev_total"] = round2(total_prev)
     out["cur_count"] = sum(c["cur_count"] for c in by_cat)
     out["prev_count"] = sum(c["prev_count"] for c in by_cat)
+    for c in by_cat:
+        c["share_of_refunds"] = round(c["cur"] / total_cur * 100, 1) if total_cur else 0.0
     if out["laptop"] and total_cur:
         out["laptop"]["share_of_cur_refunds"] = round(out["laptop"]["cur"] / total_cur * 100, 1)
         out["laptop"]["share_of_refund_increase"] = round(out["laptop"]["change"] / (total_cur - total_prev) * 100, 1) if total_cur != total_prev else None

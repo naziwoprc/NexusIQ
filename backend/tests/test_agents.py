@@ -275,3 +275,85 @@ def test_bottom_line_per_focus_mentions_relevant_levels() -> None:
     inv_conv = run_investigation("Why did mobile conversion drop?", "conversion", "en")
     bl = bottom_line("en", inv_conv["facts"], "conversion")
     assert "2.04%" in bl and "1.45%" in bl and "26.61%" in bl and "20.35%" in bl
+
+
+def test_key_numbers_block_comes_from_facts_and_works_in_both_languages() -> None:
+    from app.agents.synthesizer import key_numbers_section
+
+    inv = run_investigation("Why did revenue drop this month?", "revenue_drop", "en")
+    md = offline_answer(inv)["answer"]
+    assert "### Key numbers" in md
+    for needle in (
+        "$296,317.30", "$438,691.81", "70.5%", "$18,918.77", "29.27%", "1.45%",
+        "$13,995.49", "$5,414.72", "80.2%", "67.5%", "out of stock",
+        "34,529", "$15,170.80", "$4,168.06", "26.98%", "31.94%",
+    ):
+        assert needle in md, needle
+    sec = key_numbers_section(inv)
+    assert sec.startswith("### Key numbers")
+    assert all(line.startswith("- ") for line in sec.splitlines() if line and not line.startswith("#"))
+
+    inv_fa = run_investigation("چرا درآمد این ماه افت کرد؟", "revenue_drop", "fa")
+    md_fa = offline_answer(inv_fa)["answer"]
+    assert "### اعداد کلیدی" in md_fa
+    assert "$296,317.30" in md_fa and "$438,691.81" in md_fa and "70.5%" in md_fa
+
+
+def test_key_numbers_selection_rule_is_data_driven() -> None:
+    import copy
+
+    from app.agents.synthesizer import key_numbers_lines
+
+    inv = run_investigation("Why did revenue drop this month?", "revenue_drop", "en")
+    mod = copy.deepcopy(inv)
+    F = mod["facts"]
+    for c in F["categories"]:
+        c["change"] = 10.0
+        c["pct"] = 0.0
+    target = next(c for c in F["categories"] if c["name"] == "Monitors")
+    target.update({"change": -999.0, "pct": -12.3, "share_of_change": 44.4, "prev_net": 1111.0, "cur_net": 222.0})
+    F["products"]["decliners"][0] = {
+        "name": "Test Widget", "category": "Monitors", "cur": 5.0, "prev": 50.0, "change": -45.0, "pct": -90.0,
+    }
+    for c in F["refunds"]["by_category"]:
+        c["cur"] = 1.0
+        c["share_of_refunds"] = 0.0
+    ref_target = F["refunds"]["by_category"][1]
+    ref_target["name"] = "Audio"
+    ref_target.update({"cur": 999.0, "prev": 10.0, "share_of_refunds": 33.3})
+    F["refunds"]["top_product"] = {"name": "Test Widget", "category": "Monitors", "count": 2, "amount": 12.34, "avg": 6.17}
+    F["cancellations"]["other"]["rate_pp"] = 99.0
+    F["cancellations"]["other"]["rate_cur"] = 55.5
+    F["cancellations"]["other"]["rate_prev"] = 1.0
+    F["cancellations"]["other"]["cancelled_cur"] = 7
+    F["cancellations"]["other"]["orders_cur"] = 21
+    F["cancellations"]["top_other_reason"] = {"reason": "changed_mind", "other": 5}
+
+    text = "\n".join(key_numbers_lines("en", mod))
+    assert "Largest category drag: Monitors: $1,111.00 → $222.00" in text
+    assert "Largest product decline: Test Widget: $50.00 → $5.00" in text
+    assert "Largest refund category: Audio: $999.00" in text
+    assert "Top refunded product: Test Widget: 2 refunds, $12.34" in text
+    assert "Other-order cancellations: rate 1.00% → 55.50%; 7 of 21 orders cancelled" in text
+    assert "Top cancellation reason: changed mind: 5 orders" in text
+
+
+def test_llm_analytical_answer_also_gets_computed_key_numbers(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.agents import synthesizer
+    from app.agents.llm import UsageTracker
+    from app.config import settings
+
+    inv = run_investigation("Why did revenue drop this month?", "revenue_drop", "en")
+    monkeypatch.setattr(settings, "llm_api_key", "test-key")
+    monkeypatch.setattr(
+        synthesizer, "_llm_synthesize",
+        lambda question, investigation, usage: {
+            "answer": "**Bottom line:** LLM draft without every figure.",
+            "next_steps": ["Check stock."],
+        },
+    )
+    out = synthesize("Why did revenue drop this month?", inv, UsageTracker())
+    assert out["method"] == "llm" and out["summary_from_llm"] is True
+    assert out["answer"].startswith("**Bottom line:** LLM draft without every figure.")
+    assert "### Key numbers" in out["answer"]
+    assert "$296,317.30" in out["answer"] and "70.5%" in out["answer"] and "29.27%" in out["answer"]

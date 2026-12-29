@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.agents.findings import format_percent_safe, m, num, pc, spc
+from app.agents.findings import CANCEL_FA, format_percent_safe, localize_label, m, num, pc, spc
 from app.agents.llm import LLMError, UsageTracker, llm_json
 from app.agents.prompts import SYNTHESIZER_SYSTEM, render_synthesizer_user
 from app.config import settings
@@ -261,6 +261,200 @@ def synthesis_paragraph(lang: str, F: dict[str, Any], hypotheses: list[dict[str,
     return " ".join(parts)
 
 
+# --------------------------------------------------------------------------- key numbers
+def _reason_label(reason: str, fa: bool) -> str:
+    if fa:
+        return CANCEL_FA.get(reason, str(reason).replace("_", " "))
+    return str(reason).replace("_", " ")
+
+
+def _label(lang: str, en: str, fa: str) -> str:
+    return fa if lang == "fa" else en
+
+
+def key_numbers_lines(lang: str, inv: dict[str, Any]) -> list[str]:
+    """Deterministic key-numbers bullets selected from the investigation facts.
+
+    Selection is structural and general (never tied to a particular question or expected
+    answer): the headline block, the category with the largest net-revenue decline, the
+    largest product decline, the leading refund category/product, the worst-converting
+    device, the segment with the biggest cancellation-rate jump, and headline demand /
+    payment signals. Every figure is copied from the facts so the verifier can source it.
+    """
+    F = inv.get("facts") or {}
+    fa = lang == "fa"
+    h = F.get("headline") or {}
+    lines: list[str] = []
+
+    def add(en_label: str, fa_label: str, text: str) -> None:
+        if text:
+            lines.append(f"- {_label(lang, en_label, fa_label)}: {text}")
+
+    if h:
+        if all(k in h for k in ("net_prev", "net_cur", "net_change", "net_pct")):
+            add(
+                "Net revenue", "درآمد خالص",
+                f"{m(h['net_prev'])} → {m(h['net_cur'])} ({m(h['net_change'])}, {spc(h['net_pct'])})",
+            )
+        if all(k in h for k in ("gp_prev", "gp_cur", "gp_change", "gp_pct", "margin_prev", "margin_cur")):
+            margin = "حاشیه" if fa else "margin"
+            add(
+                "Gross profit", "سود ناخالص",
+                f"{m(h['gp_prev'])} → {m(h['gp_cur'])} ({m(h['gp_change'])}, {spc(h['gp_pct'])}); "
+                f"{margin} {format_percent_safe(h['margin_prev'])} → {format_percent_safe(h['margin_cur'])}",
+            )
+        if all(k in h for k in ("ref_prev", "ref_cur", "ref_change", "ref_pct")):
+            add(
+                "Approved refunds", "بازپرداخت‌های تأییدشده",
+                f"{m(h['ref_prev'])} → {m(h['ref_cur'])} ({m(h['ref_change'])}, {spc(h['ref_pct'])})",
+            )
+        if all(k in h for k in ("orders_prev", "orders_cur", "orders_change", "orders_pct")):
+            add(
+                "Completed orders", "سفارش‌های تکمیل‌شده",
+                f"{num(h['orders_prev'])} → {num(h['orders_cur'])} ({num(h['orders_change'])}, {spc(h['orders_pct'])})",
+            )
+
+    cats = F.get("categories") or []
+    lead_cat = None
+    if cats:
+        declining = [c for c in cats if (c.get("change") or 0) < 0]
+        lead_cat = (
+            min(declining, key=lambda c: c.get("change") or 0)
+            if declining
+            else max(cats, key=lambda c: c.get("change") or 0)
+        )
+        share = lead_cat.get("share_of_change")
+        share_s = (
+            f", {pc(share)} {'از افت خالص' if fa else 'of net decline'}"
+            if share is not None else ""
+        )
+        pct_s = spc(lead_cat["pct"]) if lead_cat.get("pct") is not None else "n/a"
+        add(
+            "Largest category drag", "بزرگ‌ترین افت دسته",
+            f"{lead_cat['name']}: {m(lead_cat['prev_net'])} → {m(lead_cat['cur_net'])} "
+            f"({m(lead_cat['change'])}, {pct_s}{share_s})",
+        )
+
+    lap = F.get("laptops") or {}
+    if lap.get("gp_share") is not None:
+        cat_name = lap.get("name") or (lead_cat or {}).get("name")
+        prefix = f"{cat_name}: " if cat_name else ""
+        add(
+            "Share of gross-profit decline", "سهم از افت سود ناخالص",
+            f"{prefix}{pc(lap['gp_share'])}",
+        )
+
+    decl = (F.get("products") or {}).get("decliners") or []
+    if decl:
+        d = decl[0]
+        add(
+            "Largest product decline", "بزرگ‌ترین افت محصول",
+            f"{d['name']}: {m(d['prev'])} → {m(d['cur'])} ({m(d['change'])}, {spc(d['pct'])})",
+        )
+
+    RF = F.get("refunds") or {}
+    ref_cats = RF.get("by_category") or []
+    if ref_cats:
+        lead_ref = max(ref_cats, key=lambda c: c.get("cur") or 0)
+        share = lead_ref.get("share_of_refunds")
+        share_s = (
+            f", {pc(share)} {'از بازپرداخت‌های تأییدشده' if fa else 'of approved refunds'}"
+            if share is not None else ""
+        )
+        prev_word = "دوره قبل" if fa else "previously"
+        add(
+            "Largest refund category", "بزرگ‌ترین دسته بازپرداخت",
+            f"{lead_ref['name']}: {m(lead_ref['cur'])} ({prev_word} {m(lead_ref['prev'])}{share_s})",
+        )
+
+    tp = RF.get("top_product") or {}
+    if tp:
+        qshare = RF.get("top_product_quality_share")
+        quality_s = (
+            f"; {pc(qshare)} {'کیفیت/وضعیت کالا' if fa else 'quality/condition'}"
+            if qshare is not None else ""
+        )
+        add(
+            "Top refunded product", "پربازپرداخت‌ترین محصول",
+            f"{tp['name']}: {num(tp['count'])} {'بازپرداخت' if fa else 'refunds'}, "
+            f"{m(tp['amount'])}{quality_s}",
+        )
+
+    C = F.get("cancellations") or {}
+    segs = [(k, C.get(k)) for k in ("laptop", "other") if isinstance(C.get(k), dict)]
+    if segs:
+        seg_key, seg = max(
+            segs,
+            key=lambda kv: (kv[1].get("rate_pp") or 0, kv[1].get("rate_cur") or 0),
+        )
+        if seg_key == "laptop":
+            lab_en, lab_fa = "Laptop cancellations", "لغو سفارش‌های لپ‌تاپ"
+            reason = C.get("top_laptop_reason") or {}
+            reason_count = reason.get("laptop")
+        else:
+            lab_en, lab_fa = "Other-order cancellations", "لغو سایر سفارش‌ها"
+            reason = C.get("top_other_reason") or {}
+            reason_count = reason.get("other")
+        if all(k in seg for k in ("rate_prev", "rate_cur", "cancelled_cur", "orders_cur")):
+            add(
+                lab_en, lab_fa,
+                f"{'نرخ' if fa else 'rate'} {format_percent_safe(seg['rate_prev'])} → "
+                f"{format_percent_safe(seg['rate_cur'])}; {num(seg['cancelled_cur'])} "
+                f"{'از' if fa else 'of'} {num(seg['orders_cur'])} "
+                f"{'سفارش لغو شد' if fa else 'orders cancelled'}",
+            )
+        if reason and reason_count is not None:
+            add(
+                "Top cancellation reason", "شایع‌ترین دلیل لغو",
+                f"{_reason_label(reason.get('reason', ''), fa)}: "
+                f"{num(reason_count)} {'سفارش' if fa else 'orders'}",
+            )
+
+    D = F.get("devices") or {}
+    ov = D.get("overall") or {}
+    if ov and "cur" in ov and "prev" in ov:
+        add(
+            "Sessions", "سشن‌ها",
+            f"{num(ov['prev']['sessions'])} → {num(ov['cur']['sessions'])} ({spc(ov.get('sessions_pct'))})",
+        )
+    devs = [d for d in (D.get("rows") or []) if d.get("conv_pct") is not None]
+    if devs:
+        worst = min(devs, key=lambda d: d["conv_pct"])
+        wc, wp = worst.get("cur") or {}, worst.get("prev") or {}
+        if all(k in wc for k in ("conversion_rate", "checkout_completion_rate")) and all(
+            k in wp for k in ("conversion_rate", "checkout_completion_rate")
+        ):
+            device = str(worst.get("device", ""))
+            device_fa = {"mobile": "موبایل", "desktop": "دسکتاپ", "tablet": "تبلت"}.get(device, device)
+            add(
+                f"{device.capitalize()} conversion", f"تبدیل {device_fa}",
+                f"{format_percent_safe(wp['conversion_rate'])} → "
+                f"{format_percent_safe(wc['conversion_rate'])} ({spc(worst['conv_pct'])}); "
+                f"{'تکمیل تسویه' if fa else 'checkout completion'} "
+                f"{format_percent_safe(wp['checkout_completion_rate'])} → "
+                f"{format_percent_safe(wc['checkout_completion_rate'])}",
+            )
+
+    PAY = F.get("payments") or {}
+    if all(k in PAY for k in ("rate_prev", "rate_cur")):
+        pp_s = f" ({PAY['pp']:+.2f} {'واحد درصد' if fa else 'pp'})" if PAY.get("pp") is not None else ""
+        add(
+            "Payment failure rate", "نرخ شکست پرداخت",
+            f"{format_percent_safe(PAY['rate_prev'])} → {format_percent_safe(PAY['rate_cur'])}{pp_s}",
+        )
+
+    return lines
+
+
+def key_numbers_section(inv: dict[str, Any]) -> str:
+    lang = inv.get("language", "en")
+    lines = key_numbers_lines(lang, inv)
+    if not lines:
+        return ""
+    heading = "### اعداد کلیدی" if lang == "fa" else "### Key numbers"
+    return "\n".join([heading, ""] + lines)
+
+
 # --------------------------------------------------------------------------- next steps
 def build_next_steps(lang: str, inv: dict[str, Any]) -> list[str]:
     F = inv.get("facts") or {}
@@ -341,16 +535,21 @@ def offline_answer(inv: dict[str, Any]) -> dict[str, Any]:
     n = int(inv.get("narrative_bullets") or 8)
     bullets = [f for f in inv.get("findings", []) if f["id"] != "headline"][:n]
     synthesis = synthesis_paragraph(lang, F, inv.get("hypotheses") or [])
+    key_numbers = key_numbers_section(inv)
     if lang == "fa":
         heading_ev, heading_syn = "شواهد کلیدی", "جمع‌بندی"
         md = [f"**خلاصه:** {bottom}".strip(), "", f"### {heading_ev}", ""]
         for f_ in bullets:
             md.append(f"- **{f_['title']}** — {f_['detail']}")
+        if key_numbers:
+            md += ["", key_numbers]
         md += ["", f"### {heading_syn}", "", synthesis]
     else:
         md = [f"**Bottom line:** {bottom}".strip(), "", "### Key evidence", ""]
         for f_ in bullets:
             md.append(f"- **{f_['title']}** — {f_['detail']}")
+        if key_numbers:
+            md += ["", key_numbers]
         md += ["", "### Synthesis", "", synthesis]
     return {
         "answer": "\n".join(md).strip(),
@@ -374,8 +573,12 @@ def synthesize(question: str, inv: dict[str, Any], usage: UsageTracker | None = 
             draft = None
         if draft:
             offline = offline_answer(inv)
+            key_numbers = key_numbers_section(inv)
+            answer = draft["answer"].rstrip()
+            if key_numbers:
+                answer = f"{answer}\n\n{key_numbers}"
             return {
-                "answer": draft["answer"],
+                "answer": answer,
                 "next_steps": draft["next_steps"] or offline["next_steps"],
                 "suggestions": offline["suggestions"],
                 "method": "llm",
