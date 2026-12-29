@@ -69,6 +69,17 @@ def _close(a: Any, b: Any) -> bool:
     return abs(fa - fb) <= max(0.011, 1e-4 * abs(fb))
 
 
+_TEXT_TRANSLATION = str.maketrans(
+    "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩٪٫٬",
+    "01234567890123456789%.,",
+)
+
+
+def _normalize_for_match(text: str) -> str:
+    """Normalize Persian/Arabic digits, percent signs and numeric separators for matching."""
+    return (text or "").translate(_TEXT_TRANSLATION)
+
+
 def _fmt(unit: str, v: Any) -> str:
     fv = float(v)
     if unit == "currency":
@@ -118,15 +129,15 @@ def _match_rows(expected: list[dict[str, Any]], actual: list[dict[str, Any]]) ->
 
 
 def _answer_ok_simple(expected_rows: list[dict[str, Any]], unit: str, answer: str, item: dict[str, Any]) -> bool:
-    text = answer or ""
+    text = _normalize_for_match(answer or "")
     for phrase in item.get("must_contain") or []:
-        if phrase.lower() not in text.lower():
+        if _normalize_for_match(str(phrase)).lower() not in text.lower():
             return False
     vals: list[str] = []
     for row in expected_rows:
         for k, v in row.items():
             if _num(v) is not None:
-                vals.append(_fmt("percent1" if k == "delta_pct" else unit, v))
+                vals.append(_normalize_for_match(_fmt("percent1" if k == "delta_pct" else unit, v)))
     if not vals:
         return False
     present = sum(1 for s in vals if s in text)
@@ -224,6 +235,7 @@ def evaluate_item(item: dict[str, Any]) -> dict[str, Any]:
 
     check_results: list[dict[str, Any]] = []
     answer_checks: dict[str, bool] = {}
+    normalized_answer = _normalize_for_match(answer)
     for ref in item.get("refs") or []:
         rows = _ref_rows(ref["sql"])
         value = _num(list(rows[0].values())[0]) if rows else None
@@ -238,7 +250,7 @@ def evaluate_item(item: dict[str, Any]) -> dict[str, Any]:
         else:
             entry["check_ok"] = None
         if ref.get("answer"):
-            entry["answer_ok"] = _fmt(ref["unit"], value) in answer
+            entry["answer_ok"] = _normalize_for_match(_fmt(ref["unit"], value)) in normalized_answer
             answer_checks[ref["name"]] = entry["answer_ok"]
         else:
             entry["answer_ok"] = None
@@ -246,7 +258,10 @@ def evaluate_item(item: dict[str, Any]) -> dict[str, Any]:
 
     check_refs = [c for c in check_results if c["check_ok"] is not None]
     sql_ok = all(c["check_ok"] for c in check_refs) if check_refs else True
-    missing_phrases = [p for p in item.get("must_contain") or [] if p.lower() not in answer.lower()]
+    missing_phrases = [
+        p for p in item.get("must_contain") or []
+        if _normalize_for_match(str(p)).lower() not in normalized_answer.lower()
+    ]
     answer_ok = all(v for v in answer_checks.values()) and not missing_phrases
     details: list[str] = []
     for c in check_refs:
