@@ -1,11 +1,16 @@
-"""Tests for the evaluation scorer (item 1: Persian digit/percent normalization)."""
+"""Tests for the evaluation scorer (normalization and reporting helpers)."""
 from __future__ import annotations
 
+from datetime import date, datetime
+
+from evaluation import run_eval
 from evaluation.run_eval import (
     _answer_ok_simple,
     _close,
     _fmt,
     _match_rows,
+    _match_rows_with_month_labels,
+    _month_label_key,
     _normalize_for_match,
 )
 
@@ -49,3 +54,62 @@ def test_fmt_outputs_and_tolerances_are_not_loosened() -> None:
     assert _match_rows([{"value": 747.0}], [{"value": 747.0}]) == (True, None)
     ok, mismatch = _match_rows([{"value": 1.0}], [{"a": 1.0}, {"a": 2.0}])
     assert not ok and mismatch["reason"] == "row_count_mismatch"
+
+
+def test_month_labels_normalize_equivalent_representations() -> None:
+    expected = [{"label": "Jul 2025", "value": 327273.38}]
+    for actual_label in (
+        "Jul 2025", "July 2025", "jul 2025", "2025-07", "2025-07-01",
+        "2025-07-01T00:00:00", date(2025, 7, 1), datetime(2025, 7, 15, 12, 30),
+    ):
+        ok, mismatch = _match_rows_with_month_labels(
+            expected, [{"label": actual_label, "value": 327273.38}]
+        )
+        assert ok and mismatch is None, actual_label
+    assert _month_label_key("2025-07") == "Jul 2025"
+    assert _month_label_key("July 2025") == "Jul 2025"
+
+
+def test_month_labels_different_month_or_year_still_fails() -> None:
+    expected = [{"label": "Jul 2025", "value": 327273.38}]
+    for actual_label in ("Aug 2025", "2025-08", "2025-08-01", "Jul 2024", "2024-07"):
+        ok, mismatch = _match_rows_with_month_labels(
+            expected, [{"label": actual_label, "value": 327273.38}]
+        )
+        assert not ok, actual_label
+        assert mismatch["reason"] == "row_not_found"
+        assert mismatch["expected_row"]["label"] == "Jul 2025"
+
+
+def test_month_normalization_does_not_touch_non_month_strings_or_numbers() -> None:
+    assert _month_label_key("Revenue Jul 2025") is None
+    assert _month_label_key("2025-13") is None
+    assert _month_label_key("Laptops") is None
+    assert not _match_rows_with_month_labels(
+        [{"label": "Laptops", "value": 1.0}], [{"label": "Laptop", "value": 1.0}]
+    )[0]
+    assert not _match_rows_with_month_labels(
+        [{"label": "Jul 2025", "value": 1.0}], [{"label": "2025-07", "value": 2.0}]
+    )[0]
+
+
+def test_evaluate_item_uses_month_label_normalization(monkeypatch) -> None:
+    item = {
+        "id": "S12", "category": "simple", "question": "Show monthly net revenue over the last 12 months",
+        "ref_sql": "ignored", "unit": "currency", "must_contain": [],
+    }
+    answer = "Jul 2025: $327,273.38"
+    payload = {
+        "intent": "analytics", "focus": "none", "answer": answer,
+        "query": {"rows": [{"label": "2025-07", "value": 327273.38}]},
+        "metrics": {"tokens": 1, "cost_usd": 0.0, "sql_count": 1},
+    }
+    monkeypatch.setattr(run_eval, "_ref_rows", lambda sql: [{"label": "Jul 2025", "value": 327273.38}])
+    monkeypatch.setattr(run_eval, "run_copilot", lambda *a, **k: payload)
+
+    result = run_eval.evaluate_item(item)
+    assert result["sql_ok"] is True and result["answer_ok"] is True
+
+    payload["query"]["rows"] = [{"label": "2025-08", "value": 327273.38}]
+    result = run_eval.evaluate_item(item)
+    assert result["sql_ok"] is False

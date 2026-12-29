@@ -17,10 +17,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import statistics
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -78,6 +79,61 @@ _TEXT_TRANSLATION = str.maketrans(
 def _normalize_for_match(text: str) -> str:
     """Normalize Persian/Arabic digits, percent signs and numeric separators for matching."""
     return (text or "").translate(_TEXT_TRANSLATION)
+
+
+_MONTH_ABBR = ("", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+_MONTH_NAMES = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+_ISO_MONTH_RE = re.compile(r"^(\d{4})-(\d{1,2})(?:-(\d{1,2})(?:[T ].*)?)?$")
+_NAMED_MONTH_RE = re.compile(r"^([A-Za-z]+)[,\s-]+(\d{4})$")
+
+
+def _month_label_key(value: Any) -> str | None:
+    """Canonical ``Mon YYYY`` label for equivalent month values, else None.
+
+    Only a value that is *entirely* a month label is recognized; arbitrary text and
+    non-month values are left untouched. Different months or years stay distinct.
+    """
+    if isinstance(value, datetime):
+        return f"{_MONTH_ABBR[value.month]} {value.year:04d}"
+    if isinstance(value, date):
+        return f"{_MONTH_ABBR[value.month]} {value.year:04d}"
+    if not isinstance(value, str):
+        return None
+    text = _normalize_for_match(value).strip()
+    iso = _ISO_MONTH_RE.fullmatch(text)
+    if iso:
+        year, month = int(iso.group(1)), int(iso.group(2))
+        day = int(iso.group(3)) if iso.group(3) else 1
+        if not 1 <= month <= 12:
+            return None
+        try:
+            date(year, month, day)
+        except ValueError:
+            return None
+        return f"{_MONTH_ABBR[month]} {year:04d}"
+    named = _NAMED_MONTH_RE.fullmatch(text)
+    if named:
+        month = _MONTH_NAMES.get(named.group(1).lower())
+        if month:
+            return f"{_MONTH_ABBR[month]} {int(named.group(2)):04d}"
+    return None
+
+
+def _normalize_month_labels(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [
+        {k: (_month_label_key(v) or v) for k, v in row.items()}
+        for row in rows
+    ]
+
+
+def _match_rows_with_month_labels(expected: list[dict[str, Any]], actual: list[dict[str, Any]]) -> tuple[bool, Any]:
+    """Compare rows as-is except that equivalent month labels (Jul 2025 / 2025-07) match."""
+    return _match_rows(_normalize_month_labels(expected), _normalize_month_labels(actual))
 
 
 def _fmt(unit: str, v: Any) -> str:
@@ -210,7 +266,7 @@ def evaluate_item(item: dict[str, Any]) -> dict[str, Any]:
         path_ok = payload.get("intent") == "analytics" and payload.get("focus") == "none"
         actual_rows = ((payload.get("query") or {}).get("rows")) or []
         if path_ok:
-            sql_ok, mismatch = _match_rows(exp_rows, actual_rows)
+            sql_ok, mismatch = _match_rows_with_month_labels(exp_rows, actual_rows)
         else:
             sql_ok, mismatch = False, {"reason": f"wrong intent/focus ({payload.get('intent')}/{payload.get('focus')})"}
         answer_ok = _answer_ok_simple(exp_rows, item["unit"], answer, item) if sql_ok or actual_rows else False
