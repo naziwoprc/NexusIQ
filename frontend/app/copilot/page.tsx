@@ -28,6 +28,7 @@ import { ChartCard } from "@/components/charts";
 import { Markdown } from "@/components/markdown";
 import { NexusOrb } from "@/components/orb";
 import { useI18n } from "@/components/providers";
+import { RetrievalPanel, SourceList } from "@/components/sources";
 import { TraceTimeline } from "@/components/trace-timeline";
 import {
   CopyButton,
@@ -59,6 +60,14 @@ interface Turn {
 }
 
 /* ------------------------------------------------------------------ inspector bits */
+const SOURCES_BLOCK_RE = /^\*\*(?:Sources|منابع)\*\*\s*$/m;
+
+/** Structured `sources` render the citations; drop the duplicated markdown Sources block. */
+function answerWithoutSourcesBlock(text: string): string {
+  const match = SOURCES_BLOCK_RE.exec(text);
+  return match ? text.slice(0, match.index).trimEnd() : text;
+}
+
 function Metric({ label, value }: { label: string; value: string }) {
   return (
     <div className="rounded-xl border border-line bg-surface-2/40 px-2.5 py-2">
@@ -160,6 +169,12 @@ function Inspector({ turn }: { turn?: Turn }) {
             <p className="tabular mt-1.5 text-[11px] text-ink-soft">
               {fmtNumber(verification.checked ?? 0)} {t("copilot.checked")} ·{" "}
               {fmtNumber(verification.unverified_count ?? 0)} {t("copilot.unverified")}
+              {verification.source_check_only && (
+                <>
+                  {" · "}
+                  {fmtNumber(verification.cited_indices?.length ?? 0)} {t("copilot.citations")}
+                </>
+              )}
             </p>
             {verification.notes?.slice(0, 2).map((note, i) => (
               <p key={i} className="mt-1 text-[11px] leading-5 text-ink-faint" dir="auto">
@@ -168,6 +183,8 @@ function Inspector({ turn }: { turn?: Turn }) {
             ))}
           </div>
         )}
+
+        {p?.retrieval && <RetrievalPanel retrieval={p.retrieval} />}
 
         {scenarios.length > 0 && (
           <div>
@@ -217,6 +234,8 @@ function AssistantCard({ turn, onAsk }: { turn: Turn; onAsk: (q: string) => void
   const route = p.route ?? turn.route ?? null;
   const verification = p.verification;
   const verified = verification?.status && verification.status !== "not_applicable";
+  const sources = p.sources ?? [];
+  const answerText = sources.length ? answerWithoutSourcesBlock(p.answer) : p.answer;
 
   return (
     <article className="card-elevated overflow-hidden">
@@ -296,8 +315,10 @@ function AssistantCard({ turn, onAsk }: { turn: Turn; onAsk: (q: string) => void
             )}
           </div>
         ) : (
-          <Markdown>{p.answer}</Markdown>
+          <Markdown>{answerText}</Markdown>
         )}
+
+        {sources.length > 0 && <SourceList sources={sources} />}
 
         {p.charts?.length > 0 && (
           <div>
@@ -423,7 +444,7 @@ function AssistantCard({ turn, onAsk }: { turn: Turn; onAsk: (q: string) => void
           </div>
         )}
 
-        {(p.sql?.length > 0 || verified) && (
+        {(p.sql?.length > 0 || (verified && p.intent !== "policy")) && (
           <div className="rounded-2xl border border-line bg-surface-2/30">
             <button
               type="button"

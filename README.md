@@ -12,10 +12,12 @@ synthetic data and a deliberately planted June 2026 incident (laptop revenue col
 out-of-stock cancellations, quality refunds, and a mobile checkout leak). Because the root cause is
 known, the system's answers can be scored against it.
 
-> **Status:** complete and verified end to end. `196` backend tests passing, `30/30` evaluation
-> questions passing in offline mode, and the recorded LLM run reaching SQL correctness **24/24
-> (100.0%)** and answer correctness **30/30 (100.0%)**, with **1 offline fallback (`S12`)**
-> (PostgreSQL + FastAPI + Next.js stack starts with `docker compose up`).
+> **Status:** complete and verified end to end. `223` backend tests passing and `1` skipped by default
+> (`224` passing in the separate RAG CI job with the real local E5 model), `30/30` evaluation questions
+> passing in offline mode, and the recorded LLM run reaching SQL correctness **24/24 (100.0%)** and
+> answer correctness **30/30 (100.0%)**, with **1 offline fallback (`S12`)** (PostgreSQL + FastAPI +
+> Next.js stack starts with `docker compose up`). The policy/hybrid RAG feature is covered separately
+> below.
 
 ---
 
@@ -63,11 +65,13 @@ FastAPI  (/api/overview · /api/copilot/ask · /api/copilot/ask/stream · /api/t
         │
         ▼
 LangGraph orchestration
-  route ──► refuse ──────────────────────────────┐
-        ├─► analytics ───────────────────────────┤
-        └─► investigate ─► synthesize ───────────┤
-                                                ▼
-                                           verify ─► finalize (persist trace)
+  route ──► refuse ────────────────────────────────────┐
+        ├─► analytics ─────────────────────────────────┤
+        ├─► investigate ─► synthesize ─────────────────┤
+        └─► retrieve ─┬─► policy_answer ───────────────┤
+                      └─► hybrid_plan ─► hybrid_answer ┤
+                                                       ▼
+                                                  verify ─► finalize (persist trace)
         │
         ▼
 Controlled SQL tool:  validate_sql (AST guard)  →  execute_sql (read-only role,
@@ -146,8 +150,8 @@ Next.js 15 (App Router) + React 19 + Tailwind CSS 4 + Recharts, in `frontend/`.
 | Page | What it shows |
 | --- | --- |
 | **Overview** (`/`) | KPI cards with period-over-period deltas, deterministic weekly anomaly alerts (cancellation, order-week refund and payment-failure rates vs prior weeks, with incomplete refund/partial weeks listed), health signals (conversion, cancellation, refund), revenue trend (net vs gross), category mix with share and change, period totals, quick date ranges and a CTA into the Copilot |
-| **Copilot** (`/copilot`) | Chat with streaming answers (SSE), rendered markdown, charts, findings, hypotheses with confidence bars, next steps, a collapsible SQL ledger and number-source status. A live **Run inspector** panel shows the route, metrics, detected patterns, graph steps and SQL as they stream in |
-| **Trace** (`/trace`) | Every persisted run in a list; selecting one shows its question, answer, metrics (latency, SQL, tokens, cost, checks), number-source check, detected patterns, full step timeline and SQL ledger |
+| **Copilot** (`/copilot`) | Chat with streaming answers (SSE), rendered markdown, charts, findings, hypotheses with confidence bars, next steps, a collapsible SQL ledger and source-check status. Policy/hybrid answers also show structured **policy sources** (chunk ID, exact quote, version) and a retrieval summary. A live **Run inspector** panel shows the route, metrics, retrieval, detected patterns, graph steps and SQL as they stream in |
+| **Trace** (`/trace`) | Every persisted run in a list; selecting one shows its question, answer, metrics (latency, SQL, tokens, cost, checks), source check, detected patterns, full step timeline and SQL ledger. Policy/hybrid runs also show their retrieval summary and cited policy sources |
 
 - **Bilingual with RTL:** the FA / EN toggle in the top bar switches every UI string and flips the
   document direction (`dir="rtl"` for Persian), including mirrored charts, logical spacing and
@@ -174,12 +178,167 @@ Next.js 15 (App Router) + React 19 + Tailwind CSS 4 + Recharts, in `frontend/`.
 | `GET` | `/api/health` | Liveness + database + mode (`offline` / `llm`) |
 | `GET` | `/api/meta` | Data window, latest/previous month, categories, metric definitions, sample questions |
 | `GET` | `/api/overview?start=&end=` | KPI cards, weekly anomaly alerts, incomplete weeks (`immature_weeks`), health signals, trend, category mix (defaults to last 90 days) |
-| `POST` | `/api/copilot/ask` | Full copilot response as JSON |
+| `POST` | `/api/copilot/ask` | Full copilot response as JSON; policy/hybrid routes also return `sources` and `retrieval` |
 | `POST` | `/api/copilot/ask/stream` | Same run as Server-Sent Events: `open`, `route`, `trace`, `sql`, `answer`, `done` (or `error`) |
 | `GET` | `/api/trace/runs?limit=&offset=` | Recent copilot runs (summary) |
-| `GET` | `/api/trace/runs/{run_id}` | Full trace of one run (steps, SQL, timings, tokens, number-source check) |
+| `GET` | `/api/trace/runs/{run_id}` | Full trace of one run (steps, SQL, timings, tokens, source check, and `sources`/`retrieval` for policy/hybrid runs) |
 
 OpenAPI schema is served at `/docs`.
+
+## Policy RAG (policies + hybrid questions)
+
+NexusIQ also answers questions about the synthetic TechStore policy documents and two closed
+"policy + warehouse data" questions. The 30-question analytics evaluation suite is unchanged.
+
+### Corpus and retriever
+
+- **Corpus:** 5 policies (`shipping`, `returns`, `refunds`, `cancellations`, `warranty`) in EN and FA,
+  4 sections each — 10 Markdown files, 40 chunks under `backend/app/rag/corpus/`. All documents are
+  synthetic (`synthetic: true`).
+- **Production retriever:** E5 dense retrieval only — `intfloat/multilingual-e5-small` at revision
+  `614241f622f53c4eeff9890bdc4f31cfecc418b3`, CPU, 384 dimensions, top-k 4. E5 prefixes are enforced
+  in code (`query: ` on questions, `passage: ` on chunks) in `app/rag/embeddings.py`.
+- **No score-only abstention:** retrieval only discards chunks below `MIN_CHUNK_SCORE = 0.70`
+  (clearly unrelated). Top-score thresholds were weak at separating near-topic unanswerable questions
+  from answerable ones (ROC-AUC 0.59–0.63; near-topic negatives scored cosine ≈ 0.85–0.88), so
+  **answerability is decided separately** — by the policy agent in LLM mode or the conservative
+  lexical guard offline. A retrieval score alone never means "not found".
+- **Historical comparison only:** BM25 and RRF hybrid remain only in `backend/evaluation` and tests as
+  historical retrieval-comparison artifacts. Production policy retrieval uses E5 only.
+
+Dev retrieval comparison (`evaluation/rag_retrieval_report.md`; 20 questions: 10 answerable, 10
+near-topic unanswerable; the cross-lingual subset restricts candidates to the opposite-language
+documents):
+
+| Method | Recall@4 | MRR | Cross-lingual recall@4 | Cross-lingual MRR | Avg ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| BM25 (historical) | 0.60 | 0.50 | 0.00 | 0.00 | 0.1 |
+| RRF hybrid (historical) | 1.00 | 0.95 | 1.00 | 0.875 | 18.5 |
+| **E5 dense (production)** | **1.00** | **0.95** | **1.00** | **0.875** | 20.0 |
+
+### Answering: answerability first, source check separate
+
+- **LLM mode** (`answer_policy` in `app/agents/policy.py`): the model is prompted to **first decide
+  whether the retrieved excerpts actually answer the question**. If `answerable` is false, the run
+  returns the localized not-found message with no sources. Only if it says yes may it draft; the
+  draft must cite excerpt numbers. The verifier then source-checks citations, numbers and exact
+  source quotes; any failure falls back to the conservative offline extractor (or abstains if that
+  finds nothing).
+- **Offline mode (no LLM key)** is deliberately conservative: it returns an extractive answer only
+  when a **same-language** retrieved chunk covers enough of the question's content words
+  (`OFFLINE_MIN_LEXICAL_COVERAGE = 0.5` / `OFFLINE_MIN_MATCHED_TOKENS = 2` in
+  `app/rag/policy_rules.py`). Coverage is the share of unique question content tokens (after
+  lowercasing, digit/Persian normalization and stopword removal) present in the chunk's policy
+  title, section title or text; at least 2 content tokens must match. A Persian question token ending
+  in the enclitic `ی` may also match its bare form (e.g. `روشی` → `روش`). If no same-language chunk
+  passes, it returns the localized not-found message (`offline_lexical_guard`). Same-language
+  questions are answered; a question whose only matching chunk is in the other language abstains
+  offline — LLM mode is where cross-lingual generation happens.
+- **Dev-only tuning disclosure:** the threshold values (`0.5`, `2`), the Persian enclitic-`ی`
+  fallback and adding `انجام` to `FA_STOPWORDS` (a light verb in "انجام می‌شود") were chosen by
+  inspecting the dev set only; `MIN_CHUNK_SCORE = 0.70` was likewise set from dev retrieval
+  observations. The stopword lists otherwise contain generic question/glue words, not topic nouns.
+  There are no per-question rules and no holdout-derived rules; the guard operates on question
+  tokens, not question IDs.
+- **The verifier is a source check, not answerability or truth.** `verify_policy_answer` checks that
+  citation markers point at retrieved excerpts and that cited numbers appear in those excerpts;
+  `verify_sources` checks that each structured quote is an exact substring of its chunk. The
+  verification payload records `answerable` / `abstain_reason` separately from the source check and
+  marks `source_check_only: true`.
+- Policy answers append a localized `**Sources**` / `**منابع**` block with chunk IDs, policy and
+  section titles, version and exact quote; the structured `sources` field carries the same data.
+
+### Hybrid questions (two closed templates)
+
+Only the two schema-confirmed hybrid families are implemented; the LLM never writes SQL for them.
+Both use fixed templates that pass the same static guard and read-only executor as every other query,
+and find their policy rule by corpus metadata lookup (so they work without the embedding runtime):
+
+| Template (`focus`) | Policy constant | Warehouse calculation | Dev DB, June 2026 |
+| --- | --- | --- | --- |
+| `free_shipping_threshold` | Standard shipping is free at a merchandise total of **$99** (`shipping` / `free-shipping`) | Completed orders (`orders.status = 'completed'`, `orders.order_date` in period) whose `SUM(order_items.line_total)` is ≥ $99; returns completed and qualifying counts and the share | **550 / 671 (81.97%)** |
+| `refund_processing_sla` | Approved refunds are issued within **24 hours** of the request (`refunds` / `processing-time`) | Approved refunds (`refunds.status = 'approved'`, `requested_at` in period) with non-null `refunded_at <= requested_at + INTERVAL '24 hours'`; returns approved and within-SLA counts and the share | **22 / 36 (61.11%)** |
+
+Hybrid answers are deterministic localized EN/FA sentences built from the guarded SQL row plus the
+policy rule, with `[1]` citing the matching policy chunk. Persian month names and digits are
+normalized; a question with no period defaults to the latest month (June 2026). Both `sources` and a
+`retrieval` summary (`method: "policy_metadata"`) are returned.
+
+### Dev answer evaluation (offline and LLM)
+
+`evaluation/run_rag_answer_eval.py` runs the real LangGraph policy/hybrid path on the 20-question dev
+set. Offline mode (no LLM key) is the default and needs no API key; `--mode llm` uses the configured
+LLM environment variables (`LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL`, optional `LLM_X_PROVIDER`).
+Both modes report the two failure directions explicitly, and LLM mode also counts runs where the LLM
+path fell back to the offline extractor (`method: offline_fallback`, i.e. LLM error, empty answer or
+a draft rejected by the source check):
+
+| Metric | Offline (`--mode offline`) | LLM (`--mode llm`) |
+| --- | ---: | ---: |
+| Answerable questions answered | **10/10** | **10/10** |
+| **Answerable questions rejected (false abstentions)** | **0** | **0** |
+| **Unanswerable questions answered (false answers)** | **0** | **0** |
+| Unanswerable questions abstained | **10/10** | **10/10** |
+| Answerable answers citing the expected policy section | **10/10** | **10/10** |
+| Route mismatches / source-check failures | 0 / 0 | 0 / 0 |
+| LLM fallbacks (`offline_fallback`) | n/a | **0** (0 answered, 0 abstained) |
+| Method breakdown | `offline` 20 | `llm` 18, `offline` 2 (hybrid) |
+| Latency avg / p50 / max | 1583.2 / 20.2 / 21102.4 ms | 5870.7 / 3756.2 / 22944.7 ms |
+
+The LLM run used `deepseek/deepseek-v4.1-flash-1214` at temperature 0.0: 18 policy questions were
+answered or abstained by the LLM (8 answerable policy questions answered, 10 unanswerable ones
+abstained as `llm_not_answerable`) and the 2 hybrid questions were deterministic (`offline`);
+38 LLM calls (20 router + 18 policy), 35,474 tokens, $0.006487. The average and max include a
+one-time cold start (first database connection and E5 model load); the median is the warm
+per-question latency. Results are in `evaluation/rag_answer_report.md` +
+`evaluation/rag_answer_results.json` (offline) and `evaluation/rag_answer_report_llm.md` +
+`evaluation/rag_answer_results_llm.json` (LLM). The dev set is the only tuning set; the
+user-supplied holdout has not been used for tuning, thresholds, prompts, chunking or retrieval
+parameters.
+
+### Optional setup (not required to start the app)
+
+Policy retrieval dependencies are optional and separate from the main runtime requirements:
+
+```bash
+cd backend
+pip install -r requirements.txt
+pip install -r requirements-rag.txt    # sentence-transformers (CPU); optional
+python scripts/download_rag_model.py   # pinned E5 revision; ~470 MB of required files only
+```
+
+The download script excludes the upstream ONNX and OpenVINO exports (~1.2 GB). With the model cached,
+set `HF_HUB_OFFLINE=1` and `TRANSFORMERS_OFFLINE=1` to load it without network access. Without
+`requirements-rag.txt` or the model weights the app starts and runs normally: the policy route
+lazily attempts retrieval and returns a localized "policy retrieval is not available" abstention;
+hybrid routes still work because they only need corpus metadata. The default Docker image installs
+only `requirements.txt`, so policy retrieval is unavailable there unless the optional dependencies
+and model are added to that environment; hybrid questions work in Docker unchanged.
+
+### API additions
+
+- `intent` gains `policy` and `hybrid` alongside `investigate`, `analytics` and `refused`; hybrid
+  `focus` is `free_shipping_threshold` or `refund_processing_sla` (policy questions use `none`).
+- `sources`: list of cited excerpts — `index`, `chunk_id`, `policy_key`, `policy_title`,
+  `section_id`, `section_title`, `lang`, `version`, `effective_from`, `synthetic`, `source_path`,
+  `quote` (exact substring of the chunk), `score`, `confidence`.
+- `retrieval`: summary dict (`status`, `method` = `embedding` or `policy_metadata`, `model`,
+  `revision`, `k`, `hits`, `returned`, `min_chunk_score`, `error`) or `null` for non-policy routes.
+- `method`: policy/hybrid answers reuse `offline`, `llm` and `offline_fallback`; hybrid answers are
+  deterministic (`offline`).
+- `verification`: policy/hybrid source checks add `source_check_only: true`, `cited_indices`,
+  `cited_chunk_ids`, `sources_checked` and quote/citation problems; `answerable` and `abstain_reason`
+  describe answerability separately.
+
+### CI
+
+The main `backend` and `frontend` CI jobs are unchanged and do **not** install RAG dependencies or
+download the model. A separate `rag` job in `.github/workflows/ci.yml` installs `requirements.txt` +
+`requirements-rag.txt`, caches and downloads only the pinned E5 model files, runs the full backend
+test suite with `RAG_REAL_MODEL_TESTS=1` and offline Hugging Face flags (no API key), and runs both
+dev RAG evaluations in offline mode (`--mode offline`; the LLM-mode dev report is produced manually
+with `--mode llm`). The real-model test is skipped in the main `backend` job unless
+`RAG_REAL_MODEL_TESTS=1`.
 
 ## Weekly anomaly detection (offline)
 
@@ -288,8 +447,9 @@ a host-run uvicorn reads `backend/.env`.
 ## How it works
 
 1. **Router** (`app/agents/router.py`) — classifies `analytics` (one query), `investigate` (multi-step
-   "why") or `refused` (writes, PII, forecasts, coding help, off-topic). Rule-based offline; asks the
-   LLM first when a key is configured, with the rules as fallback and sanity check.
+   "why"), `policy` (TechStore policy questions), `hybrid` (the two supported policy + warehouse
+   questions) or `refused` (writes, PII, forecasts, coding help, off-topic). Rule-based offline; asks
+   the LLM first when a key is configured, with the rules as fallback and sanity check.
 2. **Analytics agent** (`app/agents/analytics.py`) — maps a question to one guarded SELECT (offline
    templates in `offline_sql.py`, or LLM-generated SQL in `prompts.py`), formats the answer and chart.
    In LLM mode the model writes the SQL and the answer text is rendered from the executed rows, in the
@@ -304,14 +464,21 @@ a host-run uvicorn reads `backend/.env`.
    replaced by the deterministic narrative on any mismatch. In both paths, deterministic code selects
    a **key numbers** block from the investigation facts and appends it to the answer; the model does
    not supply those figures.
-5. **Verifier — a number-source check** (`app/agents/verifier.py`) — extracts every number from the
-   answer and checks that it appears in the evidence (query rows, facts, findings, period labels).
-   It does **not** check whether a sentence is true: with evidence `Laptops: −47.4%`, both
+5. **Policy & hybrid route** (`app/rag/`, `app/agents/policy.py`, `app/agents/hybrid.py`) — policy
+   questions lazily load the local E5 retriever and answer from cited excerpts (answerability first
+   in LLM mode, conservative same-language extractor offline). Hybrid questions run one of two fixed
+   guarded SQL templates and combine the row with the matching policy rule. See
+   [Policy RAG](#policy-rag-policies--hybrid-questions).
+6. **Verifier — a source check** (`app/agents/verifier.py`) — extracts every number from an
+   analytics answer and checks that it appears in the evidence (query rows, facts, findings, period
+   labels). It does **not** check whether a sentence is true: with evidence `Laptops: −47.4%`, both
    "Monitors fell 47.4%" and "Laptops rose 47.4%" pass, because the number has a source. The user's
    question is deliberately **not** a number source — otherwise "did revenue fall 90%?" would make
    "Revenue fell 90%" pass. An LLM answer with any figure that has no source is rejected and
-   replaced by the deterministic narrative.
-6. **Finalize** — builds the response payload and persists the run (trace, SQL, timings, tokens,
+   replaced by the deterministic narrative. For policy/hybrid answers it instead checks citation
+   indices, exact source quotes and numbers against the cited excerpts or SQL row; that source check
+   is separate from answerability.
+7. **Finalize** — builds the response payload and persists the run (trace, SQL, timings, tokens,
    cost) to `copilot_runs` for the Trace page.
 
 ## Data
@@ -473,6 +640,19 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
 - **No schema migrations.** The warehouse is rebuilt from `app/data/schema.sql` by the seed script,
   and the app's own `copilot_runs` table is created with `create_all`. Fine for a demo; a real
   deployment would add Alembic.
+- **Policy RAG is evaluated on a small synthetic dev set only.** The corpus is 10 synthetic policy
+  documents (40 chunks) and the retrieval/answer evaluations use 20 dev questions. The user-supplied
+  10-question holdout is pending and was not used for tuning. Offline policy answers are conservative
+  and same-language only (a question whose only matching chunk is in the other language abstains
+  offline, by design); LLM mode is needed for cross-lingual policy answers and requires the optional
+  E5 runtime and model locally.
+- **Hybrid coverage is closed by design.** Only the free-shipping threshold and 24-hour refund
+  processing SLA templates are supported; other policy-plus-warehouse calculations are not answered
+  from warehouse data, and no free-form LLM SQL is generated for hybrid questions.
+- **Policy source check ≠ groundedness proof.** Like the analytics verifier, the policy verifier only
+  proves that citations map to retrieved chunks, quotes are exact substrings and numbers appear in
+  the cited excerpts; it does not prove that the excerpt answers the question (that is judged before
+  drafting in LLM mode or by the lexical guard offline).
 - **Single-user demo.** No authentication or roles yet (planned after v1).
 - **Frontend strings vs. data strings.** UI chrome is fully bilingual; answers and some backend
   detail strings (route reasons, trace titles, number-source notes) follow the language of the question
@@ -482,7 +662,8 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
 ## Tests
 
 ```bash
-docker compose exec backend python -m pytest -q     # 196 passed
+docker compose exec backend python -m pytest -q     # 223 passed, 1 skipped
+RAG_REAL_MODEL_TESTS=1 python -m pytest -q         # 224 passed (real E5, separate RAG job)
 ```
 
 Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns,
@@ -491,7 +672,12 @@ row limit / timeout / read-only role, database-level privileges (column grants o
 `copilot_runs` unreadable by `nexus_readonly`), router intents, refusals and bilingual routing,
 analytics answers against the seeded warehouse, investigator facts/findings/hypotheses/scenarios,
 verifier source-check behaviour (including the pinned "not a truth check" limitation and exclusion
-of question numbers), the full LangGraph run, REST + SSE endpoints and trace persistence.
+of question numbers), the full LangGraph run, REST + SSE endpoints and trace persistence. Policy RAG
+tests cover corpus/rules agreement, policy vs hybrid routing, offline guard and same-language
+behaviour, LLM answerability-first flow (mocked, no network), citations and exact source quotes,
+hybrid SQL templates and Persian period parsing, hybrid/policy verifier boundaries, app import
+without optional RAG dependencies, the retrieval-unavailable abstention, and an optional real-E5
+retrieval test gated by `RAG_REAL_MODEL_TESTS=1`.
 
 Note: a handful of tests assert exact dataset constants (e.g. Q2 gross profit, laptop cancellation
 rate). After the data generator was tuned, nine of them were still pinned to the previous numbers;
@@ -511,6 +697,9 @@ cp .env.example backend/.env              # localhost connection strings
 cd backend
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+# optional, for policy retrieval (the app starts without these):
+pip install -r requirements-rag.txt
+python scripts/download_rag_model.py       # ~470 MB required E5 files only
 python -m app.data.seed --if-empty         # ~40–90 s on first run
 uvicorn app.main:app --reload --port 8000
 ```
@@ -541,14 +730,24 @@ npm run typecheck      # tsc --noEmit
 │   │   ├── config.py             environment settings
 │   │   ├── db.py / models.py     engines, read-only session, copilot_runs table
 │   │   ├── api/schemas.py        request/response models
-│   │   ├── agents/               router, analytics, investigator, synthesizer, verifier, graph, prompts
+│   │   ├── agents/               router, analytics, investigator, synthesizer, policy, hybrid,
+│   │   │                         verifier, graph, prompts
+│   │   ├── rag/                  policy corpus (EN/FA Markdown), E5 embeddings, retrieval,
+│   │   │                         policy rules, lazy runtime (BM25/RRF kept for historical eval)
 │   │   ├── sqlguard/             AST guard + guarded executor
 │   │   ├── services/             KPI overview queries, weekly anomaly detection + formatting
 │   │   └── data/                 schema.sql, generator.py, seed.py, constants.py
 │   ├── evaluation/               questions.json, run_eval.py, results.json + report.md (offline),
-│   │                             results_llm.json + report_llm.md (LLM mode)
-│   ├── tests/                    196 pytest tests (offline engine pinned via conftest)
-│   └── scripts/probe_guard.py    manual guard probe
+│   │                             results_llm.json + report_llm.md (LLM mode);
+│   │                             rag_dev_questions.json, run_rag_retrieval_eval.py +
+│   │                             rag_retrieval_report.md, run_rag_answer_eval.py +
+│   │                             rag_answer_report.md / rag_answer_results.json (offline) +
+│   │                             rag_answer_report_llm.md / rag_answer_results_llm.json (LLM)
+│   ├── requirements.txt          main runtime dependencies (no model deps)
+│   ├── requirements-rag.txt      optional sentence-transformers dependency for policy retrieval
+│   ├── tests/                    224 pytest tests (real-E5 test skipped unless RAG_REAL_MODEL_TESTS=1)
+│   └── scripts/                  probe_guard.py (manual guard probe), download_rag_model.py
+│                                 (pinned E5 files only, no ONNX/OpenVINO)
 └── frontend/                     Next.js 15 dashboard
     ├── Dockerfile                multi-stage build → standalone server on :3000
     ├── app/
@@ -563,6 +762,7 @@ npm run typecheck      # tsc --noEmit
     │   ├── charts.tsx            Recharts cards (line, bar, comparison), trend, category mix
     │   ├── markdown.tsx          answer renderer (react-markdown + GFM)
     │   ├── orb.tsx               CSS-only 3D data core
+    │   ├── sources.tsx           policy source cards + retrieval summary
     │   ├── trace-timeline.tsx    graph step timeline
     │   └── ui.tsx                tilt cards, chips, SQL accordion, states
     └── lib/
@@ -573,8 +773,8 @@ npm run typecheck      # tsc --noEmit
 
 ## Roadmap
 
-- **After v1:** forecasting, RAG over documentation, management reports, human approval for actions,
-  user accounts and roles.
+- **After v1:** forecasting, RAG over additional live documentation sources (beyond the synthetic
+  policy corpus), management reports, human approval for actions, user accounts and roles.
 - **Anomaly detection follow-ups:** per-category detection (score cancellation, refund and
   payment-failure rates separately by product category) and calibration on real traffic.
 - **Fallback diagnostics:** record the concrete fallback cause (the failed validation or LLM error)

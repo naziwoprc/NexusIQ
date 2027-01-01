@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Markdown } from "@/components/markdown";
 import { useI18n } from "@/components/providers";
+import { RetrievalPanel, SourceList } from "@/components/sources";
 import { TraceTimeline } from "@/components/trace-timeline";
 import {
   EmptyState,
@@ -135,6 +136,8 @@ export default function TracePage() {
   const metrics = payload?.metrics;
   const verification = payload?.verification;
   const scenarios = payload?.scenarios ?? [];
+  const sources = payload?.sources ?? [];
+  const retrieval = payload?.retrieval ?? null;
   const answer = payload?.answer ?? "";
 
   return (
@@ -360,6 +363,13 @@ export default function TracePage() {
                         <span className="tabular text-[11px] text-ink-soft">
                           {fmtNumber(verification.checked ?? 0)} {t("copilot.checked")} ·{" "}
                           {fmtNumber(verification.unverified_count ?? 0)} {t("copilot.unverified")}
+                          {verification.source_check_only && (
+                            <>
+                              {" · "}
+                              {fmtNumber(verification.cited_indices?.length ?? 0)}{" "}
+                              {t("copilot.citations")}
+                            </>
+                          )}
                         </span>
                       </div>
                       {verification.notes?.length ? (
@@ -387,6 +397,19 @@ export default function TracePage() {
                   )}
                 </section>
               ) : null}
+
+              {/* policy retrieval + cited sources (policy / hybrid routes) */}
+              {retrieval && (
+                <section className="card p-4 sm:p-5">
+                  <RetrievalPanel retrieval={retrieval} />
+                </section>
+              )}
+
+              {sources.length > 0 && (
+                <section className="card p-4 sm:p-5">
+                  <SourceList sources={sources} />
+                </section>
+              )}
 
               {/* timeline */}
               <section className="card p-4 sm:p-5">

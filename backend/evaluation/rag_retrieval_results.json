@@ -1,0 +1,3988 @@
+{
+  "meta": {
+    "suite": "NexusIQ policy RAG retrieval dev set",
+    "suite_version": "dev-1",
+    "generated_at": "2027-01-01T11:32:30+00:00",
+    "questions_path": "evaluation/rag_dev_questions.json",
+    "questions": 20,
+    "positive_questions": 10,
+    "negative_questions": 10,
+    "cross_lingual_questions": 4,
+    "chunks": 40,
+    "documents": 10,
+    "k": 4,
+    "embedding": {
+      "model_name": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "dimension": 384,
+      "device": "cpu",
+      "query_prefix": "query: ",
+      "passage_prefix": "passage: "
+    },
+    "holdout_used_for_tuning": false
+  },
+  "methods": {
+    "bm25": {
+      "method": "bm25",
+      "metrics": {
+        "positive": {
+          "n": 10,
+          "recall_at_k": 0.6,
+          "mrr": 0.5,
+          "ndcg": 0.5262,
+          "at_k": 4
+        },
+        "same_language": {
+          "n": 6,
+          "recall_at_k": 1.0,
+          "mrr": 0.8333,
+          "ndcg": 0.877,
+          "at_k": 4
+        },
+        "cross_lingual": {
+          "n": 4,
+          "recall_at_k": 0.0,
+          "mrr": 0.0,
+          "ndcg": 0.0,
+          "at_k": 4
+        },
+        "cross_lingual_directions": {
+          "en->fa": {
+            "n": 2,
+            "recall_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "at_k": 4
+          },
+          "fa->en": {
+            "n": 2,
+            "recall_at_k": 0.0,
+            "mrr": 0.0,
+            "ndcg": 0.0,
+            "at_k": 4
+          }
+        },
+        "negative": {
+          "n": 10,
+          "threshold": 0.365885,
+          "abstain_rate": 1.0,
+          "false_answer_rate": 0.0,
+          "positive_answer_rate": 0.6
+        },
+        "roc_auc": 0.6,
+        "latency_ms": {
+          "avg_ms": 0.11,
+          "p95_ms": 0.17
+        }
+      },
+      "questions": [
+        {
+          "id": "D01",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "fa",
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "delivery-times"
+          },
+          "confidence": 0.0,
+          "relevant_rank": null,
+          "latency_ms": 0.22,
+          "hits": [],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D02",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "returns",
+            "section": "return-window"
+          },
+          "confidence": 0.520416,
+          "relevant_rank": 1,
+          "latency_ms": 0.13,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-window",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-window",
+              "section_title": "Return window",
+              "score": 17.015869,
+              "confidence": 0.520416,
+              "bm25_score": 17.015869,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-en#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "delivery-times",
+              "section_title": "Standard delivery times",
+              "score": 10.030515,
+              "confidence": 0.306775,
+              "bm25_score": 10.030515,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "pending-rejected",
+              "section_title": "Pending or rejected requests",
+              "score": 8.61548,
+              "confidence": 0.263497,
+              "bm25_score": 8.61548,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-en#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "claim-process",
+              "section_title": "Claim process",
+              "score": 8.434748,
+              "confidence": 0.257969,
+              "bm25_score": 8.434748,
+              "dense_score": null
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D03",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "warranty",
+            "section": "coverage-period"
+          },
+          "confidence": 1.0,
+          "relevant_rank": 1,
+          "latency_ms": 0.09,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-en#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "coverage-period",
+              "section_title": "Coverage period",
+              "score": 20.321544,
+              "confidence": 1.0,
+              "bm25_score": 20.321544,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "warranty-en#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "covered-defects",
+              "section_title": "Covered defects",
+              "score": 9.262743,
+              "confidence": 0.458843,
+              "bm25_score": 9.262743,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "processing-time",
+              "section_title": "Processing time",
+              "score": 7.362101,
+              "confidence": 0.364692,
+              "bm25_score": 7.362101,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-en#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "eligibility",
+              "section_title": "Refund eligibility",
+              "score": 6.220808,
+              "confidence": 0.308157,
+              "bm25_score": 6.220808,
+              "dense_score": null
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D04",
+          "lang": "en",
+          "type": "hybrid",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "free-shipping"
+          },
+          "confidence": 0.368009,
+          "relevant_rank": 2,
+          "latency_ms": 0.14,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-refund",
+              "section_title": "Refund on cancellation",
+              "score": 19.345379,
+              "confidence": 0.368009,
+              "bm25_score": 19.345379,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-en#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "free-shipping",
+              "section_title": "Shipping costs and free shipping",
+              "score": 18.104726,
+              "confidence": 0.344408,
+              "bm25_score": 18.104726,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-en#v2026-01#how-to-cancel",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "how-to-cancel",
+              "section_title": "How to cancel",
+              "score": 8.905532,
+              "confidence": 0.169411,
+              "bm25_score": 8.905532,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-en#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "covered-defects",
+              "section_title": "Covered defects",
+              "score": 8.118307,
+              "confidence": 0.154435,
+              "bm25_score": 8.118307,
+              "dense_score": null
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D05",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "fa",
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "cancellations",
+            "section": "cancellation-window"
+          },
+          "confidence": 0.0,
+          "relevant_rank": null,
+          "latency_ms": 0.07,
+          "hits": [],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D06",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "free-shipping"
+          },
+          "confidence": 1.0,
+          "relevant_rank": 1,
+          "latency_ms": 0.15,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 18.737413,
+              "confidence": 1.0,
+              "bm25_score": 18.737413,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 9.202554,
+              "confidence": 0.523913,
+              "bm25_score": 9.202554,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-fa#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-shipping",
+              "section_title": "هزینه ارسال بازگشت",
+              "score": 7.30175,
+              "confidence": 0.415698,
+              "bm25_score": 7.30175,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 7.284262,
+              "confidence": 0.414702,
+              "bm25_score": 7.284262,
+              "dense_score": null
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D07",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "en",
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "cancellations",
+            "section": "non-cancellable"
+          },
+          "confidence": 0.0,
+          "relevant_rank": null,
+          "latency_ms": 0.15,
+          "hits": [],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D08",
+          "lang": "fa",
+          "type": "hybrid",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "refunds",
+            "section": "processing-time"
+          },
+          "confidence": 0.367384,
+          "relevant_rank": 1,
+          "latency_ms": 0.17,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 19.420859,
+              "confidence": 0.367384,
+              "bm25_score": 19.420859,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 14.094762,
+              "confidence": 0.26663,
+              "bm25_score": 14.094762,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 13.03775,
+              "confidence": 0.246635,
+              "bm25_score": 13.03775,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "pending-rejected",
+              "section_title": "درخواست‌های در انتظار یا ردشده",
+              "score": 9.65348,
+              "confidence": 0.182615,
+              "bm25_score": 9.65348,
+              "dense_score": null
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D09",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "en",
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "returns",
+            "section": "return-shipping"
+          },
+          "confidence": 0.0,
+          "relevant_rank": null,
+          "latency_ms": 0.1,
+          "hits": [],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D10",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "refunds",
+            "section": "refund-method"
+          },
+          "confidence": 0.650888,
+          "relevant_rank": 2,
+          "latency_ms": 0.09,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 10.333342,
+              "confidence": 0.650888,
+              "bm25_score": 10.333342,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 9.257034,
+              "confidence": 0.583092,
+              "bm25_score": 9.257034,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-fa#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "delivery-times",
+              "section_title": "زمان‌های تحویل استاندارد",
+              "score": 7.271081,
+              "confidence": 0.457999,
+              "bm25_score": 7.271081,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 6.256683,
+              "confidence": 0.394103,
+              "bm25_score": 6.256683,
+              "dense_score": null
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D11",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.268873,
+          "relevant_rank": null,
+          "latency_ms": 0.12,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 9.411298,
+              "confidence": 0.268873,
+              "bm25_score": 9.411298,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-en#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "free-shipping",
+              "section_title": "Shipping costs and free shipping",
+              "score": 7.822164,
+              "confidence": 0.223473,
+              "bm25_score": 7.822164,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-en#v2026-01#remote-areas",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "remote-areas",
+              "section_title": "Remote areas and delays",
+              "score": 6.947344,
+              "confidence": 0.19848,
+              "bm25_score": 6.947344,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 6.691995,
+              "confidence": 0.191185,
+              "bm25_score": 6.691995,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D12",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.308598,
+          "relevant_rank": null,
+          "latency_ms": 0.1,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 10.046715,
+              "confidence": 0.308598,
+              "bm25_score": 10.046715,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 7.791762,
+              "confidence": 0.239335,
+              "bm25_score": 7.791762,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 7.207995,
+              "confidence": 0.221403,
+              "bm25_score": 7.207995,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-en#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "refund-method",
+              "section_title": "Refund method",
+              "score": 6.928983,
+              "confidence": 0.212833,
+              "bm25_score": 6.928983,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D13",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.312302,
+          "relevant_rank": null,
+          "latency_ms": 0.09,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-en#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "coverage-period",
+              "section_title": "Coverage period",
+              "score": 8.97464,
+              "confidence": 0.312302,
+              "bm25_score": 8.97464,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 7.196321,
+              "confidence": 0.25042,
+              "bm25_score": 7.196321,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "eligibility",
+              "section_title": "Refund eligibility",
+              "score": 7.195574,
+              "confidence": 0.250394,
+              "bm25_score": 7.195574,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-en#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "claim-process",
+              "section_title": "Claim process",
+              "score": 6.47157,
+              "confidence": 0.2252,
+              "bm25_score": 6.47157,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D14",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.131378,
+          "relevant_rank": null,
+          "latency_ms": 0.1,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-en#v2026-01#how-to-cancel",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "how-to-cancel",
+              "section_title": "How to cancel",
+              "score": 5.284631,
+              "confidence": 0.131378,
+              "bm25_score": 5.284631,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-en#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "refund-method",
+              "section_title": "Refund method",
+              "score": 5.182736,
+              "confidence": 0.128845,
+              "bm25_score": 5.182736,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "eligibility",
+              "section_title": "Refund eligibility",
+              "score": 4.746382,
+              "confidence": 0.117997,
+              "bm25_score": 4.746382,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 4.34658,
+              "confidence": 0.108058,
+              "bm25_score": 4.34658,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D15",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.356231,
+          "relevant_rank": null,
+          "latency_ms": 0.08,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-en#v2026-01#how-to-cancel",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "how-to-cancel",
+              "section_title": "How to cancel",
+              "score": 8.401147,
+              "confidence": 0.356231,
+              "bm25_score": 8.401147,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 7.061643,
+              "confidence": 0.299432,
+              "bm25_score": 7.061643,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 5.901263,
+              "confidence": 0.250229,
+              "bm25_score": 5.901263,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-en#v2026-01#tracking",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "tracking",
+              "section_title": "Order tracking",
+              "score": 4.698271,
+              "confidence": 0.199219,
+              "bm25_score": 4.698271,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D16",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.247868,
+          "relevant_rank": null,
+          "latency_ms": 0.1,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 6.825135,
+              "confidence": 0.247868,
+              "bm25_score": 6.825135,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-fa#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "delivery-times",
+              "section_title": "زمان‌های تحویل استاندارد",
+              "score": 6.735979,
+              "confidence": 0.24463,
+              "bm25_score": 6.735979,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 6.231439,
+              "confidence": 0.226306,
+              "bm25_score": 6.231439,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-fa#v2026-01#remote-areas",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "remote-areas",
+              "section_title": "مناطق دورافتاده و تأخیر",
+              "score": 4.148906,
+              "confidence": 0.150675,
+              "bm25_score": 4.148906,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D17",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.26229,
+          "relevant_rank": null,
+          "latency_ms": 0.1,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 8.021864,
+              "confidence": 0.26229,
+              "bm25_score": 8.021864,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "condition-exclusions",
+              "section_title": "وضعیت کالا و موارد مستثنی",
+              "score": 6.86062,
+              "confidence": 0.224321,
+              "bm25_score": 6.86062,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-fa#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "covered-defects",
+              "section_title": "پوشش نقص‌ها",
+              "score": 5.822554,
+              "confidence": 0.190379,
+              "bm25_score": 5.822554,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-fa#v2026-01#exchanges",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "exchanges",
+              "section_title": "تعویض کالا",
+              "score": 4.887294,
+              "confidence": 0.159799,
+              "bm25_score": 4.887294,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D18",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.364385,
+          "relevant_rank": null,
+          "latency_ms": 0.09,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-fa#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "coverage-period",
+              "section_title": "مدت گارانتی",
+              "score": 13.902226,
+              "confidence": 0.364385,
+              "bm25_score": 13.902226,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-fa#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-shipping",
+              "section_title": "هزینه ارسال بازگشت",
+              "score": 4.065241,
+              "confidence": 0.106552,
+              "bm25_score": 4.065241,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 3.854954,
+              "confidence": 0.101041,
+              "bm25_score": 3.854954,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-fa#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "covered-defects",
+              "section_title": "پوشش نقص‌ها",
+              "score": 3.825336,
+              "confidence": 0.100264,
+              "bm25_score": 3.825336,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D19",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.1098,
+          "relevant_rank": null,
+          "latency_ms": 0.1,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-fa#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "claim-process",
+              "section_title": "مراحل ثبت درخواست",
+              "score": 4.520558,
+              "confidence": 0.1098,
+              "bm25_score": 4.520558,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 4.291027,
+              "confidence": 0.104225,
+              "bm25_score": 4.291027,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-fa#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "coverage-period",
+              "section_title": "مدت گارانتی",
+              "score": 3.888342,
+              "confidence": 0.094444,
+              "bm25_score": 3.888342,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 3.507217,
+              "confidence": 0.085187,
+              "bm25_score": 3.507217,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D20",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.316373,
+          "relevant_rank": null,
+          "latency_ms": 0.09,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-fa#v2026-01#how-to-cancel",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "how-to-cancel",
+              "section_title": "نحوه لغو سفارش",
+              "score": 9.890701,
+              "confidence": 0.316373,
+              "bm25_score": 9.890701,
+              "dense_score": null
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 6.129887,
+              "confidence": 0.196076,
+              "bm25_score": 6.129887,
+              "dense_score": null
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 5.780065,
+              "confidence": 0.184887,
+              "bm25_score": 5.780065,
+              "dense_score": null
+            },
+            {
+              "rank": 4,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 4.909761,
+              "confidence": 0.157048,
+              "bm25_score": 4.909761,
+              "dense_score": null
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        }
+      ]
+    },
+    "embedding": {
+      "method": "embedding",
+      "metrics": {
+        "positive": {
+          "n": 10,
+          "recall_at_k": 1.0,
+          "mrr": 0.95,
+          "ndcg": 0.9631,
+          "at_k": 4
+        },
+        "same_language": {
+          "n": 6,
+          "recall_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "at_k": 4
+        },
+        "cross_lingual": {
+          "n": 4,
+          "recall_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg": 0.9077,
+          "at_k": 4
+        },
+        "cross_lingual_directions": {
+          "en->fa": {
+            "n": 2,
+            "recall_at_k": 1.0,
+            "mrr": 0.75,
+            "ndcg": 0.8155,
+            "at_k": 4
+          },
+          "fa->en": {
+            "n": 2,
+            "recall_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0,
+            "at_k": 4
+          }
+        },
+        "negative": {
+          "n": 10,
+          "threshold": 0.86171,
+          "abstain_rate": 0.9,
+          "false_answer_rate": 0.1,
+          "positive_answer_rate": 0.5
+        },
+        "roc_auc": 0.63,
+        "latency_ms": {
+          "avg_ms": 19.99,
+          "p95_ms": 22.76
+        }
+      },
+      "questions": [
+        {
+          "id": "D01",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "fa",
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "delivery-times"
+          },
+          "confidence": 0.82166,
+          "relevant_rank": 2,
+          "latency_ms": 18.56,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-fa#v2026-01#remote-areas",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "remote-areas",
+              "section_title": "مناطق دورافتاده و تأخیر",
+              "score": 0.82166,
+              "confidence": 0.82166,
+              "bm25_score": null,
+              "dense_score": 0.82166
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-fa#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "delivery-times",
+              "section_title": "زمان‌های تحویل استاندارد",
+              "score": 0.802999,
+              "confidence": 0.802999,
+              "bm25_score": null,
+              "dense_score": 0.802999
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-fa#v2026-01#tracking",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "tracking",
+              "section_title": "رهگیری سفارش",
+              "score": 0.793127,
+              "confidence": 0.793127,
+              "bm25_score": null,
+              "dense_score": 0.793127
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "pending-rejected",
+              "section_title": "درخواست‌های در انتظار یا ردشده",
+              "score": 0.792583,
+              "confidence": 0.792583,
+              "bm25_score": null,
+              "dense_score": 0.792583
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D02",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "returns",
+            "section": "return-window"
+          },
+          "confidence": 0.885825,
+          "relevant_rank": 1,
+          "latency_ms": 18.82,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-window",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-window",
+              "section_title": "Return window",
+              "score": 0.885825,
+              "confidence": 0.885825,
+              "bm25_score": null,
+              "dense_score": 0.885825
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-en#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "pending-rejected",
+              "section_title": "Pending or rejected requests",
+              "score": 0.844165,
+              "confidence": 0.844165,
+              "bm25_score": null,
+              "dense_score": 0.844165
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.843714,
+              "confidence": 0.843714,
+              "bm25_score": null,
+              "dense_score": 0.843714
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-fa#v2026-01#return-window",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-window",
+              "section_title": "بازه زمانی بازگشت",
+              "score": 0.841605,
+              "confidence": 0.841605,
+              "bm25_score": null,
+              "dense_score": 0.841605
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D03",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "warranty",
+            "section": "coverage-period"
+          },
+          "confidence": 0.909744,
+          "relevant_rank": 1,
+          "latency_ms": 18.0,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-en#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "coverage-period",
+              "section_title": "Coverage period",
+              "score": 0.909744,
+              "confidence": 0.909744,
+              "bm25_score": null,
+              "dense_score": 0.909744
+            },
+            {
+              "rank": 2,
+              "chunk_id": "warranty-en#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "claim-process",
+              "section_title": "Claim process",
+              "score": 0.84214,
+              "confidence": 0.84214,
+              "bm25_score": null,
+              "dense_score": 0.84214
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-fa#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "coverage-period",
+              "section_title": "مدت گارانتی",
+              "score": 0.834601,
+              "confidence": 0.834601,
+              "bm25_score": null,
+              "dense_score": 0.834601
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-en#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "covered-defects",
+              "section_title": "Covered defects",
+              "score": 0.828012,
+              "confidence": 0.828012,
+              "bm25_score": null,
+              "dense_score": 0.828012
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D04",
+          "lang": "en",
+          "type": "hybrid",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "free-shipping"
+          },
+          "confidence": 0.814933,
+          "relevant_rank": 1,
+          "latency_ms": 22.09,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-en#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "free-shipping",
+              "section_title": "Shipping costs and free shipping",
+              "score": 0.814933,
+              "confidence": 0.814933,
+              "bm25_score": null,
+              "dense_score": 0.814933
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-refund",
+              "section_title": "Refund on cancellation",
+              "score": 0.786173,
+              "confidence": 0.786173,
+              "bm25_score": null,
+              "dense_score": 0.786173
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.778517,
+              "confidence": 0.778517,
+              "bm25_score": null,
+              "dense_score": 0.778517
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-en#v2026-01#remote-areas",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "remote-areas",
+              "section_title": "Remote areas and delays",
+              "score": 0.773624,
+              "confidence": 0.773624,
+              "bm25_score": null,
+              "dense_score": 0.773624
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D05",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "fa",
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "cancellations",
+            "section": "cancellation-window"
+          },
+          "confidence": 0.805986,
+          "relevant_rank": 1,
+          "latency_ms": 14.05,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 0.805986,
+              "confidence": 0.805986,
+              "bm25_score": null,
+              "dense_score": 0.805986
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-fa#v2026-01#non-cancellable",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "non-cancellable",
+              "section_title": "اقلام غیرقابل لغو",
+              "score": 0.80386,
+              "confidence": 0.80386,
+              "bm25_score": null,
+              "dense_score": 0.80386
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 0.801345,
+              "confidence": 0.801345,
+              "bm25_score": null,
+              "dense_score": 0.801345
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 0.799242,
+              "confidence": 0.799242,
+              "bm25_score": null,
+              "dense_score": 0.799242
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D06",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "free-shipping"
+          },
+          "confidence": 0.913289,
+          "relevant_rank": 1,
+          "latency_ms": 15.82,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 0.913289,
+              "confidence": 0.913289,
+              "bm25_score": null,
+              "dense_score": 0.913289
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-fa#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "delivery-times",
+              "section_title": "زمان‌های تحویل استاندارد",
+              "score": 0.866289,
+              "confidence": 0.866289,
+              "bm25_score": null,
+              "dense_score": 0.866289
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 0.839078,
+              "confidence": 0.839078,
+              "bm25_score": null,
+              "dense_score": 0.839078
+            },
+            {
+              "rank": 4,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 0.838072,
+              "confidence": 0.838072,
+              "bm25_score": null,
+              "dense_score": 0.838072
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D07",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "en",
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "cancellations",
+            "section": "non-cancellable"
+          },
+          "confidence": 0.796675,
+          "relevant_rank": 1,
+          "latency_ms": 16.14,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-en#v2026-01#non-cancellable",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "non-cancellable",
+              "section_title": "Non-cancellable items",
+              "score": 0.796675,
+              "confidence": 0.796675,
+              "bm25_score": null,
+              "dense_score": 0.796675
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.794238,
+              "confidence": 0.794238,
+              "bm25_score": null,
+              "dense_score": 0.794238
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 0.779566,
+              "confidence": 0.779566,
+              "bm25_score": null,
+              "dense_score": 0.779566
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-en#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "delivery-times",
+              "section_title": "Standard delivery times",
+              "score": 0.761476,
+              "confidence": 0.761476,
+              "bm25_score": null,
+              "dense_score": 0.761476
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D08",
+          "lang": "fa",
+          "type": "hybrid",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "refunds",
+            "section": "processing-time"
+          },
+          "confidence": 0.867272,
+          "relevant_rank": 1,
+          "latency_ms": 29.12,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 0.867272,
+              "confidence": 0.867272,
+              "bm25_score": null,
+              "dense_score": 0.867272
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "pending-rejected",
+              "section_title": "درخواست‌های در انتظار یا ردشده",
+              "score": 0.857473,
+              "confidence": 0.857473,
+              "bm25_score": null,
+              "dense_score": 0.857473
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 0.848552,
+              "confidence": 0.848552,
+              "bm25_score": null,
+              "dense_score": 0.848552
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "condition-exclusions",
+              "section_title": "وضعیت کالا و موارد مستثنی",
+              "score": 0.836837,
+              "confidence": 0.836837,
+              "bm25_score": null,
+              "dense_score": 0.836837
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D09",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "en",
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "returns",
+            "section": "return-shipping"
+          },
+          "confidence": 0.812787,
+          "relevant_rank": 1,
+          "latency_ms": 20.26,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.812787,
+              "confidence": 0.812787,
+              "bm25_score": null,
+              "dense_score": 0.812787
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.804302,
+              "confidence": 0.804302,
+              "bm25_score": null,
+              "dense_score": 0.804302
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "refund-method",
+              "section_title": "Refund method",
+              "score": 0.801984,
+              "confidence": 0.801984,
+              "bm25_score": null,
+              "dense_score": 0.801984
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-en#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "eligibility",
+              "section_title": "Refund eligibility",
+              "score": 0.797679,
+              "confidence": 0.797679,
+              "bm25_score": null,
+              "dense_score": 0.797679
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D10",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "refunds",
+            "section": "refund-method"
+          },
+          "confidence": 0.9072,
+          "relevant_rank": 1,
+          "latency_ms": 21.03,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 0.9072,
+              "confidence": 0.9072,
+              "bm25_score": null,
+              "dense_score": 0.9072
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 0.869511,
+              "confidence": 0.869511,
+              "bm25_score": null,
+              "dense_score": 0.869511
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-fa#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "pending-rejected",
+              "section_title": "درخواست‌های در انتظار یا ردشده",
+              "score": 0.864157,
+              "confidence": 0.864157,
+              "bm25_score": null,
+              "dense_score": 0.864157
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 0.861525,
+              "confidence": 0.861525,
+              "bm25_score": null,
+              "dense_score": 0.861525
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D11",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.856148,
+          "relevant_rank": null,
+          "latency_ms": 22.76,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-en#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "free-shipping",
+              "section_title": "Shipping costs and free shipping",
+              "score": 0.856148,
+              "confidence": 0.856148,
+              "bm25_score": null,
+              "dense_score": 0.856148
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.830872,
+              "confidence": 0.830872,
+              "bm25_score": null,
+              "dense_score": 0.830872
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 0.818918,
+              "confidence": 0.818918,
+              "bm25_score": null,
+              "dense_score": 0.818918
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 0.816829,
+              "confidence": 0.816829,
+              "bm25_score": null,
+              "dense_score": 0.816829
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D12",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.8485,
+          "relevant_rank": null,
+          "latency_ms": 20.48,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.8485,
+              "confidence": 0.8485,
+              "bm25_score": null,
+              "dense_score": 0.8485
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.826074,
+              "confidence": 0.826074,
+              "bm25_score": null,
+              "dense_score": 0.826074
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "refund-method",
+              "section_title": "Refund method",
+              "score": 0.816083,
+              "confidence": 0.816083,
+              "bm25_score": null,
+              "dense_score": 0.816083
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-fa#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-shipping",
+              "section_title": "هزینه ارسال بازگشت",
+              "score": 0.81408,
+              "confidence": 0.81408,
+              "bm25_score": null,
+              "dense_score": 0.81408
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D13",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.837701,
+          "relevant_rank": null,
+          "latency_ms": 20.94,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-en#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "coverage-period",
+              "section_title": "Coverage period",
+              "score": 0.837701,
+              "confidence": 0.837701,
+              "bm25_score": null,
+              "dense_score": 0.837701
+            },
+            {
+              "rank": 2,
+              "chunk_id": "warranty-en#v2026-01#exclusions",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "exclusions",
+              "section_title": "Exclusions",
+              "score": 0.822557,
+              "confidence": 0.822557,
+              "bm25_score": null,
+              "dense_score": 0.822557
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-en#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "claim-process",
+              "section_title": "Claim process",
+              "score": 0.809242,
+              "confidence": 0.809242,
+              "bm25_score": null,
+              "dense_score": 0.809242
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-en#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "covered-defects",
+              "section_title": "Covered defects",
+              "score": 0.803487,
+              "confidence": 0.803487,
+              "bm25_score": null,
+              "dense_score": 0.803487
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D14",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.788285,
+          "relevant_rank": null,
+          "latency_ms": 21.8,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-en#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "free-shipping",
+              "section_title": "Shipping costs and free shipping",
+              "score": 0.788285,
+              "confidence": 0.788285,
+              "bm25_score": null,
+              "dense_score": 0.788285
+            },
+            {
+              "rank": 2,
+              "chunk_id": "warranty-en#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "claim-process",
+              "section_title": "Claim process",
+              "score": 0.786137,
+              "confidence": 0.786137,
+              "bm25_score": null,
+              "dense_score": 0.786137
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.785256,
+              "confidence": 0.785256,
+              "bm25_score": null,
+              "dense_score": 0.785256
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-en#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "coverage-period",
+              "section_title": "Coverage period",
+              "score": 0.776967,
+              "confidence": 0.776967,
+              "bm25_score": null,
+              "dense_score": 0.776967
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D15",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.797949,
+          "relevant_rank": null,
+          "latency_ms": 20.52,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-en#v2026-01#how-to-cancel",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "how-to-cancel",
+              "section_title": "How to cancel",
+              "score": 0.797949,
+              "confidence": 0.797949,
+              "bm25_score": null,
+              "dense_score": 0.797949
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 0.796646,
+              "confidence": 0.796646,
+              "bm25_score": null,
+              "dense_score": 0.796646
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.79586,
+              "confidence": 0.79586,
+              "bm25_score": null,
+              "dense_score": 0.79586
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-en#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "free-shipping",
+              "section_title": "Shipping costs and free shipping",
+              "score": 0.789303,
+              "confidence": 0.789303,
+              "bm25_score": null,
+              "dense_score": 0.789303
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D16",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.80394,
+          "relevant_rank": null,
+          "latency_ms": 19.78,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 0.80394,
+              "confidence": 0.80394,
+              "bm25_score": null,
+              "dense_score": 0.80394
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-fa#v2026-01#remote-areas",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "remote-areas",
+              "section_title": "مناطق دورافتاده و تأخیر",
+              "score": 0.799848,
+              "confidence": 0.799848,
+              "bm25_score": null,
+              "dense_score": 0.799848
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-fa#v2026-01#tracking",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "tracking",
+              "section_title": "رهگیری سفارش",
+              "score": 0.798848,
+              "confidence": 0.798848,
+              "bm25_score": null,
+              "dense_score": 0.798848
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-fa#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "delivery-times",
+              "section_title": "زمان‌های تحویل استاندارد",
+              "score": 0.78669,
+              "confidence": 0.78669,
+              "bm25_score": null,
+              "dense_score": 0.78669
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D17",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.877106,
+          "relevant_rank": null,
+          "latency_ms": 19.15,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-fa#v2026-01#return-window",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-window",
+              "section_title": "بازه زمانی بازگشت",
+              "score": 0.877106,
+              "confidence": 0.877106,
+              "bm25_score": null,
+              "dense_score": 0.877106
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "condition-exclusions",
+              "section_title": "وضعیت کالا و موارد مستثنی",
+              "score": 0.872094,
+              "confidence": 0.872094,
+              "bm25_score": null,
+              "dense_score": 0.872094
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-fa#v2026-01#exchanges",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "exchanges",
+              "section_title": "تعویض کالا",
+              "score": 0.859533,
+              "confidence": 0.859533,
+              "bm25_score": null,
+              "dense_score": 0.859533
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 0.855858,
+              "confidence": 0.855858,
+              "bm25_score": null,
+              "dense_score": 0.855858
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D18",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.855291,
+          "relevant_rank": null,
+          "latency_ms": 20.18,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-fa#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "coverage-period",
+              "section_title": "مدت گارانتی",
+              "score": 0.855291,
+              "confidence": 0.855291,
+              "bm25_score": null,
+              "dense_score": 0.855291
+            },
+            {
+              "rank": 2,
+              "chunk_id": "warranty-fa#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "claim-process",
+              "section_title": "مراحل ثبت درخواست",
+              "score": 0.844257,
+              "confidence": 0.844257,
+              "bm25_score": null,
+              "dense_score": 0.844257
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-fa#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-shipping",
+              "section_title": "هزینه ارسال بازگشت",
+              "score": 0.843485,
+              "confidence": 0.843485,
+              "bm25_score": null,
+              "dense_score": 0.843485
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 0.83827,
+              "confidence": 0.83827,
+              "bm25_score": null,
+              "dense_score": 0.83827
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D19",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.820266,
+          "relevant_rank": null,
+          "latency_ms": 19.19,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-fa#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "claim-process",
+              "section_title": "مراحل ثبت درخواست",
+              "score": 0.820266,
+              "confidence": 0.820266,
+              "bm25_score": null,
+              "dense_score": 0.820266
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 0.801373,
+              "confidence": 0.801373,
+              "bm25_score": null,
+              "dense_score": 0.801373
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 0.801199,
+              "confidence": 0.801199,
+              "bm25_score": null,
+              "dense_score": 0.801199
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-fa#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-shipping",
+              "section_title": "هزینه ارسال بازگشت",
+              "score": 0.800876,
+              "confidence": 0.800876,
+              "bm25_score": null,
+              "dense_score": 0.800876
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D20",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.835852,
+          "relevant_rank": null,
+          "latency_ms": 21.12,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 0.835852,
+              "confidence": 0.835852,
+              "bm25_score": null,
+              "dense_score": 0.835852
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 0.835085,
+              "confidence": 0.835085,
+              "bm25_score": null,
+              "dense_score": 0.835085
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 0.834192,
+              "confidence": 0.834192,
+              "bm25_score": null,
+              "dense_score": 0.834192
+            },
+            {
+              "rank": 4,
+              "chunk_id": "cancellations-fa#v2026-01#how-to-cancel",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "how-to-cancel",
+              "section_title": "نحوه لغو سفارش",
+              "score": 0.832474,
+              "confidence": 0.832474,
+              "bm25_score": null,
+              "dense_score": 0.832474
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        }
+      ]
+    },
+    "hybrid": {
+      "method": "hybrid",
+      "metrics": {
+        "positive": {
+          "n": 10,
+          "recall_at_k": 1.0,
+          "mrr": 0.95,
+          "ndcg": 0.9631,
+          "at_k": 4
+        },
+        "same_language": {
+          "n": 6,
+          "recall_at_k": 1.0,
+          "mrr": 1.0,
+          "ndcg": 1.0,
+          "at_k": 4
+        },
+        "cross_lingual": {
+          "n": 4,
+          "recall_at_k": 1.0,
+          "mrr": 0.875,
+          "ndcg": 0.9077,
+          "at_k": 4
+        },
+        "cross_lingual_directions": {
+          "en->fa": {
+            "n": 2,
+            "recall_at_k": 1.0,
+            "mrr": 0.75,
+            "ndcg": 0.8155,
+            "at_k": 4
+          },
+          "fa->en": {
+            "n": 2,
+            "recall_at_k": 1.0,
+            "mrr": 1.0,
+            "ndcg": 1.0,
+            "at_k": 4
+          }
+        },
+        "negative": {
+          "n": 10,
+          "threshold": 0.57838,
+          "abstain_rate": 0.9,
+          "false_answer_rate": 0.1,
+          "positive_answer_rate": 0.6
+        },
+        "roc_auc": 0.59,
+        "latency_ms": {
+          "avg_ms": 18.53,
+          "p95_ms": 20.75
+        }
+      },
+      "questions": [
+        {
+          "id": "D01",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "fa",
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "delivery-times"
+          },
+          "confidence": 0.41083,
+          "relevant_rank": 2,
+          "latency_ms": 19.59,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-fa#v2026-01#remote-areas",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "remote-areas",
+              "section_title": "مناطق دورافتاده و تأخیر",
+              "score": 0.016393,
+              "confidence": 0.41083,
+              "bm25_score": null,
+              "dense_score": 0.82166
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-fa#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "delivery-times",
+              "section_title": "زمان‌های تحویل استاندارد",
+              "score": 0.016129,
+              "confidence": 0.401499,
+              "bm25_score": null,
+              "dense_score": 0.802999
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-fa#v2026-01#tracking",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "tracking",
+              "section_title": "رهگیری سفارش",
+              "score": 0.015873,
+              "confidence": 0.396563,
+              "bm25_score": null,
+              "dense_score": 0.793127
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "pending-rejected",
+              "section_title": "درخواست‌های در انتظار یا ردشده",
+              "score": 0.015625,
+              "confidence": 0.396292,
+              "bm25_score": null,
+              "dense_score": 0.792583
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D02",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "returns",
+            "section": "return-window"
+          },
+          "confidence": 0.70312,
+          "relevant_rank": 1,
+          "latency_ms": 20.49,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-window",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-window",
+              "section_title": "Return window",
+              "score": 0.032787,
+              "confidence": 0.70312,
+              "bm25_score": 17.015869,
+              "dense_score": 0.885825
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-en#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "pending-rejected",
+              "section_title": "Pending or rejected requests",
+              "score": 0.032002,
+              "confidence": 0.553831,
+              "bm25_score": 8.61548,
+              "dense_score": 0.844165
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-en#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "delivery-times",
+              "section_title": "Standard delivery times",
+              "score": 0.031054,
+              "confidence": 0.566255,
+              "bm25_score": 10.030515,
+              "dense_score": 0.825735
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.030798,
+              "confidence": 0.535929,
+              "bm25_score": 7.459542,
+              "dense_score": 0.843714
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D03",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "warranty",
+            "section": "coverage-period"
+          },
+          "confidence": 0.954872,
+          "relevant_rank": 1,
+          "latency_ms": 20.75,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-en#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "coverage-period",
+              "section_title": "Coverage period",
+              "score": 0.032787,
+              "confidence": 0.954872,
+              "bm25_score": 20.321544,
+              "dense_score": 0.909744
+            },
+            {
+              "rank": 2,
+              "chunk_id": "warranty-en#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "covered-defects",
+              "section_title": "Covered defects",
+              "score": 0.031754,
+              "confidence": 0.643427,
+              "bm25_score": 9.262743,
+              "dense_score": 0.828012
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-en#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "claim-process",
+              "section_title": "Claim process",
+              "score": 0.031281,
+              "confidence": 0.568761,
+              "bm25_score": 5.962922,
+              "dense_score": 0.84214
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-en#v2026-01#exclusions",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "exclusions",
+              "section_title": "Exclusions",
+              "score": 0.030769,
+              "confidence": 0.561658,
+              "bm25_score": 5.970415,
+              "dense_score": 0.827563
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D04",
+          "lang": "en",
+          "type": "hybrid",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "free-shipping"
+          },
+          "confidence": 0.57967,
+          "relevant_rank": 1,
+          "latency_ms": 18.71,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-en#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "free-shipping",
+              "section_title": "Shipping costs and free shipping",
+              "score": 0.032522,
+              "confidence": 0.57967,
+              "bm25_score": 18.104726,
+              "dense_score": 0.814933
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-refund",
+              "section_title": "Refund on cancellation",
+              "score": 0.032522,
+              "confidence": 0.577091,
+              "bm25_score": 19.345379,
+              "dense_score": 0.786173
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.031258,
+              "confidence": 0.465565,
+              "bm25_score": 8.022555,
+              "dense_score": 0.778517
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-en#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "eligibility",
+              "section_title": "Refund eligibility",
+              "score": 0.030536,
+              "confidence": 0.445148,
+              "bm25_score": 6.655168,
+              "dense_score": 0.763694
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D05",
+          "lang": "en",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "fa",
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "cancellations",
+            "section": "cancellation-window"
+          },
+          "confidence": 0.402993,
+          "relevant_rank": 1,
+          "latency_ms": 21.88,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 0.016393,
+              "confidence": 0.402993,
+              "bm25_score": null,
+              "dense_score": 0.805986
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-fa#v2026-01#non-cancellable",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "non-cancellable",
+              "section_title": "اقلام غیرقابل لغو",
+              "score": 0.016129,
+              "confidence": 0.40193,
+              "bm25_score": null,
+              "dense_score": 0.80386
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 0.015873,
+              "confidence": 0.400672,
+              "bm25_score": null,
+              "dense_score": 0.801345
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 0.015625,
+              "confidence": 0.399621,
+              "bm25_score": null,
+              "dense_score": 0.799242
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D06",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "shipping",
+            "section": "free-shipping"
+          },
+          "confidence": 0.956644,
+          "relevant_rank": 1,
+          "latency_ms": 19.59,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 0.032787,
+              "confidence": 0.956644,
+              "bm25_score": 18.737413,
+              "dense_score": 0.913289
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 0.032002,
+              "confidence": 0.681495,
+              "bm25_score": 9.202554,
+              "dense_score": 0.839078
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-fa#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "delivery-times",
+              "section_title": "زمان‌های تحویل استاندارد",
+              "score": 0.031281,
+              "confidence": 0.604039,
+              "bm25_score": 6.003534,
+              "dense_score": 0.866289
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-fa#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-shipping",
+              "section_title": "هزینه ارسال بازگشت",
+              "score": 0.031258,
+              "confidence": 0.626357,
+              "bm25_score": 7.30175,
+              "dense_score": 0.837016
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D07",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "en",
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "cancellations",
+            "section": "non-cancellable"
+          },
+          "confidence": 0.398337,
+          "relevant_rank": 1,
+          "latency_ms": 20.31,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-en#v2026-01#non-cancellable",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "non-cancellable",
+              "section_title": "Non-cancellable items",
+              "score": 0.016393,
+              "confidence": 0.398337,
+              "bm25_score": null,
+              "dense_score": 0.796675
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.016129,
+              "confidence": 0.397119,
+              "bm25_score": null,
+              "dense_score": 0.794238
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 0.015873,
+              "confidence": 0.389783,
+              "bm25_score": null,
+              "dense_score": 0.779566
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-en#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "delivery-times",
+              "section_title": "Standard delivery times",
+              "score": 0.015625,
+              "confidence": 0.380738,
+              "bm25_score": null,
+              "dense_score": 0.761476
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D08",
+          "lang": "fa",
+          "type": "hybrid",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "refunds",
+            "section": "processing-time"
+          },
+          "confidence": 0.617328,
+          "relevant_rank": 1,
+          "latency_ms": 20.75,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 0.032787,
+              "confidence": 0.617328,
+              "bm25_score": 19.420859,
+              "dense_score": 0.867272
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 0.032002,
+              "confidence": 0.557591,
+              "bm25_score": 14.094762,
+              "dense_score": 0.848552
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-fa#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "pending-rejected",
+              "section_title": "درخواست‌های در انتظار یا ردشده",
+              "score": 0.031754,
+              "confidence": 0.520044,
+              "bm25_score": 9.65348,
+              "dense_score": 0.857473
+            },
+            {
+              "rank": 4,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 0.031025,
+              "confidence": 0.540016,
+              "bm25_score": 13.03775,
+              "dense_score": 0.833397
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D09",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": true,
+          "target_lang": "en",
+          "expected_lang": "en",
+          "expected": {
+            "policy_key": "returns",
+            "section": "return-shipping"
+          },
+          "confidence": 0.406393,
+          "relevant_rank": 1,
+          "latency_ms": 18.23,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.016393,
+              "confidence": 0.406393,
+              "bm25_score": null,
+              "dense_score": 0.812787
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.016129,
+              "confidence": 0.402151,
+              "bm25_score": null,
+              "dense_score": 0.804302
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "refund-method",
+              "section_title": "Refund method",
+              "score": 0.015873,
+              "confidence": 0.400992,
+              "bm25_score": null,
+              "dense_score": 0.801984
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-en#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "eligibility",
+              "section_title": "Refund eligibility",
+              "score": 0.015625,
+              "confidence": 0.398839,
+              "bm25_score": null,
+              "dense_score": 0.797679
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D10",
+          "lang": "fa",
+          "type": "policy",
+          "unanswerable": false,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": "fa",
+          "expected": {
+            "policy_key": "refunds",
+            "section": "refund-method"
+          },
+          "confidence": 0.745146,
+          "relevant_rank": 1,
+          "latency_ms": 19.89,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 0.032522,
+              "confidence": 0.745146,
+              "bm25_score": 9.257034,
+              "dense_score": 0.9072
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 0.032522,
+              "confidence": 0.760199,
+              "bm25_score": 10.333342,
+              "dense_score": 0.869511
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-fa#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "pending-rejected",
+              "section_title": "درخواست‌های در انتظار یا ردشده",
+              "score": 0.031258,
+              "confidence": 0.617281,
+              "bm25_score": 5.880474,
+              "dense_score": 0.864157
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 0.03125,
+              "confidence": 0.627814,
+              "bm25_score": 6.256683,
+              "dense_score": 0.861525
+            }
+          ],
+          "abstain": false,
+          "answered": true
+        },
+        {
+          "id": "D11",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.53981,
+          "relevant_rank": null,
+          "latency_ms": 20.71,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-en#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "free-shipping",
+              "section_title": "Shipping costs and free shipping",
+              "score": 0.032522,
+              "confidence": 0.53981,
+              "bm25_score": 7.822164,
+              "dense_score": 0.856148
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.032522,
+              "confidence": 0.549872,
+              "bm25_score": 9.411298,
+              "dense_score": 0.830872
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 0.031498,
+              "confidence": 0.505052,
+              "bm25_score": 6.691995,
+              "dense_score": 0.818918
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-en#v2026-01#remote-areas",
+              "policy_key": "shipping",
+              "lang": "en",
+              "section_id": "remote-areas",
+              "section_title": "Remote areas and delays",
+              "score": 0.030579,
+              "confidence": 0.498981,
+              "bm25_score": 6.947344,
+              "dense_score": 0.799482
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D12",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.543917,
+          "relevant_rank": null,
+          "latency_ms": 16.04,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.032522,
+              "confidence": 0.543917,
+              "bm25_score": 7.791762,
+              "dense_score": 0.8485
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.032522,
+              "confidence": 0.567336,
+              "bm25_score": 10.046715,
+              "dense_score": 0.826074
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "refund-method",
+              "section_title": "Refund method",
+              "score": 0.031498,
+              "confidence": 0.514458,
+              "bm25_score": 6.928983,
+              "dense_score": 0.816083
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-en#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "eligibility",
+              "section_title": "Refund eligibility",
+              "score": 0.030077,
+              "confidence": 0.481461,
+              "bm25_score": 5.0503,
+              "dense_score": 0.807795
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D13",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.575002,
+          "relevant_rank": null,
+          "latency_ms": 16.25,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-en#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "coverage-period",
+              "section_title": "Coverage period",
+              "score": 0.032787,
+              "confidence": 0.575002,
+              "bm25_score": 8.97464,
+              "dense_score": 0.837701
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.031514,
+              "confidence": 0.526584,
+              "bm25_score": 7.196321,
+              "dense_score": 0.802748
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-en#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "claim-process",
+              "section_title": "Claim process",
+              "score": 0.031498,
+              "confidence": 0.517221,
+              "bm25_score": 6.47157,
+              "dense_score": 0.809242
+            },
+            {
+              "rank": 4,
+              "chunk_id": "warranty-en#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "covered-defects",
+              "section_title": "Covered defects",
+              "score": 0.030777,
+              "confidence": 0.489853,
+              "bm25_score": 5.064002,
+              "dense_score": 0.803487
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D14",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.446657,
+          "relevant_rank": null,
+          "latency_ms": 18.56,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-en#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "return-shipping",
+              "section_title": "Return shipping",
+              "score": 0.031498,
+              "confidence": 0.446657,
+              "bm25_score": 4.34658,
+              "dense_score": 0.785256
+            },
+            {
+              "rank": 2,
+              "chunk_id": "warranty-en#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "coverage-period",
+              "section_title": "Coverage period",
+              "score": 0.030777,
+              "confidence": 0.432706,
+              "bm25_score": 3.557662,
+              "dense_score": 0.776967
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-en#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "en",
+              "section_id": "claim-process",
+              "section_title": "Claim process",
+              "score": 0.030018,
+              "confidence": 0.413941,
+              "bm25_score": 1.679156,
+              "dense_score": 0.786137
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-en#v2026-01#pending-rejected",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "pending-rejected",
+              "section_title": "Pending or rejected requests",
+              "score": 0.029631,
+              "confidence": 0.411264,
+              "bm25_score": 2.056534,
+              "dense_score": 0.771403
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D15",
+          "lang": "en",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.57709,
+          "relevant_rank": null,
+          "latency_ms": 14.16,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "cancellations-en#v2026-01#how-to-cancel",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "how-to-cancel",
+              "section_title": "How to cancel",
+              "score": 0.032787,
+              "confidence": 0.57709,
+              "bm25_score": 8.401147,
+              "dense_score": 0.797949
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "en",
+              "section_id": "cancellation-window",
+              "section_title": "Cancellation window",
+              "score": 0.032258,
+              "confidence": 0.548039,
+              "bm25_score": 7.061643,
+              "dense_score": 0.796646
+            },
+            {
+              "rank": 3,
+              "chunk_id": "refunds-en#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "en",
+              "section_id": "refund-method",
+              "section_title": "Refund method",
+              "score": 0.030303,
+              "confidence": 0.477829,
+              "bm25_score": 4.016356,
+              "dense_score": 0.785354
+            },
+            {
+              "rank": 4,
+              "chunk_id": "returns-en#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "en",
+              "section_id": "condition-exclusions",
+              "section_title": "Condition and exclusions",
+              "score": 0.030159,
+              "confidence": 0.514409,
+              "bm25_score": 5.901263,
+              "dense_score": 0.778589
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D16",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.475261,
+          "relevant_rank": null,
+          "latency_ms": 15.95,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "shipping-fa#v2026-01#remote-areas",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "remote-areas",
+              "section_title": "مناطق دورافتاده و تأخیر",
+              "score": 0.031754,
+              "confidence": 0.475261,
+              "bm25_score": 4.148906,
+              "dense_score": 0.799848
+            },
+            {
+              "rank": 2,
+              "chunk_id": "shipping-fa#v2026-01#delivery-times",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "delivery-times",
+              "section_title": "زمان‌های تحویل استاندارد",
+              "score": 0.031754,
+              "confidence": 0.51566,
+              "bm25_score": 6.735979,
+              "dense_score": 0.78669
+            },
+            {
+              "rank": 3,
+              "chunk_id": "shipping-fa#v2026-01#tracking",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "tracking",
+              "section_title": "رهگیری سفارش",
+              "score": 0.031258,
+              "confidence": 0.472028,
+              "bm25_score": 3.998358,
+              "dense_score": 0.798848
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 0.031099,
+              "confidence": 0.459319,
+              "bm25_score": 3.158289,
+              "dense_score": 0.80394
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D17",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.548207,
+          "relevant_rank": null,
+          "latency_ms": 17.6,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "condition-exclusions",
+              "section_title": "وضعیت کالا و موارد مستثنی",
+              "score": 0.032258,
+              "confidence": 0.548207,
+              "bm25_score": 6.86062,
+              "dense_score": 0.872094
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 0.031545,
+              "confidence": 0.558345,
+              "bm25_score": 8.021864,
+              "dense_score": 0.854401
+            },
+            {
+              "rank": 3,
+              "chunk_id": "returns-fa#v2026-01#exchanges",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "exchanges",
+              "section_title": "تعویض کالا",
+              "score": 0.031498,
+              "confidence": 0.509666,
+              "bm25_score": 4.887294,
+              "dense_score": 0.859533
+            },
+            {
+              "rank": 4,
+              "chunk_id": "refunds-fa#v2026-01#eligibility",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "eligibility",
+              "section_title": "شرایط بازپرداخت",
+              "score": 0.030331,
+              "confidence": 0.481886,
+              "bm25_score": 3.300429,
+              "dense_score": 0.855858
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D18",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.609838,
+          "relevant_rank": null,
+          "latency_ms": 15.62,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-fa#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "coverage-period",
+              "section_title": "مدت گارانتی",
+              "score": 0.032787,
+              "confidence": 0.609838,
+              "bm25_score": 13.902226,
+              "dense_score": 0.855291
+            },
+            {
+              "rank": 2,
+              "chunk_id": "returns-fa#v2026-01#return-shipping",
+              "policy_key": "returns",
+              "lang": "fa",
+              "section_id": "return-shipping",
+              "section_title": "هزینه ارسال بازگشت",
+              "score": 0.032002,
+              "confidence": 0.475019,
+              "bm25_score": 4.065241,
+              "dense_score": 0.843485
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-fa#v2026-01#covered-defects",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "covered-defects",
+              "section_title": "پوشش نقص‌ها",
+              "score": 0.03101,
+              "confidence": 0.466088,
+              "bm25_score": 3.825336,
+              "dense_score": 0.831912
+            },
+            {
+              "rank": 4,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 0.030798,
+              "confidence": 0.461974,
+              "bm25_score": 3.854954,
+              "dense_score": 0.822908
+            }
+          ],
+          "abstain": false,
+          "answered": false
+        },
+        {
+          "id": "D19",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.465033,
+          "relevant_rank": null,
+          "latency_ms": 16.61,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "warranty-fa#v2026-01#claim-process",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "claim-process",
+              "section_title": "مراحل ثبت درخواست",
+              "score": 0.032787,
+              "confidence": 0.465033,
+              "bm25_score": 4.520558,
+              "dense_score": 0.820266
+            },
+            {
+              "rank": 2,
+              "chunk_id": "refunds-fa#v2026-01#processing-time",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "processing-time",
+              "section_title": "زمان پردازش",
+              "score": 0.031754,
+              "confidence": 0.44328,
+              "bm25_score": 3.507217,
+              "dense_score": 0.801373
+            },
+            {
+              "rank": 3,
+              "chunk_id": "warranty-fa#v2026-01#coverage-period",
+              "policy_key": "warranty",
+              "lang": "fa",
+              "section_id": "coverage-period",
+              "section_title": "مدت گارانتی",
+              "score": 0.031025,
+              "confidence": 0.446625,
+              "bm25_score": 3.888342,
+              "dense_score": 0.798807
+            },
+            {
+              "rank": 4,
+              "chunk_id": "shipping-fa#v2026-01#free-shipping",
+              "policy_key": "shipping",
+              "lang": "fa",
+              "section_id": "free-shipping",
+              "section_title": "هزینه ارسال و ارسال رایگان",
+              "score": 0.030579,
+              "confidence": 0.424397,
+              "bm25_score": 1.959478,
+              "dense_score": 0.801199
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        },
+        {
+          "id": "D20",
+          "lang": "fa",
+          "type": "unanswerable",
+          "unanswerable": true,
+          "cross_lingual": false,
+          "target_lang": null,
+          "expected_lang": null,
+          "expected": null,
+          "confidence": 0.515581,
+          "relevant_rank": null,
+          "latency_ms": 18.95,
+          "hits": [
+            {
+              "rank": 1,
+              "chunk_id": "refunds-fa#v2026-01#refund-method",
+              "policy_key": "refunds",
+              "lang": "fa",
+              "section_id": "refund-method",
+              "section_title": "روش بازپرداخت",
+              "score": 0.032258,
+              "confidence": 0.515581,
+              "bm25_score": 6.129887,
+              "dense_score": 0.835085
+            },
+            {
+              "rank": 2,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-window",
+              "section_title": "بازه لغو سفارش",
+              "score": 0.032018,
+              "confidence": 0.49645,
+              "bm25_score": 4.909761,
+              "dense_score": 0.835852
+            },
+            {
+              "rank": 3,
+              "chunk_id": "cancellations-fa#v2026-01#how-to-cancel",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "how-to-cancel",
+              "section_title": "نحوه لغو سفارش",
+              "score": 0.032018,
+              "confidence": 0.574423,
+              "bm25_score": 9.890701,
+              "dense_score": 0.832474
+            },
+            {
+              "rank": 4,
+              "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+              "policy_key": "cancellations",
+              "lang": "fa",
+              "section_id": "cancellation-refund",
+              "section_title": "بازپرداخت در صورت لغو",
+              "score": 0.030579,
+              "confidence": 0.500576,
+              "bm25_score": 5.780065,
+              "dense_score": 0.816265
+            }
+          ],
+          "abstain": true,
+          "answered": false
+        }
+      ]
+    }
+  }
+}

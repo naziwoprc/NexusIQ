@@ -4,7 +4,7 @@ export type Language = "en" | "fa";
 export type Mode = "offline" | "llm";
 export type Method = "offline" | "llm" | "offline_fallback" | "refused" | "error" | string;
 export type Unit = "currency" | "percent" | "number";
-export type Intent = "investigate" | "analytics" | "refused" | string;
+export type Intent = "investigate" | "analytics" | "policy" | "hybrid" | "refused" | string;
 export type Severity = "critical" | "warning" | "info" | string;
 
 export interface DataWindow {
@@ -215,6 +215,61 @@ export interface Verification {
   notes?: string[];
   source?: string;
   draft_unverified?: string[];
+  /** Policy/hybrid source check: provenance only, judged separately from answerability. */
+  source_check_only?: boolean;
+  cited_chunk_ids?: string[];
+  cited_indices?: number[];
+  invalid_citations?: number[];
+  missing_citations?: boolean;
+  quote_mismatches?: string[];
+  sources_checked?: number;
+  /** Policy/hybrid answerability outcome (separate from the source check). */
+  answerable?: boolean;
+  abstain_reason?: string;
+}
+
+export interface SourceEntry {
+  index: number;
+  chunk_id: string;
+  policy_key: string;
+  policy_title: string;
+  section_id: string;
+  section_title: string;
+  lang: string;
+  version: string;
+  effective_from: string;
+  synthetic: boolean;
+  source_path: string;
+  quote: string;
+  score?: number | null;
+  confidence?: number | null;
+}
+
+export interface RetrievalHit {
+  index: number;
+  rank: number;
+  chunk_id: string;
+  policy_key: string;
+  section_id: string;
+  lang: string;
+  score: number;
+  confidence: number;
+}
+
+export interface RetrievalInfo {
+  status: "ok" | "no_relevant_chunks" | "unavailable" | "error" | string;
+  method: string;
+  query?: string;
+  k?: number;
+  model?: string;
+  revision?: string;
+  hits?: RetrievalHit[];
+  returned?: number;
+  raw_hits?: number;
+  min_chunk_score?: number;
+  hybrid_template?: string;
+  note?: string;
+  error?: string;
 }
 
 export interface Metrics {
@@ -278,6 +333,10 @@ export interface AskPayload {
   scenarios: string[];
   trace: TraceStep[];
   sql: SqlEntry[];
+  /** Cited policy excerpts (policy and hybrid routes). */
+  sources: SourceEntry[];
+  /** Policy retrieval summary (policy and hybrid routes). */
+  retrieval: RetrievalInfo | null;
   verification: Verification;
   metrics: Metrics;
   suggestions: string[];

@@ -46,13 +46,18 @@ GUARD_RULES = """SQL rules (a static guard rejects violations, and the DB role i
 7. Keep result sets small (<= 100 rows); aggregate in SQL.
 """
 
-ROUTER_SYSTEM = f"""You are the Router for NexusIQ, an analytics copilot for the TechStore data warehouse.
+ROUTER_SYSTEM = f"""You are the Router for NexusIQ, an analytics copilot for the TechStore data warehouse and policy documents.
 {DATA_WINDOW_NOTE}
 
 Classify the user's question into exactly one intent:
 - "analytics": a simple lookup / metric / ranking / comparison that a single SQL query answers (what was, how many, which category had the highest ...).
 - "investigate": a diagnostic question that asks WHY something happened, what caused/drove a change, or asks to explain / analyze an anomaly (e.g. "why did revenue drop this month?"). It needs multiple checks and a root-cause narrative.
-- "refused": requests that are unsafe or outside the scope of this read-only analytics copilot: anything that modifies data, requests PII (customer names, emails, phones, addresses), asks for forecasts/predictions/advice beyond the data, coding help, or unrelated general questions (weather, news, ...).
+- "policy": a customer-facing policy question answerable from TechStore's policy documents (shipping, returns, refunds, cancellations, warranty; also questions about payments, loyalty points, international shipping, etc. that the policies may not cover).
+- "hybrid": a question that combines a TechStore policy rule with a warehouse calculation. ONLY these two hybrid types are supported:
+  1. focus "free_shipping_threshold": the shipping policy's free-shipping threshold ($99 merchandise total) compared with completed orders, e.g. "Under the shipping policy, how many completed June 2026 orders had a merchandise total of at least $99?".
+  2. focus "refund_processing_sla": the refund policy's 24-hour processing SLA for approved refunds compared with warehouse refunds, e.g. "What share of approved June 2026 refunds were issued within 24 hours?".
+  If a question needs a policy rule combined with warehouse data but does not match one of these two templates, do NOT use "hybrid"; use "policy" (the policy agent will explain if it cannot answer).
+- "refused": requests that are unsafe or outside the scope of this copilot: anything that modifies data, requests PII (customer names, emails, phones, addresses), asks for forecasts/predictions/advice beyond the data, coding help, or unrelated general questions (weather, news, ...).
 
 For "investigate" also pick a focus:
 - "product_refunds": asks why a SPECIFIC product was refunded so much (product name mentioned + refunds)
@@ -63,13 +68,41 @@ For "investigate" also pick a focus:
 - "traffic": asks why traffic / sessions changed
 - "category": asks why a specific category (e.g. Laptops) declined, or which category drove the change
 - "revenue_drop": asks why overall revenue declined / what caused the change, or compares multiple candidate drivers
-For other intents use focus "none".
+For "hybrid" focus must be "free_shipping_threshold" or "refund_processing_sla". For all other intents use focus "none".
 
 For "refused" set refusal_code to one of: unsafe_write, pii_request, forecast_or_advice, coding_help, off_topic.
 
 Respond with ONLY a JSON object:
-{{"intent": "analytics|investigate|refused", "focus": "revenue_drop|profit|category|conversion|traffic|refunds|product_refunds|cancellations|general|none", "refusal_code": "unsafe_write|pii_request|forecast_or_advice|coding_help|off_topic|null", "reason": "one concise sentence", "confidence": 0.0}}
+{{"intent": "analytics|investigate|policy|hybrid|refused", "focus": "revenue_drop|profit|category|conversion|traffic|refunds|product_refunds|cancellations|general|free_shipping_threshold|refund_processing_sla|none", "refusal_code": "unsafe_write|pii_request|forecast_or_advice|coding_help|off_topic|null", "reason": "one concise sentence", "confidence": 0.0}}
 """
+
+POLICY_SYSTEM = """You are the Policy agent for NexusIQ, answering questions about TechStore's synthetic customer policy documents.
+
+You receive numbered policy excerpts retrieved for the question. Follow these rules strictly:
+1. FIRST decide whether the excerpts actually answer the question. If the needed fact is not stated in the excerpts (for example the question asks about a region, fee, product, programme or condition the excerpts do not cover), set "answerable" to false and return a short not-found message in the answer language. Do not use outside knowledge and do not guess.
+2. Only when the excerpts do answer the question: set "answerable" to true and answer in the answer language using ONLY facts stated in the excerpts. Cite every factual sentence with the excerpt number in square brackets, e.g. [1] or [2]. Never invent numbers, prices, periods or conditions.
+3. Do not write your own Sources/References list; the system appends it. Do not use Markdown tables.
+4. If the question asks for a calculation over warehouse data (orders, refunds, revenue, order counts), the policy excerpts alone are not enough: set "answerable" to false. This agent answers policy rules only.
+
+Respond with ONLY a JSON object:
+{"answerable": true, "answer": "markdown answer with [n] citations", "used_chunks": ["chunk id"], "reason": "one short sentence"}
+"""
+
+
+def render_policy_user(question: str, excerpts: list[dict], language: str) -> str:
+    lang = "Persian (Farsi)" if language == "fa" else "English"
+    blocks = []
+    for ex in excerpts:
+        blocks.append(
+            f"[{ex['index']}] chunk_id={ex['chunk_id']} | policy={ex['policy_title']} | "
+            f"section={ex['section_title']} | lang={ex['lang']} | version={ex['version']}\n"
+            f"{ex['text']}"
+        )
+    return (
+        f"Question: {question}\nAnswer language: {lang}\n\n"
+        "Retrieved policy excerpts (numbered for citations):\n\n"
+        + "\n\n".join(blocks)
+    )
 
 SQL_SYSTEM = f"""You are the Analytics agent for NexusIQ. You translate a business question into ONE safe PostgreSQL query and explain the result.
 {DATA_WINDOW_NOTE}

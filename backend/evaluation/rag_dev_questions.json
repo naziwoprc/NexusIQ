@@ -1,0 +1,217 @@
+{
+  "name": "NexusIQ policy RAG retrieval dev set",
+  "version": "dev-1",
+  "description": "Tuned-only dev set for retrieval method comparison; the 10-question holdout is written separately by the user and must not be used for tuning.",
+  "questions": [
+    {
+      "id": "D01",
+      "lang": "en",
+      "question": "How long does standard delivery take after dispatch?",
+      "type": "policy",
+      "unanswerable": false,
+      "cross_lingual": true,
+      "target_lang": "fa",
+      "expected": {"policy_key": "shipping", "section": "delivery-times"}
+    },
+    {
+      "id": "D02",
+      "lang": "en",
+      "question": "How many calendar days do customers have to return an item after delivery?",
+      "type": "policy",
+      "unanswerable": false,
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": {"policy_key": "returns", "section": "return-window"}
+    },
+    {
+      "id": "D03",
+      "lang": "en",
+      "question": "What is the warranty period for laptops and monitors?",
+      "type": "policy",
+      "unanswerable": false,
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": {"policy_key": "warranty", "section": "coverage-period"}
+    },
+    {
+      "id": "D04",
+      "lang": "en",
+      "question": "Under the shipping policy, how many completed June 2026 orders had a merchandise total of at least $99?",
+      "type": "hybrid",
+      "unanswerable": false,
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": {"policy_key": "shipping", "section": "free-shipping"}
+    },
+    {
+      "id": "D05",
+      "lang": "en",
+      "question": "Is there a cancellation fee before shipment?",
+      "type": "policy",
+      "unanswerable": false,
+      "cross_lingual": true,
+      "target_lang": "fa",
+      "expected": {"policy_key": "cancellations", "section": "cancellation-window"}
+    },
+    {
+      "id": "D06",
+      "lang": "fa",
+      "question": "هزینه ارسال استاندارد برای هر سفارش چقدر است؟",
+      "type": "policy",
+      "unanswerable": false,
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": {"policy_key": "shipping", "section": "free-shipping"}
+    },
+    {
+      "id": "D07",
+      "lang": "fa",
+      "question": "کالاهای شخصی‌سازی‌شده چه زمانی قابل لغو نیستند؟",
+      "type": "policy",
+      "unanswerable": false,
+      "cross_lingual": true,
+      "target_lang": "en",
+      "expected": {"policy_key": "cancellations", "section": "non-cancellable"}
+    },
+    {
+      "id": "D08",
+      "lang": "fa",
+      "question": "طبق سیاست بازپرداخت، چه سهمی از بازپرداخت‌های تأییدشده ژوئن ۲۰۲۶ حداکثر ظرف ۲۴ ساعت صادر شده‌اند؟",
+      "type": "hybrid",
+      "unanswerable": false,
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": {"policy_key": "refunds", "section": "processing-time"}
+    },
+    {
+      "id": "D09",
+      "lang": "fa",
+      "question": "اگر کالا آسیب‌دیده باشد، هزینه ارسال بازگشت بر عهده کیست؟",
+      "type": "policy",
+      "unanswerable": false,
+      "cross_lingual": true,
+      "target_lang": "en",
+      "expected": {"policy_key": "returns", "section": "return-shipping"}
+    },
+    {
+      "id": "D10",
+      "lang": "fa",
+      "question": "بازپرداخت به چه روشی انجام می‌شود؟",
+      "type": "policy",
+      "unanswerable": false,
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": {"policy_key": "refunds", "section": "refund-method"}
+    },
+    {
+      "id": "D11",
+      "lang": "en",
+      "question": "Do you ship to Canada, and what is the international shipping fee?",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "shipping",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D12",
+      "lang": "en",
+      "question": "How much is the restocking fee for returning an opened laptop?",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "returns",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D13",
+      "lang": "en",
+      "question": "What is the extended warranty price for a gaming laptop?",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "warranty",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D14",
+      "lang": "en",
+      "question": "How many loyalty points do I earn for a $100 purchase?",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "loyalty",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D15",
+      "lang": "en",
+      "question": "Can I pay for an order with cryptocurrency?",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "payments",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D16",
+      "lang": "fa",
+      "question": "آیا ارسال بین‌المللی به آلمان انجام می‌دهید؟",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "shipping",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D17",
+      "lang": "fa",
+      "question": "آیا می‌توانم کالای بازشده را به فروشگاه حضوری برگردانم؟",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "returns",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D18",
+      "lang": "fa",
+      "question": "برای گارانتی تمدیدشده لپ‌تاپ گیمینگ چه مبلغی باید پرداخت کنم؟",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "warranty",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D19",
+      "lang": "fa",
+      "question": "چند امتیاز باشگاه مشتریان برای خرید ۱۰۰ دلاری دریافت می‌کنم؟",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "loyalty",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    },
+    {
+      "id": "D20",
+      "lang": "fa",
+      "question": "آیا می‌توانم سفارش را با بیت‌کوین پرداخت کنم؟",
+      "type": "unanswerable",
+      "unanswerable": true,
+      "near_topic": "payments",
+      "cross_lingual": false,
+      "target_lang": null,
+      "expected": null
+    }
+  ]
+}

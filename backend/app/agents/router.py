@@ -14,11 +14,13 @@ from app.agents.prompts import ROUTER_SYSTEM, render_router_user
 from app.config import settings
 from app.data.generator import PRODUCTS
 
-INTENTS = ("analytics", "investigate", "refused")
+INTENTS = ("analytics", "investigate", "refused", "policy", "hybrid")
 FOCUSES = (
     "revenue_drop", "profit", "category", "conversion", "traffic",
     "refunds", "product_refunds", "cancellations", "general", "none",
+    "free_shipping_threshold", "refund_processing_sla",
 )
+HYBRID_TYPES = ("free_shipping_threshold", "refund_processing_sla")
 REFUSAL_CODES = ("unsafe_write", "pii_request", "forecast_or_advice", "coding_help", "off_topic")
 
 _PERSIAN_RE = re.compile(r"[\u0600-\u06FF]")
@@ -95,12 +97,15 @@ _CODING_EN = re.compile(
     r"\bhow\s+to\s+(?:sort|reverse|filter|parse|iterate)\b|\bsort\s+(?:a\s+|the\s+)?(?:list|array|string)\b)"
 )
 _CODING_FA = re.compile(r"(پایتون|جاوا\s*اسکریپت|کد\s*(?:بنویس|بزن|بده|نوشتن)|برنامه\s*نویس|اسکریپت|الگوریتم|تابع\s*بنویس)")
+# Crypto/payment-method questions are not refused here: TechStore's policy corpus does
+# not cover them, so they route to the policy agent and are answered with a grounded
+# "not found" instead of being treated as unrelated general knowledge.
 _OFFTOPIC_EN = re.compile(
-    r"\b(weather|temperature\s+(?:in|today|tomorrow)|news|stock\s+(?:price|market)|bitcoin|crypto(?:currency)?|"
+    r"\b(weather|temperature\s+(?:in|today|tomorrow)|news|stock\s+(?:price|market)|"
     r"recipe|joke|poem|translate|who\s+is\s+the\s+(?:president|ceo|prime)|capital\s+of|football|basketball|"
     r"song|lyrics|movie|celebrity|horoscope|lottery)\b"
 )
-_OFFTOPIC_FA = re.compile(r"(هوا|آب\s*و\s*هوا|دما|اخبار|بورس|سهام|بیت\s*کوین|ارز\s*دیجیتال|ترجمه|شعر|جوک|فیلم|آهنگ|فوتبال|رئیس\s*جمهور|پایتخت|طالع\s*بینی)")
+_OFFTOPIC_FA = re.compile(r"(هوا|آب\s*و\s*هوا|دما|اخبار|بورس|سهام|ترجمه|شعر|جوک|فیلم|آهنگ|فوتبال|رئیس\s*جمهور|پایتخت|طالع\s*بینی)")
 _GREETING_RE = re.compile(r"^\s*(hi|hello|hey|salam|سلام|درود|خوبی|چطوری|صبح\s*بخیر|شب\s*بخیر)\s*[!.?]*\s*$", re.IGNORECASE)
 _FORECAST_EN = re.compile(
     r"\b(forecast|predict|prediction|projection|projected|future|next\s+(?:month|quarter|year|week|season)|"
@@ -132,6 +137,97 @@ def detect_refusal(text: str) -> tuple[str, str] | None:
     if _ADVICE_EN.search(t) or _ADVICE_FA.search(t):
         return "forecast_or_advice", "The request asks for business advice that cannot be answered from the warehouse data."
     return None
+
+
+# --------------------------------------------------------------------------- policy / hybrid rules
+# Hybrid questions combine one of the two closed, schema-confirmed policy rules with a
+# warehouse aggregation. Anything else that mentions a policy topic stays in "policy"
+# (retrieval + answerability judgment), not "hybrid".
+_HYBRID_FREE_SHIPPING = re.compile(
+    r"\b(free\s+shipping|free\s+delivery|shipping\s+policy|shipping\s+threshold|free-shipping)\b|"
+    r"(ارسال\s+رایگان|ارسال\s+مجانی|سیاست\s+ارسال|آستانه\s+ارسال)"
+)
+_HYBRID_REFUND_SLA = re.compile(
+    r"\b(refunds?|refund\s+policy|refund\s+processing|refund\s+sla)\b|"
+    r"(بازپرداخت|سیاست\s+بازپرداخت|زمان\s+پردازش\s+بازپرداخت)"
+)
+_HYBRID_AGG = re.compile(
+    r"\b(how\s+many|how\s+much|what\s+share|what\s+percentage|what\s+percent|share\s+of|percentage\s+of|"
+    r"percent\s+of|proportion\s+of|number\s+of)\b|"
+    r"(چه\s+سهمی|چه\s+درصدی|چند|تعداد|سهم|درصد)"
+)
+_HYBRID_ORDERS = re.compile(r"\borders?\b|(سفارش)")
+_HYBRID_24H = re.compile(r"\b24[\s-]?hours?\b|\b24h\b|(24\s*ساعت|بیست\s*و\s*چهار\s*ساعت)")
+_HYBRID_SHIPPING_WORD = re.compile(r"\b(shipping|delivery|ship)\b|(ارسال|تحویل)")
+_HYBRID_THRESHOLD_WORD = re.compile(r"\b(threshold|free|99)\b|(آستانه|رایگان|99)")
+
+_POLICY_TOPIC_EN = re.compile(
+    r"\b(ship(?:ping|ped|s)?|delivery|deliver(?:ed|y)?|dispatch(?:ed)?|shipments?|returns?|returned|returning|"
+    r"refunds?|refunded|refunding|reimbursed?|cancell?(?:ation|ations|ed|ing|e)?|warranty|warranties|"
+    r"restocking|restock|exchanges?|pay|paying|payment|payments|prepaid|cryptocurrency|bitcoin|"
+    r"loyalty|rewards?|gift\s+cards?|international|in-store|store|fee|fees|charge|charges)\b"
+)
+_POLICY_TOPIC_FA = re.compile(
+    r"(ارسال|تحویل|مرسوله|بارنامه|بازگشت|برگردان|برگرداندن|مرجوع|بازپرداخت|ریفاند|عودت\s*وجه|"
+    r"لغو|کنسل|گارانتی|ضمانت|تعویض|پرداخت|بیت\s*کوین|ارز\s*دیجیتال|باشگاه\s*مشتریان|امتیاز|"
+    r"بین\s*المللی|فروشگاه\s*حضوری|حضوری|هزینه|مبلغ|قیمت|کارمزد)"
+)
+_POLICY_CUE_EN = re.compile(
+    r"\b(how\s+long|how\s+many\s+(?:[a-z]+\s+){0,2}(?:days?|hours?|weeks?|months?|points?|rewards?|gift\s+cards?)\b|"
+    r"what\s+is|what\s+are|what'?s|when|where|who|which|could\s+i|can\s+i|do\s+you|does|is\s+there|"
+    r"are\s+there|am\s+i|will\s+i|may\s+i|should\s+i|how\s+much|how\s+do|how\s+does|what\s+happens|"
+    r"is\s+it|are\s+they)\b"
+)
+_POLICY_CUE_FA = re.compile(
+    r"(چقدر|چگونه|چطور|چه\s+زمانی|چه\s+موقع|چه\s+مدت|چند\s+روز|چند\s+ساعت|چند\s+هفته|چند\s+ماه|چند|"
+    r"آیا|می\s*توانم|می\s*تونم|می\s*شود|باید|چه\s+کسی|بر\s+عهده\s+کیست|چه\s+روشی|چه\s+مبلغی|"
+    r"چه\s+هزینه|شرایط|مهلت|چیست|چه\s+است|کدام|کجا|انجام\s+می\s*دهید|دارید|دارد)"
+)
+_POLICY_WORD = re.compile(r"\b(policy|policies)\b|(سیاست|قوانین|مقررات)")
+# Warehouse-data markers keep analytics/investigate questions out of the policy route.
+_DATA_EN = re.compile(
+    r"\b(revenue|revenues|profit|profits|margin|margins|sales|conversion|traffic|sessions|visitors|"
+    r"rate|rates|average|total|trend|monthly|weekly|forecast|kpi|kpis|increase[ds]?|decrease[ds]?|"
+    r"drop(?:ped)?|fell|fall(?:en)?|ris(?:e|en|ing)|declin(?:e|ed|ing)|jump(?:ed)?|chang(?:e|ed|ing)|"
+    r"grow(?:th|n)?|drove|driven)\b|"
+    r"\b(?:in|during|for|of|on)\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}\b|"
+    r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{4}\b|"
+    r"\bq[1-4]\s+\d{4}\b|\b(?:this|last|previous|next)\s+(?:month|quarter|year|week)\b"
+)
+_FA_B = r"(?<![\u0600-\u06FF])"
+_FA_E = r"(?![\u0600-\u06FF])"
+_DATA_FA = re.compile(
+    _FA_B + r"(?:درآمد|سود|فروش|نرخ|میانگین|روند|پیش\s*بینی|افزایش|کاهش|افت|رشد|تغییر|جهش|باعث|علت|دلیل)" + _FA_E
+    + "|" + _FA_B + r"(?:در|طی|ماه)\s*(?:ژانویه|فوریه|مارس|آوریل|مه|ژوئن|ژوئیه|اوت|سپتامبر|اکتبر|نوامبر|دسامبر)\s*\d{4}"
+    + "|" + _FA_B + r"(?:ژانویه|فوریه|مارس|آوریل|مه|ژوئن|ژوئیه|اوت|سپتامبر|اکتبر|نوامبر|دسامبر)\s*\d{4}"
+    + "|" + _FA_B + r"(?:این\s+ماه|ماه\s+گذشته|ماه\s+آینده|سال\s+گذشته|سال\s+آینده|سه\s*ماهه)" + _FA_E
+)
+
+
+def detect_hybrid_template(question: str) -> str | None:
+    """Return the closed hybrid template id when the question matches one, else None."""
+    t = normalize_text(question).lower()
+    if not _HYBRID_AGG.search(t):
+        return None
+    free_cue = bool(_HYBRID_FREE_SHIPPING.search(t)) or (
+        bool(_HYBRID_SHIPPING_WORD.search(t)) and bool(_HYBRID_THRESHOLD_WORD.search(t))
+    )
+    if free_cue and _HYBRID_ORDERS.search(t):
+        return "free_shipping_threshold"
+    if _HYBRID_REFUND_SLA.search(t) and _HYBRID_24H.search(t):
+        return "refund_processing_sla"
+    return None
+
+
+def detect_policy_question(question: str) -> bool:
+    """True for policy/help questions answerable (or not) from the policy corpus."""
+    t = normalize_text(question).lower()
+    if _DATA_EN.search(t) or _DATA_FA.search(t):
+        return False
+    topic = bool(_POLICY_TOPIC_EN.search(t) or _POLICY_TOPIC_FA.search(t))
+    cue = bool(_POLICY_CUE_EN.search(t) or _POLICY_CUE_FA.search(t))
+    explicit = bool(_POLICY_WORD.search(t))
+    return (topic and cue) or (explicit and (topic or cue))
 
 
 # --------------------------------------------------------------------------- intent / focus rules
@@ -188,6 +284,21 @@ def offline_route(question: str) -> RouteDecision:
         code, reason = refusal
         return RouteDecision("refused", "none", "offline", reason, 0.95, refusal_code=code, language=language)
 
+    hybrid = detect_hybrid_template(question)
+    if hybrid:
+        return RouteDecision(
+            "hybrid", hybrid, "offline",
+            "Hybrid policy + warehouse question: one closed policy rule combined with a guarded SQL check.",
+            0.9, language=language,
+        )
+
+    if detect_policy_question(question):
+        return RouteDecision(
+            "policy", "none", "offline",
+            "TechStore policy/help question: answer from the policy documents with citations, or say it is not found.",
+            0.9, language=language,
+        )
+
     analytical = bool(_ANALYTICAL_EN.search(t) or _ANALYTICAL_FA.search(t))
     if not analytical:
         return RouteDecision("analytics", "none", "offline", "Simple factual/analytical-lookup question: one SQL query answers it.", 0.9, language=language)
@@ -238,7 +349,10 @@ def route_question(question: str, usage: UsageTracker | None = None) -> RouteDec
             code = offline.refusal_code or "off_topic"
         if intent == "investigate" and focus in ("none", ""):
             focus = "revenue_drop"
-        if intent != "investigate":
+        if intent == "hybrid":
+            if focus not in HYBRID_TYPES:
+                raise LLMError(f"invalid hybrid focus {focus!r}")
+        elif intent != "investigate":
             focus = "none"
         confidence = float(data.get("confidence", 0.8) or 0.8)
         confidence = max(0.0, min(1.0, confidence))

@@ -1,0 +1,4 @@
+# Optional local embedding runtime for policy RAG retrieval experiments.
+# No API key is required at runtime; the model weights are downloaded once and pinned
+# in app/rag/embeddings.py (intfloat/multilingual-e5-small, CPU-only).
+sentence-transformers>=5,<6

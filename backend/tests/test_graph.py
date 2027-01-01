@@ -13,7 +13,8 @@ ALL_SCENARIOS = {
 PAYLOAD_KEYS = {
     "run_id", "conversation_id", "question", "language", "intent", "focus", "status", "route", "answer",
     "method", "refusal", "period", "comparison", "query", "charts", "findings", "hypotheses", "next_steps",
-    "scenarios", "trace", "sql", "verification", "metrics", "suggestions", "created_at", "persisted",
+    "scenarios", "trace", "sql", "sources", "retrieval", "verification", "metrics", "suggestions",
+    "created_at", "persisted",
 }
 
 
@@ -21,7 +22,10 @@ def test_graph_is_a_compiled_langgraph() -> None:
     g = get_graph()
     assert g is not None
     nodes = set(g.get_graph().nodes)
-    assert {"route", "analytics", "investigate", "synthesize", "verify", "finalize"} <= nodes
+    assert {
+        "route", "analytics", "investigate", "synthesize", "retrieve", "policy_answer",
+        "hybrid_plan", "hybrid_answer", "verify", "finalize",
+    } <= nodes
 
 
 def test_main_demo_question_end_to_end() -> None:
@@ -202,3 +206,33 @@ def test_question_numbers_are_not_a_source_for_answer_figures() -> None:
     })
     assert out["verification"]["status"] == "needs_review"
     assert "987.65" in out["verification"]["unverified"]
+
+
+def test_hybrid_free_shipping_end_to_end() -> None:
+    p = run_copilot(
+        "Under the shipping policy, how many completed June 2026 orders had a merchandise total of at least $99?",
+        conversation_id="pytest-hybrid-free",
+    )
+    assert p["status"] == "ok" and p["intent"] == "hybrid" and p["focus"] == "free_shipping_threshold"
+    assert p["language"] == "en" and p["method"] == "offline"
+    assert p["retrieval"]["status"] == "ok" and p["retrieval"]["method"] == "policy_metadata"
+    assert p["sources"] and p["sources"][0]["chunk_id"] == "shipping-en#v2026-01#free-shipping"
+    assert p["verification"]["status"] == "verified"
+    assert p["sql"] and p["sql"][0]["source"] == "hybrid" and p["sql"][0]["ok"]
+    for needle in ("$99", "550", "671", "81.97", "[1]", "**Sources**"):
+        assert needle in p["answer"], needle
+
+
+def test_hybrid_refund_sla_end_to_end_in_persian() -> None:
+    p = run_copilot(
+        "طبق سیاست بازپرداخت، چه سهمی از بازپرداخت‌های تأییدشده ژوئن ۲۰۲۶ حداکثر ظرف ۲۴ ساعت صادر شده‌اند؟",
+        conversation_id="pytest-hybrid-refund",
+    )
+    assert p["status"] == "ok" and p["intent"] == "hybrid" and p["focus"] == "refund_processing_sla"
+    assert p["language"] == "fa" and p["method"] == "offline"
+    assert p["retrieval"]["status"] == "ok" and p["retrieval"]["method"] == "policy_metadata"
+    assert p["sources"] and p["sources"][0]["chunk_id"] == "refunds-fa#v2026-01#processing-time"
+    assert p["verification"]["status"] == "verified"
+    assert p["sql"] and p["sql"][0]["source"] == "hybrid" and p["sql"][0]["ok"]
+    for needle in ("22", "36", "61.11", "[1]", "**منابع**", "ژوئن 2026"):
+        assert needle in p["answer"], needle
