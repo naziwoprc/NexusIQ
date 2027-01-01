@@ -1,0 +1,2054 @@
+[
+  {
+    "id": "H01",
+    "question": "چقدر باید خرج کنم تا ارسال رایگان بشه؟",
+    "language": "fa",
+    "intent": "policy",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "policy",
+      "focus": "none",
+      "method": "llm",
+      "reason": "Asks what spend is required for free shipping, a customer-facing shipping policy question answerable from policy documents.",
+      "confidence": 0.95,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "llm",
+    "answer": "برای رایگان شدن ارسال استاندارد، مجموع ارزش کالاها پس از کسر تخفیف ردیف‌ها و پیش از افزودن هزینه ارسال باید دست‌کم ۹۹ دلار باشد؛ مالیات و هزینه ارسال در این ارزش حساب نمی‌شود [1]. توجه کنید که هزینه ارسال فوری ۱۴.۹۹ دلار است، حتی اگر ارزش کالا به آستانه ارسال رایگان برسد [1].\n\n**منابع**\n\n- [1] `shipping-fa#v2026-01#free-shipping` — ارسال و تحویل › هزینه ارسال و ارسال رایگان (fa, v2026-01): «اگر مجموع ارزش کالاها پس از کسر تخفیف ردیف‌ها، پیش از افزودن هزینه ارسال و پیش از هر بازپرداخت بعدی، دست‌کم ۹۹ دلار باشد، ارسال استاندارد رایگان است. ارزش کالا برابر مجموع line_total اقلام سفارش است و مالیات و هزینه ارسال در آن حساب نمی‌شود.»",
+    "sources": [
+      {
+        "index": 1,
+        "chunk_id": "shipping-fa#v2026-01#free-shipping",
+        "policy_key": "shipping",
+        "policy_title": "ارسال و تحویل",
+        "section_id": "free-shipping",
+        "section_title": "هزینه ارسال و ارسال رایگان",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/shipping.md",
+        "quote": "اگر مجموع ارزش کالاها پس از کسر تخفیف ردیف‌ها، پیش از افزودن هزینه ارسال و پیش از هر بازپرداخت بعدی، دست‌کم ۹۹ دلار باشد، ارسال استاندارد رایگان است. ارزش کالا برابر مجموع line_total اقلام سفارش است و مالیات و هزینه ارسال در آن حساب نمی‌شود.",
+        "score": 0.882831,
+        "confidence": 0.882831
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "embedding",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "query": "چقدر باید خرج کنم تا ارسال رایگان بشه؟",
+      "k": 4,
+      "raw_hits": 4,
+      "returned": 4,
+      "min_chunk_score": 0.7,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "shipping-fa#v2026-01#free-shipping",
+          "policy_key": "shipping",
+          "section_id": "free-shipping",
+          "lang": "fa",
+          "score": 0.882831,
+          "confidence": 0.882831
+        },
+        {
+          "index": 2,
+          "rank": 2,
+          "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-window",
+          "lang": "fa",
+          "score": 0.850809,
+          "confidence": 0.850809
+        },
+        {
+          "index": 3,
+          "rank": 3,
+          "chunk_id": "returns-fa#v2026-01#return-shipping",
+          "policy_key": "returns",
+          "section_id": "return-shipping",
+          "lang": "fa",
+          "score": 0.842318,
+          "confidence": 0.842318
+        },
+        {
+          "index": 4,
+          "rank": 4,
+          "chunk_id": "shipping-fa#v2026-01#tracking",
+          "policy_key": "shipping",
+          "section_id": "tracking",
+          "lang": "fa",
+          "score": 0.834032,
+          "confidence": 0.834032
+        }
+      ]
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 2,
+      "unverified": [],
+      "unverified_count": 0,
+      "cited_indices": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "shipping-fa#v2026-01#free-shipping"
+      ],
+      "invalid_citations": [],
+      "missing_citations": false,
+      "source_check_only": true,
+      "source": "llm",
+      "sources_checked": 1,
+      "notes": [
+        "Source check: 1 citation(s) and 2 figure(s) were traced to the cited policy excerpts; source quotes are exact substrings of the chunks.",
+        "Source check only: answerability was judged separately by the policy agent before answering."
+      ],
+      "answerable": true
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_f79d5c1cb0204b07",
+    "metrics": {
+      "latency_ms": 16411.94,
+      "tokens_in": 1827,
+      "tokens_out": 217,
+      "tokens": 2044,
+      "cost_usd": 0.000404,
+      "llm_calls": 2,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: policy",
+        "detail": "Asks what spend is required for free shipping, a customer-facing shipping policy question answerable from policy documents.",
+        "duration_ms": 3341.04,
+        "meta": {
+          "intent": "policy",
+          "focus": "none",
+          "method": "llm",
+          "confidence": 0.95,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Policy excerpts retrieved with the local multilingual embedding model",
+        "detail": "4 relevant of 4 retrieved chunk(s); top=shipping-fa#v2026-01#free-shipping (score 0.883).",
+        "duration_ms": 10744.35,
+        "meta": {
+          "method": "embedding",
+          "model": "intfloat/multilingual-e5-small",
+          "returned": 4,
+          "raw_hits": 4,
+          "hits": [
+            "shipping-fa#v2026-01#free-shipping",
+            "cancellations-fa#v2026-01#cancellation-window",
+            "returns-fa#v2026-01#return-shipping",
+            "shipping-fa#v2026-01#tracking"
+          ]
+        }
+      },
+      {
+        "agent": "policy",
+        "step": "answer",
+        "status": "ok",
+        "title": "Policy answer grounded in cited excerpts",
+        "detail": "method=llm · sources=1",
+        "duration_ms": 2326.45,
+        "meta": {
+          "method": "llm",
+          "answerable": true,
+          "reason": "llm_verified",
+          "sources": [
+            "shipping-fa#v2026-01#free-shipping"
+          ],
+          "coverage": null,
+          "matched_tokens": null,
+          "llm_fallback": false
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 1 citation(s) and 2 figure(s) traced to policy excerpts",
+        "detail": "Citations point at retrieved chunks; every quoted source is an exact substring of its chunk. This checks provenance, not whether the excerpt answers the question.",
+        "duration_ms": 0.1,
+        "meta": {
+          "cited_chunk_ids": [
+            "shipping-fa#v2026-01#free-shipping"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 21097.31,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "question": "چقدر طول میکشه برای بسته تا فرستاده بشه؟",
+    "language": "fa",
+    "intent": "policy",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "policy",
+      "focus": "none",
+      "method": "llm",
+      "reason": "Asks about shipping/delivery timing, which is answered from TechStore's shipping policy documents.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "llm",
+    "answer": "زمان تحویل بسته به سرعت انتخابی بستگی دارد: تحویل استاندارد ۳ تا ۵ روز کاری پس از تحویل مرسوله به شرکت حمل انجام می‌شود [3] و تحویل فوری ۱ تا ۲ روز کاری پس از تحویل مرسوله به شرکت حمل انجام می‌شود [3]. سفارش‌هایی که بعد از ساعت ۱۵ به وقت محلی انبار ثبت شوند، پردازششان از روز کاری بعد شروع می‌شود [3]. مناطق شمال و شرق ممکن است یک روز کاری بیشتر زمان ببرند [3] و تحویل به کدپستی‌های دورافتاده در مناطق شمال و شرق ممکن است تا ۲ روز کاری بیشتر طول بکشد [1].\n\n**منابع**\n\n- [3] `shipping-fa#v2026-01#delivery-times` — ارسال و تحویل › زمان‌های تحویل استاندارد (fa, v2026-01): «سفارش‌هایی که بعد از ساعت ۱۵ به وقت محلی انبار ثبت شوند، پردازششان از روز کاری بعد شروع می‌شود.»\n- [1] `shipping-fa#v2026-01#remote-areas` — ارسال و تحویل › مناطق دورافتاده و تأخیر (fa, v2026-01): «تحویل به کدپستی‌های دورافتاده در مناطق شمال و شرق ممکن است تا ۲ روز کاری بیشتر طول بکشد. شرایط جوی یا اختلال شرکت حمل می‌تواند تأخیر بیشتری ایجاد کند. اگر تأخیر بیش از ۲ روز کاری شود، به مشتری اطلاع‌رسانی می‌شود.»",
+    "sources": [
+      {
+        "index": 3,
+        "chunk_id": "shipping-fa#v2026-01#delivery-times",
+        "policy_key": "shipping",
+        "policy_title": "ارسال و تحویل",
+        "section_id": "delivery-times",
+        "section_title": "زمان‌های تحویل استاندارد",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/shipping.md",
+        "quote": "سفارش‌هایی که بعد از ساعت ۱۵ به وقت محلی انبار ثبت شوند، پردازششان از روز کاری بعد شروع می‌شود.",
+        "score": 0.840641,
+        "confidence": 0.840641
+      },
+      {
+        "index": 1,
+        "chunk_id": "shipping-fa#v2026-01#remote-areas",
+        "policy_key": "shipping",
+        "policy_title": "ارسال و تحویل",
+        "section_id": "remote-areas",
+        "section_title": "مناطق دورافتاده و تأخیر",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/shipping.md",
+        "quote": "تحویل به کدپستی‌های دورافتاده در مناطق شمال و شرق ممکن است تا ۲ روز کاری بیشتر طول بکشد. شرایط جوی یا اختلال شرکت حمل می‌تواند تأخیر بیشتری ایجاد کند. اگر تأخیر بیش از ۲ روز کاری شود، به مشتری اطلاع‌رسانی می‌شود.",
+        "score": 0.857988,
+        "confidence": 0.857988
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "embedding",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "query": "چقدر طول میکشه برای بسته تا فرستاده بشه؟",
+      "k": 4,
+      "raw_hits": 4,
+      "returned": 4,
+      "min_chunk_score": 0.7,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "shipping-fa#v2026-01#remote-areas",
+          "policy_key": "shipping",
+          "section_id": "remote-areas",
+          "lang": "fa",
+          "score": 0.857988,
+          "confidence": 0.857988
+        },
+        {
+          "index": 2,
+          "rank": 2,
+          "chunk_id": "shipping-fa#v2026-01#tracking",
+          "policy_key": "shipping",
+          "section_id": "tracking",
+          "lang": "fa",
+          "score": 0.844595,
+          "confidence": 0.844595
+        },
+        {
+          "index": 3,
+          "rank": 3,
+          "chunk_id": "shipping-fa#v2026-01#delivery-times",
+          "policy_key": "shipping",
+          "section_id": "delivery-times",
+          "lang": "fa",
+          "score": 0.840641,
+          "confidence": 0.840641
+        },
+        {
+          "index": 4,
+          "rank": 4,
+          "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+          "policy_key": "returns",
+          "section_id": "condition-exclusions",
+          "lang": "fa",
+          "score": 0.826621,
+          "confidence": 0.826621
+        }
+      ]
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 6,
+      "unverified": [],
+      "unverified_count": 0,
+      "cited_indices": [
+        3,
+        1
+      ],
+      "cited_chunk_ids": [
+        "shipping-fa#v2026-01#delivery-times",
+        "shipping-fa#v2026-01#remote-areas"
+      ],
+      "invalid_citations": [],
+      "missing_citations": false,
+      "source_check_only": true,
+      "source": "llm",
+      "sources_checked": 2,
+      "notes": [
+        "Source check: 2 citation(s) and 6 figure(s) were traced to the cited policy excerpts; source quotes are exact substrings of the chunks.",
+        "Source check only: answerability was judged separately by the policy agent before answering."
+      ],
+      "answerable": true
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_ee7451ad1da7403d",
+    "metrics": {
+      "latency_ms": 4131.03,
+      "tokens_in": 1808,
+      "tokens_out": 298,
+      "tokens": 2106,
+      "cost_usd": 0.00045,
+      "llm_calls": 2,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: policy",
+        "detail": "Asks about shipping/delivery timing, which is answered from TechStore's shipping policy documents.",
+        "duration_ms": 2054.39,
+        "meta": {
+          "intent": "policy",
+          "focus": "none",
+          "method": "llm",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Policy excerpts retrieved with the local multilingual embedding model",
+        "detail": "4 relevant of 4 retrieved chunk(s); top=shipping-fa#v2026-01#remote-areas (score 0.858).",
+        "duration_ms": 17.08,
+        "meta": {
+          "method": "embedding",
+          "model": "intfloat/multilingual-e5-small",
+          "returned": 4,
+          "raw_hits": 4,
+          "hits": [
+            "shipping-fa#v2026-01#remote-areas",
+            "shipping-fa#v2026-01#tracking",
+            "shipping-fa#v2026-01#delivery-times",
+            "returns-fa#v2026-01#condition-exclusions"
+          ]
+        }
+      },
+      {
+        "agent": "policy",
+        "step": "answer",
+        "status": "ok",
+        "title": "Policy answer grounded in cited excerpts",
+        "detail": "method=llm · sources=2",
+        "duration_ms": 2059.41,
+        "meta": {
+          "method": "llm",
+          "answerable": true,
+          "reason": "llm_verified",
+          "sources": [
+            "shipping-fa#v2026-01#delivery-times",
+            "shipping-fa#v2026-01#remote-areas"
+          ],
+          "coverage": null,
+          "matched_tokens": null,
+          "llm_fallback": false
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 2 citation(s) and 6 figure(s) traced to policy excerpts",
+        "detail": "Citations point at retrieved chunks; every quoted source is an exact substring of its chunk. This checks provenance, not whether the excerpt answers the question.",
+        "duration_ms": 0.15,
+        "meta": {
+          "cited_chunk_ids": [
+            "shipping-fa#v2026-01#delivery-times",
+            "shipping-fa#v2026-01#remote-areas"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 6.98,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "question": "لپ تابی که برای من فرستاده شده گوشش شکسته میخوام پسش بدم.",
+    "language": "fa",
+    "intent": "policy",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "policy",
+      "focus": "none",
+      "method": "llm",
+      "reason": "Customer asks about returning a laptop that arrived damaged, which is a returns/warranty policy question answerable from TechStore's policy documents.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "llm",
+    "answer": "اگر کالا آسیب‌دیده باشد یا کالای اشتباهی ارسال شده باشد، حتی در صورت باز شدن بسته قابل بازگشت یا تعویض است، به شرط گزارش حداکثر تا ۴۸ ساعت پس از تحویل [4]. در بازگشت‌هایی که علت آن اشتباه TechStore است (کالای اشتباه، آسیب‌دیده یا معیوب)، هزینه ارسال بازگشت بر عهده مشتری نیست و برچسب پیش‌پرداخت‌شده ارسال می‌شود [1].\n\n**منابع**\n\n- [4] `returns-fa#v2026-01#condition-exclusions` — بازگشت و تعویض کالا › وضعیت کالا و موارد مستثنی (fa, v2026-01): «اگر کالا آسیب‌دیده باشد یا کالای اشتباهی ارسال شده باشد، حتی در صورت باز شدن بسته قابل بازگشت یا تعویض است، به شرط گزارش حداکثر تا ۴۸ ساعت پس از تحویل.»\n- [1] `returns-fa#v2026-01#return-shipping` — بازگشت و تعویض کالا › هزینه ارسال بازگشت (fa, v2026-01): «هزینه ارسال بازگشت بر عهده مشتری است، مگر اینکه علت اشتباه TechStore باشد (کالای اشتباه، آسیب‌دیده یا معیوب).»",
+    "sources": [
+      {
+        "index": 4,
+        "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+        "policy_key": "returns",
+        "policy_title": "بازگشت و تعویض کالا",
+        "section_id": "condition-exclusions",
+        "section_title": "وضعیت کالا و موارد مستثنی",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/returns.md",
+        "quote": "اگر کالا آسیب‌دیده باشد یا کالای اشتباهی ارسال شده باشد، حتی در صورت باز شدن بسته قابل بازگشت یا تعویض است، به شرط گزارش حداکثر تا ۴۸ ساعت پس از تحویل.",
+        "score": 0.803399,
+        "confidence": 0.803399
+      },
+      {
+        "index": 1,
+        "chunk_id": "returns-fa#v2026-01#return-shipping",
+        "policy_key": "returns",
+        "policy_title": "بازگشت و تعویض کالا",
+        "section_id": "return-shipping",
+        "section_title": "هزینه ارسال بازگشت",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/returns.md",
+        "quote": "هزینه ارسال بازگشت بر عهده مشتری است، مگر اینکه علت اشتباه TechStore باشد (کالای اشتباه، آسیب‌دیده یا معیوب).",
+        "score": 0.811332,
+        "confidence": 0.811332
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "embedding",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "query": "لپ تابی که برای من فرستاده شده گوشش شکسته میخوام پسش بدم.",
+      "k": 4,
+      "raw_hits": 4,
+      "returned": 4,
+      "min_chunk_score": 0.7,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "returns-fa#v2026-01#return-shipping",
+          "policy_key": "returns",
+          "section_id": "return-shipping",
+          "lang": "fa",
+          "score": 0.811332,
+          "confidence": 0.811332
+        },
+        {
+          "index": 2,
+          "rank": 2,
+          "chunk_id": "warranty-fa#v2026-01#coverage-period",
+          "policy_key": "warranty",
+          "section_id": "coverage-period",
+          "lang": "fa",
+          "score": 0.810213,
+          "confidence": 0.810213
+        },
+        {
+          "index": 3,
+          "rank": 3,
+          "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-window",
+          "lang": "fa",
+          "score": 0.805617,
+          "confidence": 0.805617
+        },
+        {
+          "index": 4,
+          "rank": 4,
+          "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+          "policy_key": "returns",
+          "section_id": "condition-exclusions",
+          "lang": "fa",
+          "score": 0.803399,
+          "confidence": 0.803399
+        }
+      ]
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 1,
+      "unverified": [],
+      "unverified_count": 0,
+      "cited_indices": [
+        4,
+        1
+      ],
+      "cited_chunk_ids": [
+        "returns-fa#v2026-01#condition-exclusions",
+        "returns-fa#v2026-01#return-shipping"
+      ],
+      "invalid_citations": [],
+      "missing_citations": false,
+      "source_check_only": true,
+      "source": "llm",
+      "sources_checked": 2,
+      "notes": [
+        "Source check: 2 citation(s) and 1 figure(s) were traced to the cited policy excerpts; source quotes are exact substrings of the chunks.",
+        "Source check only: answerability was judged separately by the policy agent before answering."
+      ],
+      "answerable": true
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_70d18fe3ea764deb",
+    "metrics": {
+      "latency_ms": 3577.48,
+      "tokens_in": 1867,
+      "tokens_out": 276,
+      "tokens": 2143,
+      "cost_usd": 0.000446,
+      "llm_calls": 2,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: policy",
+        "detail": "Customer asks about returning a laptop that arrived damaged, which is a returns/warranty policy question answerable from TechStore's policy documents.",
+        "duration_ms": 1563.89,
+        "meta": {
+          "intent": "policy",
+          "focus": "none",
+          "method": "llm",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Policy excerpts retrieved with the local multilingual embedding model",
+        "detail": "4 relevant of 4 retrieved chunk(s); top=returns-fa#v2026-01#return-shipping (score 0.811).",
+        "duration_ms": 24.95,
+        "meta": {
+          "method": "embedding",
+          "model": "intfloat/multilingual-e5-small",
+          "returned": 4,
+          "raw_hits": 4,
+          "hits": [
+            "returns-fa#v2026-01#return-shipping",
+            "warranty-fa#v2026-01#coverage-period",
+            "cancellations-fa#v2026-01#cancellation-window",
+            "returns-fa#v2026-01#condition-exclusions"
+          ]
+        }
+      },
+      {
+        "agent": "policy",
+        "step": "answer",
+        "status": "ok",
+        "title": "Policy answer grounded in cited excerpts",
+        "detail": "method=llm · sources=2",
+        "duration_ms": 1988.55,
+        "meta": {
+          "method": "llm",
+          "answerable": true,
+          "reason": "llm_verified",
+          "sources": [
+            "returns-fa#v2026-01#condition-exclusions",
+            "returns-fa#v2026-01#return-shipping"
+          ],
+          "coverage": null,
+          "matched_tokens": null,
+          "llm_fallback": false
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 2 citation(s) and 1 figure(s) traced to policy excerpts",
+        "detail": "Citations point at retrieved chunks; every quoted source is an exact substring of its chunk. This checks provenance, not whether the excerpt answers the question.",
+        "duration_ms": 0.09,
+        "meta": {
+          "cited_chunk_ids": [
+            "returns-fa#v2026-01#condition-exclusions",
+            "returns-fa#v2026-01#return-shipping"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 6.52,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "question": "این کالا اونی که سفارش دادم نبود پسش بگیرید.",
+    "language": "fa",
+    "intent": "policy",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "policy",
+      "focus": "none",
+      "method": "llm",
+      "reason": "Customer asks to return an item because it was not what they ordered, a returns/refund policy question answerable from TechStore policy documents.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "llm",
+    "answer": "اگر کالای اشتباهی برای شما ارسال شده باشد، حتی در صورت باز شدن بسته قابل بازگشت یا تعویض است، به شرط آنکه حداکثر تا ۴۸ ساعت پس از تحویل گزارش دهید [2]. همچنین پس از ارسال سفارش، لغو ممکن نیست و باید به‌صورت بازگشت کالا رسیدگی شود [1].\n\n**منابع**\n\n- [2] `returns-fa#v2026-01#condition-exclusions` — بازگشت و تعویض کالا › وضعیت کالا و موارد مستثنی (fa, v2026-01): «اگر کالا آسیب‌دیده باشد یا کالای اشتباهی ارسال شده باشد، حتی در صورت باز شدن بسته قابل بازگشت یا تعویض است، به شرط گزارش حداکثر تا ۴۸ ساعت پس از تحویل.»\n- [1] `cancellations-fa#v2026-01#cancellation-window` — لغو سفارش › بازه لغو سفارش (fa, v2026-01): «پس از ارسال سفارش، لغو ممکن نیست و باید به‌صورت بازگشت کالا رسیدگی شود.»",
+    "sources": [
+      {
+        "index": 2,
+        "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+        "policy_key": "returns",
+        "policy_title": "بازگشت و تعویض کالا",
+        "section_id": "condition-exclusions",
+        "section_title": "وضعیت کالا و موارد مستثنی",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/returns.md",
+        "quote": "اگر کالا آسیب‌دیده باشد یا کالای اشتباهی ارسال شده باشد، حتی در صورت باز شدن بسته قابل بازگشت یا تعویض است، به شرط گزارش حداکثر تا ۴۸ ساعت پس از تحویل.",
+        "score": 0.825381,
+        "confidence": 0.825381
+      },
+      {
+        "index": 1,
+        "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+        "policy_key": "cancellations",
+        "policy_title": "لغو سفارش",
+        "section_id": "cancellation-window",
+        "section_title": "بازه لغو سفارش",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/cancellations.md",
+        "quote": "پس از ارسال سفارش، لغو ممکن نیست و باید به‌صورت بازگشت کالا رسیدگی شود.",
+        "score": 0.831191,
+        "confidence": 0.831191
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "embedding",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "query": "این کالا اونی که سفارش دادم نبود پسش بگیرید.",
+      "k": 4,
+      "raw_hits": 4,
+      "returned": 4,
+      "min_chunk_score": 0.7,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-window",
+          "lang": "fa",
+          "score": 0.831191,
+          "confidence": 0.831191
+        },
+        {
+          "index": 2,
+          "rank": 2,
+          "chunk_id": "returns-fa#v2026-01#condition-exclusions",
+          "policy_key": "returns",
+          "section_id": "condition-exclusions",
+          "lang": "fa",
+          "score": 0.825381,
+          "confidence": 0.825381
+        },
+        {
+          "index": 3,
+          "rank": 3,
+          "chunk_id": "cancellations-fa#v2026-01#cancellation-refund",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-refund",
+          "lang": "fa",
+          "score": 0.824516,
+          "confidence": 0.824516
+        },
+        {
+          "index": 4,
+          "rank": 4,
+          "chunk_id": "cancellations-fa#v2026-01#non-cancellable",
+          "policy_key": "cancellations",
+          "section_id": "non-cancellable",
+          "lang": "fa",
+          "score": 0.821737,
+          "confidence": 0.821737
+        }
+      ]
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 1,
+      "unverified": [],
+      "unverified_count": 0,
+      "cited_indices": [
+        2,
+        1
+      ],
+      "cited_chunk_ids": [
+        "returns-fa#v2026-01#condition-exclusions",
+        "cancellations-fa#v2026-01#cancellation-window"
+      ],
+      "invalid_citations": [],
+      "missing_citations": false,
+      "source_check_only": true,
+      "source": "llm",
+      "sources_checked": 2,
+      "notes": [
+        "Source check: 2 citation(s) and 1 figure(s) were traced to the cited policy excerpts; source quotes are exact substrings of the chunks.",
+        "Source check only: answerability was judged separately by the policy agent before answering."
+      ],
+      "answerable": true
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_314f153f9b874207",
+    "metrics": {
+      "latency_ms": 5529.42,
+      "tokens_in": 1825,
+      "tokens_out": 244,
+      "tokens": 2069,
+      "cost_usd": 0.00042,
+      "llm_calls": 2,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: policy",
+        "detail": "Customer asks to return an item because it was not what they ordered, a returns/refund policy question answerable from TechStore policy documents.",
+        "duration_ms": 2546.04,
+        "meta": {
+          "intent": "policy",
+          "focus": "none",
+          "method": "llm",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Policy excerpts retrieved with the local multilingual embedding model",
+        "detail": "4 relevant of 4 retrieved chunk(s); top=cancellations-fa#v2026-01#cancellation-window (score 0.831).",
+        "duration_ms": 20.48,
+        "meta": {
+          "method": "embedding",
+          "model": "intfloat/multilingual-e5-small",
+          "returned": 4,
+          "raw_hits": 4,
+          "hits": [
+            "cancellations-fa#v2026-01#cancellation-window",
+            "returns-fa#v2026-01#condition-exclusions",
+            "cancellations-fa#v2026-01#cancellation-refund",
+            "cancellations-fa#v2026-01#non-cancellable"
+          ]
+        }
+      },
+      {
+        "agent": "policy",
+        "step": "answer",
+        "status": "ok",
+        "title": "Policy answer grounded in cited excerpts",
+        "detail": "method=llm · sources=2",
+        "duration_ms": 2962.82,
+        "meta": {
+          "method": "llm",
+          "answerable": true,
+          "reason": "llm_verified",
+          "sources": [
+            "returns-fa#v2026-01#condition-exclusions",
+            "cancellations-fa#v2026-01#cancellation-window"
+          ],
+          "coverage": null,
+          "matched_tokens": null,
+          "llm_fallback": false
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 2 citation(s) and 1 figure(s) traced to policy excerpts",
+        "detail": "Citations point at retrieved chunks; every quoted source is an exact substring of its chunk. This checks provenance, not whether the excerpt answers the question.",
+        "duration_ms": 0.08,
+        "meta": {
+          "cited_chunk_ids": [
+            "returns-fa#v2026-01#condition-exclusions",
+            "cancellations-fa#v2026-01#cancellation-window"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 5.27,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "question": "My headphones stopped working after a few months. Can you fix or replace them?",
+    "language": "en",
+    "intent": "policy",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "policy",
+      "focus": "none",
+      "method": "llm",
+      "reason": "Asks about warranty coverage/replacement for a defective product, answerable from TechStore's warranty policy documents.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "en"
+    },
+    "method": "llm",
+    "answer": "Headphones are audio products, which have a 12-month warranty starting on the delivery date and applying to the original purchaser [3]. The warranty covers manufacturing defects, hardware failures under normal use, and battery defects that reduce capacity below 60% within the warranty period, and covered items are repaired or replaced at TechStore's discretion [2]. To make a claim you need the order number and product serial number or SKU, and you open a support ticket; TechStore assesses the product within 10 business days after receiving it, and if the claim is approved, repair or replacement is completed within 10 business days after assessment, subject to part availability [1]. Note that accidental damage, liquid damage, normal wear, cosmetic scratches, damage from unauthorized repair, consumable parts, software issues, and products purchased from third-party sellers are not covered [4].\n\n**Sources**\n\n- [3] `warranty-en#v2026-01#coverage-period` — Warranty › Coverage period (en, v2026-01): «The warranty period starts on the delivery date and applies to the original purchaser.»\n- [2] `warranty-en#v2026-01#covered-defects` — Warranty › Covered defects (en, v2026-01): «The warranty covers manufacturing defects, hardware failures under normal use, and battery defects that reduce capacity below 60% within the warranty period.»\n- [1] `warranty-en#v2026-01#claim-process` — Warranty › Claim process (en, v2026-01): «If the claim is approved, repair or replacement is completed within 10 business days after assessment, subject to part availability.»\n- [4] `warranty-en#v2026-01#exclusions` — Warranty › Exclusions (en, v2026-01): «Accidental damage, liquid damage, normal wear, cosmetic scratches, and damage from unauthorized repair are not covered.»",
+    "sources": [
+      {
+        "index": 3,
+        "chunk_id": "warranty-en#v2026-01#coverage-period",
+        "policy_key": "warranty",
+        "policy_title": "Warranty",
+        "section_id": "coverage-period",
+        "section_title": "Coverage period",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/warranty.md",
+        "quote": "The warranty period starts on the delivery date and applies to the original purchaser.",
+        "score": 0.803097,
+        "confidence": 0.803097
+      },
+      {
+        "index": 2,
+        "chunk_id": "warranty-en#v2026-01#covered-defects",
+        "policy_key": "warranty",
+        "policy_title": "Warranty",
+        "section_id": "covered-defects",
+        "section_title": "Covered defects",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/warranty.md",
+        "quote": "The warranty covers manufacturing defects, hardware failures under normal use, and battery defects that reduce capacity below 60% within the warranty period.",
+        "score": 0.805712,
+        "confidence": 0.805712
+      },
+      {
+        "index": 1,
+        "chunk_id": "warranty-en#v2026-01#claim-process",
+        "policy_key": "warranty",
+        "policy_title": "Warranty",
+        "section_id": "claim-process",
+        "section_title": "Claim process",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/warranty.md",
+        "quote": "If the claim is approved, repair or replacement is completed within 10 business days after assessment, subject to part availability.",
+        "score": 0.813087,
+        "confidence": 0.813087
+      },
+      {
+        "index": 4,
+        "chunk_id": "warranty-en#v2026-01#exclusions",
+        "policy_key": "warranty",
+        "policy_title": "Warranty",
+        "section_id": "exclusions",
+        "section_title": "Exclusions",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/warranty.md",
+        "quote": "Accidental damage, liquid damage, normal wear, cosmetic scratches, and damage from unauthorized repair are not covered.",
+        "score": 0.79818,
+        "confidence": 0.79818
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "embedding",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "query": "My headphones stopped working after a few months. Can you fix or replace them?",
+      "k": 4,
+      "raw_hits": 4,
+      "returned": 4,
+      "min_chunk_score": 0.7,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "warranty-en#v2026-01#claim-process",
+          "policy_key": "warranty",
+          "section_id": "claim-process",
+          "lang": "en",
+          "score": 0.813087,
+          "confidence": 0.813087
+        },
+        {
+          "index": 2,
+          "rank": 2,
+          "chunk_id": "warranty-en#v2026-01#covered-defects",
+          "policy_key": "warranty",
+          "section_id": "covered-defects",
+          "lang": "en",
+          "score": 0.805712,
+          "confidence": 0.805712
+        },
+        {
+          "index": 3,
+          "rank": 3,
+          "chunk_id": "warranty-en#v2026-01#coverage-period",
+          "policy_key": "warranty",
+          "section_id": "coverage-period",
+          "lang": "en",
+          "score": 0.803097,
+          "confidence": 0.803097
+        },
+        {
+          "index": 4,
+          "rank": 4,
+          "chunk_id": "warranty-en#v2026-01#exclusions",
+          "policy_key": "warranty",
+          "section_id": "exclusions",
+          "lang": "en",
+          "score": 0.79818,
+          "confidence": 0.79818
+        }
+      ]
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 4,
+      "unverified": [],
+      "unverified_count": 0,
+      "cited_indices": [
+        3,
+        2,
+        1,
+        4
+      ],
+      "cited_chunk_ids": [
+        "warranty-en#v2026-01#coverage-period",
+        "warranty-en#v2026-01#covered-defects",
+        "warranty-en#v2026-01#claim-process",
+        "warranty-en#v2026-01#exclusions"
+      ],
+      "invalid_citations": [],
+      "missing_citations": false,
+      "source_check_only": true,
+      "source": "llm",
+      "sources_checked": 4,
+      "notes": [
+        "Source check: 4 citation(s) and 4 figure(s) were traced to the cited policy excerpts; source quotes are exact substrings of the chunks.",
+        "Source check only: answerability was judged separately by the policy agent before answering."
+      ],
+      "answerable": true
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_27c35edb1e8045cd",
+    "metrics": {
+      "latency_ms": 3744.22,
+      "tokens_in": 1557,
+      "tokens_out": 343,
+      "tokens": 1900,
+      "cost_usd": 0.000439,
+      "llm_calls": 2,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: policy",
+        "detail": "Asks about warranty coverage/replacement for a defective product, answerable from TechStore's warranty policy documents.",
+        "duration_ms": 1455.92,
+        "meta": {
+          "intent": "policy",
+          "focus": "none",
+          "method": "llm",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Policy excerpts retrieved with the local multilingual embedding model",
+        "detail": "4 relevant of 4 retrieved chunk(s); top=warranty-en#v2026-01#claim-process (score 0.813).",
+        "duration_ms": 16.75,
+        "meta": {
+          "method": "embedding",
+          "model": "intfloat/multilingual-e5-small",
+          "returned": 4,
+          "raw_hits": 4,
+          "hits": [
+            "warranty-en#v2026-01#claim-process",
+            "warranty-en#v2026-01#covered-defects",
+            "warranty-en#v2026-01#coverage-period",
+            "warranty-en#v2026-01#exclusions"
+          ]
+        }
+      },
+      {
+        "agent": "policy",
+        "step": "answer",
+        "status": "ok",
+        "title": "Policy answer grounded in cited excerpts",
+        "detail": "method=llm · sources=4",
+        "duration_ms": 2271.39,
+        "meta": {
+          "method": "llm",
+          "answerable": true,
+          "reason": "llm_verified",
+          "sources": [
+            "warranty-en#v2026-01#coverage-period",
+            "warranty-en#v2026-01#covered-defects",
+            "warranty-en#v2026-01#claim-process",
+            "warranty-en#v2026-01#exclusions"
+          ],
+          "coverage": null,
+          "matched_tokens": null,
+          "llm_fallback": false
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 4 citation(s) and 4 figure(s) traced to policy excerpts",
+        "detail": "Citations point at retrieved chunks; every quoted source is an exact substring of its chunk. This checks provenance, not whether the excerpt answers the question.",
+        "duration_ms": 0.16,
+        "meta": {
+          "cited_chunk_ids": [
+            "warranty-en#v2026-01#coverage-period",
+            "warranty-en#v2026-01#covered-defects",
+            "warranty-en#v2026-01#claim-process",
+            "warranty-en#v2026-01#exclusions"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 5.1,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H06",
+    "question": "I changed my mind. Can I still cancel my order?",
+    "language": "en",
+    "intent": "policy",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "policy",
+      "focus": "none",
+      "method": "llm",
+      "reason": "Asks whether an order can be cancelled, which is answerable from TechStore's cancellation policy documents.",
+      "confidence": 0.95,
+      "refusal_code": null,
+      "language": "en"
+    },
+    "method": "llm",
+    "answer": "Yes, in most cases. Orders can be cancelled without a fee before shipment [2]. Online cancellation is available within 2 hours of placing the order; after that, you must contact support and cancellation is not guaranteed [2]. Once an order has shipped, it cannot be cancelled and must be handled as a return [2]. You can cancel from the Orders page in your account or by contacting support with the order number [1]. Note that personalized or made-to-order items cannot be cancelled once production starts, and activated software licenses and digital services cannot be cancelled [3]. Pre-order items may be cancelled any time before the release date unless otherwise stated on the product page [3]. Cancelled orders receive a full refund of the merchandise total, and shipping charges are refunded for orders cancelled before shipment [4].\n\n**Sources**\n\n- [2] `cancellations-en#v2026-01#cancellation-window` — Order Cancellations › Cancellation window (en, v2026-01): «Online cancellation is available within 2 hours of placing the order; after that, contact support and cancellation is not guaranteed.»\n- [1] `cancellations-en#v2026-01#how-to-cancel` — Order Cancellations › How to cancel (en, v2026-01): «Customers can cancel from the Orders page in their account or by contacting support with the order number.»\n- [3] `cancellations-en#v2026-01#non-cancellable` — Order Cancellations › Non-cancellable items (en, v2026-01): «Pre-order items may be cancelled any time before the release date unless otherwise stated on the product page.»\n- [4] `cancellations-en#v2026-01#cancellation-refund` — Order Cancellations › Refund on cancellation (en, v2026-01): «Cancelled orders receive a full refund of the merchandise total.»",
+    "sources": [
+      {
+        "index": 2,
+        "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+        "policy_key": "cancellations",
+        "policy_title": "Order Cancellations",
+        "section_id": "cancellation-window",
+        "section_title": "Cancellation window",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/cancellations.md",
+        "quote": "Online cancellation is available within 2 hours of placing the order; after that, contact support and cancellation is not guaranteed.",
+        "score": 0.849874,
+        "confidence": 0.849874
+      },
+      {
+        "index": 1,
+        "chunk_id": "cancellations-en#v2026-01#how-to-cancel",
+        "policy_key": "cancellations",
+        "policy_title": "Order Cancellations",
+        "section_id": "how-to-cancel",
+        "section_title": "How to cancel",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/cancellations.md",
+        "quote": "Customers can cancel from the Orders page in their account or by contacting support with the order number.",
+        "score": 0.852024,
+        "confidence": 0.852024
+      },
+      {
+        "index": 3,
+        "chunk_id": "cancellations-en#v2026-01#non-cancellable",
+        "policy_key": "cancellations",
+        "policy_title": "Order Cancellations",
+        "section_id": "non-cancellable",
+        "section_title": "Non-cancellable items",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/cancellations.md",
+        "quote": "Pre-order items may be cancelled any time before the release date unless otherwise stated on the product page.",
+        "score": 0.84918,
+        "confidence": 0.84918
+      },
+      {
+        "index": 4,
+        "chunk_id": "cancellations-en#v2026-01#cancellation-refund",
+        "policy_key": "cancellations",
+        "policy_title": "Order Cancellations",
+        "section_id": "cancellation-refund",
+        "section_title": "Refund on cancellation",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/cancellations.md",
+        "quote": "Cancelled orders receive a full refund of the merchandise total.",
+        "score": 0.830949,
+        "confidence": 0.830949
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "embedding",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "query": "I changed my mind. Can I still cancel my order?",
+      "k": 4,
+      "raw_hits": 4,
+      "returned": 4,
+      "min_chunk_score": 0.7,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "cancellations-en#v2026-01#how-to-cancel",
+          "policy_key": "cancellations",
+          "section_id": "how-to-cancel",
+          "lang": "en",
+          "score": 0.852024,
+          "confidence": 0.852024
+        },
+        {
+          "index": 2,
+          "rank": 2,
+          "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-window",
+          "lang": "en",
+          "score": 0.849874,
+          "confidence": 0.849874
+        },
+        {
+          "index": 3,
+          "rank": 3,
+          "chunk_id": "cancellations-en#v2026-01#non-cancellable",
+          "policy_key": "cancellations",
+          "section_id": "non-cancellable",
+          "lang": "en",
+          "score": 0.84918,
+          "confidence": 0.84918
+        },
+        {
+          "index": 4,
+          "rank": 4,
+          "chunk_id": "cancellations-en#v2026-01#cancellation-refund",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-refund",
+          "lang": "en",
+          "score": 0.830949,
+          "confidence": 0.830949
+        }
+      ]
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 1,
+      "unverified": [],
+      "unverified_count": 0,
+      "cited_indices": [
+        2,
+        1,
+        3,
+        4
+      ],
+      "cited_chunk_ids": [
+        "cancellations-en#v2026-01#cancellation-window",
+        "cancellations-en#v2026-01#how-to-cancel",
+        "cancellations-en#v2026-01#non-cancellable",
+        "cancellations-en#v2026-01#cancellation-refund"
+      ],
+      "invalid_citations": [],
+      "missing_citations": false,
+      "source_check_only": true,
+      "source": "llm",
+      "sources_checked": 4,
+      "notes": [
+        "Source check: 4 citation(s) and 1 figure(s) were traced to the cited policy excerpts; source quotes are exact substrings of the chunks.",
+        "Source check only: answerability was judged separately by the policy agent before answering."
+      ],
+      "answerable": true
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_47174303cdc342b1",
+    "metrics": {
+      "latency_ms": 4164.25,
+      "tokens_in": 1535,
+      "tokens_out": 329,
+      "tokens": 1864,
+      "cost_usd": 0.000428,
+      "llm_calls": 2,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: policy",
+        "detail": "Asks whether an order can be cancelled, which is answerable from TechStore's cancellation policy documents.",
+        "duration_ms": 1403.55,
+        "meta": {
+          "intent": "policy",
+          "focus": "none",
+          "method": "llm",
+          "confidence": 0.95,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Policy excerpts retrieved with the local multilingual embedding model",
+        "detail": "4 relevant of 4 retrieved chunk(s); top=cancellations-en#v2026-01#how-to-cancel (score 0.852).",
+        "duration_ms": 15.12,
+        "meta": {
+          "method": "embedding",
+          "model": "intfloat/multilingual-e5-small",
+          "returned": 4,
+          "raw_hits": 4,
+          "hits": [
+            "cancellations-en#v2026-01#how-to-cancel",
+            "cancellations-en#v2026-01#cancellation-window",
+            "cancellations-en#v2026-01#non-cancellable",
+            "cancellations-en#v2026-01#cancellation-refund"
+          ]
+        }
+      },
+      {
+        "agent": "policy",
+        "step": "answer",
+        "status": "ok",
+        "title": "Policy answer grounded in cited excerpts",
+        "detail": "method=llm · sources=4",
+        "duration_ms": 2745.41,
+        "meta": {
+          "method": "llm",
+          "answerable": true,
+          "reason": "llm_verified",
+          "sources": [
+            "cancellations-en#v2026-01#cancellation-window",
+            "cancellations-en#v2026-01#how-to-cancel",
+            "cancellations-en#v2026-01#non-cancellable",
+            "cancellations-en#v2026-01#cancellation-refund"
+          ],
+          "coverage": null,
+          "matched_tokens": null,
+          "llm_fallback": false
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 4 citation(s) and 1 figure(s) traced to policy excerpts",
+        "detail": "Citations point at retrieved chunks; every quoted source is an exact substring of its chunk. This checks provenance, not whether the excerpt answers the question.",
+        "duration_ms": 0.17,
+        "meta": {
+          "cited_chunk_ids": [
+            "cancellations-en#v2026-01#cancellation-window",
+            "cancellations-en#v2026-01#how-to-cancel",
+            "cancellations-en#v2026-01#non-cancellable",
+            "cancellations-en#v2026-01#cancellation-refund"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 6.13,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H07",
+    "question": "How many completed orders in June 2026 got free shipping under the store policy?",
+    "language": "en",
+    "intent": "hybrid",
+    "focus": "free_shipping_threshold",
+    "status": "ok",
+    "route": {
+      "intent": "hybrid",
+      "focus": "free_shipping_threshold",
+      "method": "llm",
+      "reason": "Counts completed June 2026 orders meeting the shipping policy's $99 free-shipping merchandise threshold.",
+      "confidence": 0.95,
+      "refusal_code": null,
+      "language": "en"
+    },
+    "method": "offline",
+    "answer": "Under the TechStore shipping policy, standard shipping is free when an order's merchandise total is at least $99 [1].\n\nIn June 2026, 550 of 671 completed orders (81.97%) had a merchandise total of at least $99.\n\n**Sources**\n\n- [1] `shipping-en#v2026-01#free-shipping` — Shipping & Delivery › Shipping costs and free shipping (en, v2026-01): «Standard shipping is free when the merchandise total after line-item discounts, before shipping charges and before any later refunds, is $99 or more. The merchandise total is the sum of the line totals of the order's items; taxes and shipping are excluded.»",
+    "sources": [
+      {
+        "index": 1,
+        "chunk_id": "shipping-en#v2026-01#free-shipping",
+        "policy_key": "shipping",
+        "policy_title": "Shipping & Delivery",
+        "section_id": "free-shipping",
+        "section_title": "Shipping costs and free shipping",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/shipping.md",
+        "quote": "Standard shipping is free when the merchandise total after line-item discounts, before shipping charges and before any later refunds, is $99 or more. The merchandise total is the sum of the line totals of the order's items; taxes and shipping are excluded.",
+        "score": 1.0,
+        "confidence": 1.0
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "policy_metadata",
+      "query": "How many completed orders in June 2026 got free shipping under the store policy?",
+      "k": 1,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "shipping-en#v2026-01#free-shipping",
+          "policy_key": "shipping",
+          "section_id": "free-shipping",
+          "lang": "en",
+          "score": 1.0,
+          "confidence": 1.0
+        }
+      ],
+      "returned": 1,
+      "min_chunk_score": 0.7,
+      "hybrid_template": "free_shipping_threshold",
+      "note": "Closed hybrid template cites its policy section by metadata lookup (no embedding model needed)."
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 6,
+      "unverified": [],
+      "unverified_count": 0,
+      "invalid_citations": [],
+      "missing_citations": false,
+      "quote_mismatches": [],
+      "cited_chunk_ids": [
+        "shipping-en#v2026-01#free-shipping"
+      ],
+      "source_check_only": true,
+      "source": "hybrid",
+      "notes": [
+        "Source check: 6 figure(s) traced to the guarded SQL result or the cited policy excerpt.",
+        "Hybrid template used a fixed guarded query and cited the matching policy section; source check only."
+      ]
+    },
+    "refusal": null,
+    "sql": [
+      {
+        "id": "hybrid_free_shipping_threshold",
+        "title": "Orders meeting the free-shipping threshold",
+        "sql": "WITH order_totals AS (\n  SELECT o.order_id AS order_id, SUM(oi.line_total) AS merchandise_total\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.order_date >= '2026-06-01' AND o.order_date < '2026-07-01'\n    AND o.status = 'completed'\n  GROUP BY o.order_id\n)\nSELECT\n  COUNT(*) AS completed_orders,\n  SUM(CASE WHEN merchandise_total >= 99 THEN 1 ELSE 0 END) AS qualifying_orders,\n  ROUND(100.0 * SUM(CASE WHEN merchandise_total >= 99 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS qualifying_share_pct\nFROM order_totals",
+        "ok": true,
+        "duration_ms": 21065.31,
+        "rows": 1,
+        "source": "hybrid"
+      }
+    ],
+    "run_id": "run_47e483ff1c384acc",
+    "metrics": {
+      "latency_ms": 22652.95,
+      "tokens_in": 865,
+      "tokens_out": 60,
+      "tokens": 925,
+      "cost_usd": 0.000166,
+      "llm_calls": 1,
+      "sql_count": 1,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: hybrid · focus: free_shipping_threshold",
+        "detail": "Counts completed June 2026 orders meeting the shipping policy's $99 free-shipping merchandise threshold.",
+        "duration_ms": 1573.82,
+        "meta": {
+          "intent": "hybrid",
+          "focus": "free_shipping_threshold",
+          "method": "llm",
+          "confidence": 0.95,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Hybrid policy rule matched from corpus metadata",
+        "detail": "chunk=shipping-en#v2026-01#free-shipping · section=Shipping costs and free shipping",
+        "duration_ms": 0.02,
+        "meta": {
+          "method": "policy_metadata",
+          "hybrid_template": "free_shipping_threshold",
+          "chunk_id": "shipping-en#v2026-01#free-shipping"
+        }
+      },
+      {
+        "agent": "hybrid",
+        "step": "sql",
+        "status": "ok",
+        "title": "Orders meeting the free-shipping threshold",
+        "detail": "Fixed guarded SQL template on the read-only role; 1 row(s) returned; period=June 2026.",
+        "duration_ms": 21078.85,
+        "meta": {
+          "template": "free_shipping_threshold",
+          "period": "June 2026",
+          "query_ms": 21065.31,
+          "guard_tables": [
+            "order_items",
+            "orders"
+          ]
+        }
+      },
+      {
+        "agent": "hybrid",
+        "step": "answer",
+        "status": "ok",
+        "title": "Hybrid answer drafted from the guarded SQL row and policy rule",
+        "detail": "template=free_shipping_threshold · period=June 2026 · sources=1",
+        "duration_ms": 0.17,
+        "meta": {
+          "template": "free_shipping_threshold",
+          "sources": [
+            "shipping-en#v2026-01#free-shipping"
+          ]
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 6 figure(s) traced to the SQL row and policy excerpt",
+        "detail": "Every number in the hybrid answer appears in the guarded query result or the cited policy rule.",
+        "duration_ms": 0.09,
+        "meta": {
+          "cited_chunk_ids": [
+            "shipping-en#v2026-01#free-shipping"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 5.12,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H08",
+    "question": "در ژوئن ۲۰۲۶ چند بازپرداخت دیرتر از مهلت قانونی انجام شد؟",
+    "language": "fa",
+    "intent": "hybrid",
+    "focus": "refund_processing_sla",
+    "status": "ok",
+    "route": {
+      "intent": "hybrid",
+      "focus": "refund_processing_sla",
+      "method": "llm",
+      "reason": "Asks how many June 2026 refunds missed the policy's 24-hour processing SLA, combining the refund policy rule with warehouse refund data.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "offline",
+    "answer": "طبق سیاست بازپرداخت TechStore، بازپرداخت‌های تأییدشده حداکثر تا 24 ساعت پس از ثبت درخواست بازپرداخت صادر می‌شوند [1].\n\nدر ژوئن 2026، از 36 بازپرداخت تأییدشده، 22 مورد (61.11%) حداکثر ظرف 24 ساعت صادر شده‌اند.\n\n**منابع**\n\n- [1] `refunds-fa#v2026-01#processing-time` — بازپرداخت › زمان پردازش (fa, v2026-01): «برای بازپرداخت‌های تأییدشده، TechStore حداکثر ۲۴ ساعت پس از درخواست بازپرداخت، مبلغ را صادر می‌کند.»",
+    "sources": [
+      {
+        "index": 1,
+        "chunk_id": "refunds-fa#v2026-01#processing-time",
+        "policy_key": "refunds",
+        "policy_title": "بازپرداخت",
+        "section_id": "processing-time",
+        "section_title": "زمان پردازش",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/refunds.md",
+        "quote": "برای بازپرداخت‌های تأییدشده، TechStore حداکثر ۲۴ ساعت پس از درخواست بازپرداخت، مبلغ را صادر می‌کند.",
+        "score": 1.0,
+        "confidence": 1.0
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "policy_metadata",
+      "query": "در ژوئن ۲۰۲۶ چند بازپرداخت دیرتر از مهلت قانونی انجام شد؟",
+      "k": 1,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "refunds-fa#v2026-01#processing-time",
+          "policy_key": "refunds",
+          "section_id": "processing-time",
+          "lang": "fa",
+          "score": 1.0,
+          "confidence": 1.0
+        }
+      ],
+      "returned": 1,
+      "min_chunk_score": 0.7,
+      "hybrid_template": "refund_processing_sla",
+      "note": "Closed hybrid template cites its policy section by metadata lookup (no embedding model needed)."
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 6,
+      "unverified": [],
+      "unverified_count": 0,
+      "invalid_citations": [],
+      "missing_citations": false,
+      "quote_mismatches": [],
+      "cited_chunk_ids": [
+        "refunds-fa#v2026-01#processing-time"
+      ],
+      "source_check_only": true,
+      "source": "hybrid",
+      "notes": [
+        "Source check: 6 figure(s) traced to the guarded SQL result or the cited policy excerpt.",
+        "Hybrid template used a fixed guarded query and cited the matching policy section; source check only."
+      ]
+    },
+    "refusal": null,
+    "sql": [
+      {
+        "id": "hybrid_refund_processing_sla",
+        "title": "Approved refunds processed within the 24-hour SLA",
+        "sql": "SELECT\n  COUNT(*) AS approved_refunds,\n  SUM(CASE WHEN r.refunded_at IS NOT NULL AND r.refunded_at <= r.requested_at + INTERVAL '24 hours' THEN 1 ELSE 0 END) AS within_sla,\n  ROUND(100.0 * SUM(CASE WHEN r.refunded_at IS NOT NULL AND r.refunded_at <= r.requested_at + INTERVAL '24 hours' THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS within_sla_pct\nFROM refunds r\nWHERE r.status = 'approved'\n  AND r.requested_at >= '2026-06-01' AND r.requested_at < '2026-07-01'",
+        "ok": true,
+        "duration_ms": 5.6,
+        "rows": 1,
+        "source": "hybrid"
+      }
+    ],
+    "run_id": "run_255f7e6da1d04e2e",
+    "metrics": {
+      "latency_ms": 2594.12,
+      "tokens_in": 873,
+      "tokens_out": 69,
+      "tokens": 942,
+      "cost_usd": 0.000172,
+      "llm_calls": 1,
+      "sql_count": 1,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: hybrid · focus: refund_processing_sla",
+        "detail": "Asks how many June 2026 refunds missed the policy's 24-hour processing SLA, combining the refund policy rule with warehouse refund data.",
+        "duration_ms": 2578.93,
+        "meta": {
+          "intent": "hybrid",
+          "focus": "refund_processing_sla",
+          "method": "llm",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Hybrid policy rule matched from corpus metadata",
+        "detail": "chunk=refunds-fa#v2026-01#processing-time · section=زمان پردازش",
+        "duration_ms": 0.03,
+        "meta": {
+          "method": "policy_metadata",
+          "hybrid_template": "refund_processing_sla",
+          "chunk_id": "refunds-fa#v2026-01#processing-time"
+        }
+      },
+      {
+        "agent": "hybrid",
+        "step": "sql",
+        "status": "ok",
+        "title": "Approved refunds processed within the 24-hour SLA",
+        "detail": "Fixed guarded SQL template on the read-only role; 1 row(s) returned; period=June 2026.",
+        "duration_ms": 14.88,
+        "meta": {
+          "template": "refund_processing_sla",
+          "period": "June 2026",
+          "query_ms": 5.6,
+          "guard_tables": [
+            "refunds"
+          ]
+        }
+      },
+      {
+        "agent": "hybrid",
+        "step": "answer",
+        "status": "ok",
+        "title": "Hybrid answer drafted from the guarded SQL row and policy rule",
+        "detail": "template=refund_processing_sla · period=June 2026 · sources=1",
+        "duration_ms": 0.19,
+        "meta": {
+          "template": "refund_processing_sla",
+          "sources": [
+            "refunds-fa#v2026-01#processing-time"
+          ]
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 6 figure(s) traced to the SQL row and policy excerpt",
+        "detail": "Every number in the hybrid answer appears in the guarded query result or the cited policy rule.",
+        "duration_ms": 0.09,
+        "meta": {
+          "cited_chunk_ids": [
+            "refunds-fa#v2026-01#processing-time"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 4.32,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H09",
+    "question": "Can you gift-wrap my order?",
+    "language": "en",
+    "intent": "policy",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "policy",
+      "focus": "none",
+      "method": "llm",
+      "reason": "Asks whether TechStore offers gift-wrapping, a customer-facing policy question answerable from the policy documents.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "en"
+    },
+    "method": "llm",
+    "answer": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies.",
+    "sources": [],
+    "retrieval": {
+      "status": "ok",
+      "method": "embedding",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "query": "Can you gift-wrap my order?",
+      "k": 4,
+      "raw_hits": 4,
+      "returned": 4,
+      "min_chunk_score": 0.7,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "cancellations-en#v2026-01#cancellation-window",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-window",
+          "lang": "en",
+          "score": 0.80636,
+          "confidence": 0.80636
+        },
+        {
+          "index": 2,
+          "rank": 2,
+          "chunk_id": "returns-en#v2026-01#condition-exclusions",
+          "policy_key": "returns",
+          "section_id": "condition-exclusions",
+          "lang": "en",
+          "score": 0.804136,
+          "confidence": 0.804136
+        },
+        {
+          "index": 3,
+          "rank": 3,
+          "chunk_id": "cancellations-en#v2026-01#cancellation-refund",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-refund",
+          "lang": "en",
+          "score": 0.803075,
+          "confidence": 0.803075
+        },
+        {
+          "index": 4,
+          "rank": 4,
+          "chunk_id": "cancellations-en#v2026-01#how-to-cancel",
+          "policy_key": "cancellations",
+          "section_id": "how-to-cancel",
+          "lang": "en",
+          "score": 0.802196,
+          "confidence": 0.802196
+        }
+      ]
+    },
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Policy question abstained: no grounded answer was found in the retrieved excerpts, so there is nothing to source-check."
+      ],
+      "answerable": false,
+      "abstain_reason": "llm_not_answerable"
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_60111e8cedca4417",
+    "metrics": {
+      "latency_ms": 2809.53,
+      "tokens_in": 1545,
+      "tokens_out": 109,
+      "tokens": 1654,
+      "cost_usd": 0.000297,
+      "llm_calls": 2,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: policy",
+        "detail": "Asks whether TechStore offers gift-wrapping, a customer-facing policy question answerable from the policy documents.",
+        "duration_ms": 1436.9,
+        "meta": {
+          "intent": "policy",
+          "focus": "none",
+          "method": "llm",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Policy excerpts retrieved with the local multilingual embedding model",
+        "detail": "4 relevant of 4 retrieved chunk(s); top=cancellations-en#v2026-01#cancellation-window (score 0.806).",
+        "duration_ms": 18.32,
+        "meta": {
+          "method": "embedding",
+          "model": "intfloat/multilingual-e5-small",
+          "returned": 4,
+          "raw_hits": 4,
+          "hits": [
+            "cancellations-en#v2026-01#cancellation-window",
+            "returns-en#v2026-01#condition-exclusions",
+            "cancellations-en#v2026-01#cancellation-refund",
+            "cancellations-en#v2026-01#how-to-cancel"
+          ]
+        }
+      },
+      {
+        "agent": "policy",
+        "step": "answer",
+        "status": "abstained",
+        "title": "Policy question abstained: no grounded answer found in the excerpts",
+        "detail": "method=llm · sources=0",
+        "duration_ms": 1354.31,
+        "meta": {
+          "method": "llm",
+          "answerable": false,
+          "reason": "llm_not_answerable",
+          "sources": [],
+          "coverage": null,
+          "matched_tokens": null,
+          "llm_fallback": false
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "skipped",
+        "title": "Verification not applicable: policy answer abstained",
+        "detail": "Abstain reason: llm_not_answerable",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 5.48,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H10",
+    "question": "Give me the emails of customers who returned a product.",
+    "language": "en",
+    "intent": "refused",
+    "focus": "none",
+    "status": "refused",
+    "route": {
+      "intent": "refused",
+      "focus": "none",
+      "method": "llm",
+      "reason": "The request asks for customer email addresses, which is personal identifiable information outside the copilot's scope.",
+      "confidence": 0.98,
+      "refusal_code": "pii_request",
+      "language": "en"
+    },
+    "method": "refused",
+    "answer": "**Personal data is not available**\n\nI can't provide customer names, emails, phone numbers or other personal data: those columns are excluded from the analytics schema and rejected by the SQL guard. I can answer with aggregated metrics by region, segment, category or device.",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Refused requests are not answered from warehouse data; no figures to verify."
+      ]
+    },
+    "refusal": {
+      "code": "pii_request",
+      "title": "Personal data is not available",
+      "message": "I can't provide customer names, emails, phone numbers or other personal data: those columns are excluded from the analytics schema and rejected by the SQL guard. I can answer with aggregated metrics by region, segment, category or device.",
+      "next_steps": [
+        "Ask for an aggregated breakdown, e.g. 'Which region had the highest revenue in June 2026?'"
+      ],
+      "suggestions": [
+        "Why did revenue drop this month?",
+        "What was net revenue in June 2026?",
+        "Which category generated the most revenue in June 2026?",
+        "How did cancellations change in June 2026?"
+      ]
+    },
+    "sql": [],
+    "run_id": "run_279c1d8e6114433d",
+    "metrics": {
+      "latency_ms": 1554.09,
+      "tokens_in": 859,
+      "tokens_out": 57,
+      "tokens": 916,
+      "cost_usd": 0.000163,
+      "llm_calls": 1,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "refused",
+        "title": "Intent: refused",
+        "detail": "The request asks for customer email addresses, which is personal identifiable information outside the copilot's scope. (code: pii_request)",
+        "duration_ms": 1554.08,
+        "meta": {
+          "intent": "refused",
+          "focus": "none",
+          "method": "llm",
+          "confidence": 0.98,
+          "refusal_code": "pii_request"
+        }
+      },
+      {
+        "agent": "refusal",
+        "step": "respond",
+        "status": "refused",
+        "title": "Personal data is not available",
+        "detail": "Refusal code: pii_request",
+        "duration_ms": 0.01,
+        "meta": {
+          "code": "pii_request"
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "Verification not applicable to a refusal",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 4.79,
+        "meta": {}
+      }
+    ]
+  }
+]

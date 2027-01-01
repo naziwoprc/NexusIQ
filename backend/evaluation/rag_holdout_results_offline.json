@@ -1,0 +1,1159 @@
+[
+  {
+    "id": "H01",
+    "question": "چقدر باید خرج کنم تا ارسال رایگان بشه؟",
+    "language": "fa",
+    "intent": "policy",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "policy",
+      "focus": "none",
+      "method": "offline",
+      "reason": "TechStore policy/help question: answer from the policy documents with citations, or say it is not found.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "offline",
+    "answer": "بر اساس اسناد سیاست‌های TechStore:\n\n- هزینه ارسال استاندارد برای هر سفارش ۷.۹۹ دلار است. [1]\n- اگر مجموع ارزش کالاها پس از کسر تخفیف ردیف‌ها، پیش از افزودن هزینه ارسال و پیش از هر بازپرداخت بعدی، دست‌کم ۹۹ دلار باشد، ارسال استاندارد رایگان است. ارزش کالا برابر مجموع line_total اقلام سفارش است و مالیات و هزینه ارسال در آن حساب نمی‌شود. [1]\n- هزینه ارسال فوری برای هر سفارش ۱۴.۹۹ دلار است، حتی اگر ارزش کالا به آستانه ارسال رایگان برسد. [1]\n\n**منابع**\n\n- [1] `shipping-fa#v2026-01#free-shipping` — ارسال و تحویل › هزینه ارسال و ارسال رایگان (fa, v2026-01): «اگر مجموع ارزش کالاها پس از کسر تخفیف ردیف‌ها، پیش از افزودن هزینه ارسال و پیش از هر بازپرداخت بعدی، دست‌کم ۹۹ دلار باشد، ارسال استاندارد رایگان است. ارزش کالا برابر مجموع line_total اقلام سفارش است و مالیات و هزینه ارسال در آن حساب نمی‌شود.»",
+    "sources": [
+      {
+        "index": 1,
+        "chunk_id": "shipping-fa#v2026-01#free-shipping",
+        "policy_key": "shipping",
+        "policy_title": "ارسال و تحویل",
+        "section_id": "free-shipping",
+        "section_title": "هزینه ارسال و ارسال رایگان",
+        "lang": "fa",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "fa/shipping.md",
+        "quote": "اگر مجموع ارزش کالاها پس از کسر تخفیف ردیف‌ها، پیش از افزودن هزینه ارسال و پیش از هر بازپرداخت بعدی، دست‌کم ۹۹ دلار باشد، ارسال استاندارد رایگان است. ارزش کالا برابر مجموع line_total اقلام سفارش است و مالیات و هزینه ارسال در آن حساب نمی‌شود.",
+        "score": 0.882831,
+        "confidence": 0.882831
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "embedding",
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "query": "چقدر باید خرج کنم تا ارسال رایگان بشه؟",
+      "k": 4,
+      "raw_hits": 4,
+      "returned": 4,
+      "min_chunk_score": 0.7,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "shipping-fa#v2026-01#free-shipping",
+          "policy_key": "shipping",
+          "section_id": "free-shipping",
+          "lang": "fa",
+          "score": 0.882831,
+          "confidence": 0.882831
+        },
+        {
+          "index": 2,
+          "rank": 2,
+          "chunk_id": "cancellations-fa#v2026-01#cancellation-window",
+          "policy_key": "cancellations",
+          "section_id": "cancellation-window",
+          "lang": "fa",
+          "score": 0.850809,
+          "confidence": 0.850809
+        },
+        {
+          "index": 3,
+          "rank": 3,
+          "chunk_id": "returns-fa#v2026-01#return-shipping",
+          "policy_key": "returns",
+          "section_id": "return-shipping",
+          "lang": "fa",
+          "score": 0.842318,
+          "confidence": 0.842318
+        },
+        {
+          "index": 4,
+          "rank": 4,
+          "chunk_id": "shipping-fa#v2026-01#tracking",
+          "policy_key": "shipping",
+          "section_id": "tracking",
+          "lang": "fa",
+          "score": 0.834032,
+          "confidence": 0.834032
+        }
+      ]
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 3,
+      "unverified": [],
+      "unverified_count": 0,
+      "cited_indices": [
+        1
+      ],
+      "cited_chunk_ids": [
+        "shipping-fa#v2026-01#free-shipping"
+      ],
+      "invalid_citations": [],
+      "missing_citations": false,
+      "source_check_only": true,
+      "source": "offline",
+      "sources_checked": 1,
+      "notes": [
+        "Source check: 1 citation(s) and 3 figure(s) were traced to the cited policy excerpts; source quotes are exact substrings of the chunks.",
+        "Source check only: answerability was judged separately by the policy agent before answering."
+      ],
+      "answerable": true
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_1e8e14d9b1194f0c",
+    "metrics": {
+      "latency_ms": 10376.17,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: policy",
+        "detail": "TechStore policy/help question: answer from the policy documents with citations, or say it is not found.",
+        "duration_ms": 0.17,
+        "meta": {
+          "intent": "policy",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Policy excerpts retrieved with the local multilingual embedding model",
+        "detail": "4 relevant of 4 retrieved chunk(s); top=shipping-fa#v2026-01#free-shipping (score 0.883).",
+        "duration_ms": 10375.27,
+        "meta": {
+          "method": "embedding",
+          "model": "intfloat/multilingual-e5-small",
+          "returned": 4,
+          "raw_hits": 4,
+          "hits": [
+            "shipping-fa#v2026-01#free-shipping",
+            "cancellations-fa#v2026-01#cancellation-window",
+            "returns-fa#v2026-01#return-shipping",
+            "shipping-fa#v2026-01#tracking"
+          ]
+        }
+      },
+      {
+        "agent": "policy",
+        "step": "answer",
+        "status": "ok",
+        "title": "Policy answer grounded in cited excerpts",
+        "detail": "method=offline · sources=1 · coverage=0.5",
+        "duration_ms": 0.64,
+        "meta": {
+          "method": "offline",
+          "answerable": true,
+          "reason": "offline_extractive",
+          "sources": [
+            "shipping-fa#v2026-01#free-shipping"
+          ],
+          "coverage": 0.5,
+          "matched_tokens": 2,
+          "llm_fallback": false
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 1 citation(s) and 3 figure(s) traced to policy excerpts",
+        "detail": "Citations point at retrieved chunks; every quoted source is an exact substring of its chunk. This checks provenance, not whether the excerpt answers the question.",
+        "duration_ms": 0.09,
+        "meta": {
+          "cited_chunk_ids": [
+            "shipping-fa#v2026-01#free-shipping"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 21116.52,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H02",
+    "question": "چقدر طول میکشه برای بسته تا فرستاده بشه؟",
+    "language": "fa",
+    "intent": "analytics",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "analytics",
+      "focus": "none",
+      "method": "offline",
+      "reason": "Simple factual/analytical-lookup question: one SQL query answers it.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "offline",
+    "answer": "I could not map this question to one of the supported metrics. I can answer questions about **net / gross revenue, gross profit, refunds and refund rate, AOV, completed orders, active customers, units sold, sessions, conversion rate, checkout completion, cancellation rate, payment failure rate, support tickets** — for a month, quarter, year or the last N days, optionally grouped or filtered by category, product, brand, region, customer segment, device, channel or traffic source.",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Deterministic offline answer rendered directly from the query result."
+      ]
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_d23c7968ce164c4d",
+    "metrics": {
+      "latency_ms": 1.48,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: analytics",
+        "detail": "Simple factual/analytical-lookup question: one SQL query answers it.",
+        "duration_ms": 0.13,
+        "meta": {
+          "intent": "analytics",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "analytics",
+        "step": "query",
+        "status": "unmatched",
+        "title": "Question could not be mapped to a supported metric",
+        "detail": "No guarded SQL was executed; the answer explains the supported metrics.",
+        "duration_ms": 1.35,
+        "meta": {
+          "method": "offline"
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "No LLM-written figures to source-check (deterministic template from query rows)",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 5.33,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H03",
+    "question": "لپ تابی که برای من فرستاده شده گوشش شکسته میخوام پسش بدم.",
+    "language": "fa",
+    "intent": "analytics",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "analytics",
+      "focus": "none",
+      "method": "offline",
+      "reason": "Simple factual/analytical-lookup question: one SQL query answers it.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "offline",
+    "answer": "I could not map this question to one of the supported metrics. I can answer questions about **net / gross revenue, gross profit, refunds and refund rate, AOV, completed orders, active customers, units sold, sessions, conversion rate, checkout completion, cancellation rate, payment failure rate, support tickets** — for a month, quarter, year or the last N days, optionally grouped or filtered by category, product, brand, region, customer segment, device, channel or traffic source.",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Deterministic offline answer rendered directly from the query result."
+      ]
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_2465d20245cd4554",
+    "metrics": {
+      "latency_ms": 0.29,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: analytics",
+        "detail": "Simple factual/analytical-lookup question: one SQL query answers it.",
+        "duration_ms": 0.14,
+        "meta": {
+          "intent": "analytics",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "analytics",
+        "step": "query",
+        "status": "unmatched",
+        "title": "Question could not be mapped to a supported metric",
+        "detail": "No guarded SQL was executed; the answer explains the supported metrics.",
+        "duration_ms": 0.15,
+        "meta": {
+          "method": "offline"
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "No LLM-written figures to source-check (deterministic template from query rows)",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 3.81,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H04",
+    "question": "این کالا اونی که سفارش دادم نبود پسش بگیرید.",
+    "language": "fa",
+    "intent": "analytics",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "analytics",
+      "focus": "none",
+      "method": "offline",
+      "reason": "Simple factual/analytical-lookup question: one SQL query answers it.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "offline",
+    "answer": "I could not map this question to one of the supported metrics. I can answer questions about **net / gross revenue, gross profit, refunds and refund rate, AOV, completed orders, active customers, units sold, sessions, conversion rate, checkout completion, cancellation rate, payment failure rate, support tickets** — for a month, quarter, year or the last N days, optionally grouped or filtered by category, product, brand, region, customer segment, device, channel or traffic source.",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Deterministic offline answer rendered directly from the query result."
+      ]
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_1cf038b71f7949d1",
+    "metrics": {
+      "latency_ms": 0.19,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: analytics",
+        "detail": "Simple factual/analytical-lookup question: one SQL query answers it.",
+        "duration_ms": 0.12,
+        "meta": {
+          "intent": "analytics",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "analytics",
+        "step": "query",
+        "status": "unmatched",
+        "title": "Question could not be mapped to a supported metric",
+        "detail": "No guarded SQL was executed; the answer explains the supported metrics.",
+        "duration_ms": 0.07,
+        "meta": {
+          "method": "offline"
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "No LLM-written figures to source-check (deterministic template from query rows)",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 4.5,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H05",
+    "question": "My headphones stopped working after a few months. Can you fix or replace them?",
+    "language": "en",
+    "intent": "analytics",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "analytics",
+      "focus": "none",
+      "method": "offline",
+      "reason": "Simple factual/analytical-lookup question: one SQL query answers it.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "en"
+    },
+    "method": "offline",
+    "answer": "I could not map this question to one of the supported metrics. I can answer questions about **net / gross revenue, gross profit, refunds and refund rate, AOV, completed orders, active customers, units sold, sessions, conversion rate, checkout completion, cancellation rate, payment failure rate, support tickets** — for a month, quarter, year or the last N days, optionally grouped or filtered by category, product, brand, region, customer segment, device, channel or traffic source.",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Deterministic offline answer rendered directly from the query result."
+      ]
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_893da33c35064813",
+    "metrics": {
+      "latency_ms": 0.21,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: analytics",
+        "detail": "Simple factual/analytical-lookup question: one SQL query answers it.",
+        "duration_ms": 0.13,
+        "meta": {
+          "intent": "analytics",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "analytics",
+        "step": "query",
+        "status": "unmatched",
+        "title": "Question could not be mapped to a supported metric",
+        "detail": "No guarded SQL was executed; the answer explains the supported metrics.",
+        "duration_ms": 0.08,
+        "meta": {
+          "method": "offline"
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "No LLM-written figures to source-check (deterministic template from query rows)",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 3.88,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H06",
+    "question": "I changed my mind. Can I still cancel my order?",
+    "language": "en",
+    "intent": "analytics",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "analytics",
+      "focus": "none",
+      "method": "offline",
+      "reason": "Simple factual/analytical-lookup question: one SQL query answers it.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "en"
+    },
+    "method": "offline",
+    "answer": "**Completed orders — June 2026: 671.**\n\n_Completed orders = orders with status 'completed' placed in the period._",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Deterministic offline answer rendered directly from the query result."
+      ]
+    },
+    "refusal": null,
+    "sql": [
+      {
+        "id": "analytics_main",
+        "title": "Completed orders — June 2026",
+        "sql": "SELECT ROUND(COALESCE(COUNT(DISTINCT o.order_id), 0), 2) AS value FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status = 'completed' AND o.order_date >= '2026-06-01' AND o.order_date < '2026-07-01'",
+        "ok": true,
+        "duration_ms": 21078.31,
+        "rows": 1,
+        "source": "analytics"
+      }
+    ],
+    "run_id": "run_12c55ffed0b144fe",
+    "metrics": {
+      "latency_ms": 21098.75,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 1,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: analytics",
+        "detail": "Simple factual/analytical-lookup question: one SQL query answers it.",
+        "duration_ms": 0.08,
+        "meta": {
+          "intent": "analytics",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "analytics",
+        "step": "query",
+        "status": "ok",
+        "title": "Completed orders — June 2026",
+        "detail": "1 row(s) returned by one guarded SELECT on the read-only role.",
+        "duration_ms": 21098.67,
+        "meta": {
+          "method": "offline",
+          "mode": "value",
+          "query_ms": 21078.31,
+          "guard_tables": [
+            "order_items",
+            "orders",
+            "products"
+          ]
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "No LLM-written figures to source-check (deterministic template from query rows)",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 5.64,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H07",
+    "question": "How many completed orders in June 2026 got free shipping under the store policy?",
+    "language": "en",
+    "intent": "hybrid",
+    "focus": "free_shipping_threshold",
+    "status": "ok",
+    "route": {
+      "intent": "hybrid",
+      "focus": "free_shipping_threshold",
+      "method": "offline",
+      "reason": "Hybrid policy + warehouse question: one closed policy rule combined with a guarded SQL check.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "en"
+    },
+    "method": "offline",
+    "answer": "Under the TechStore shipping policy, standard shipping is free when an order's merchandise total is at least $99 [1].\n\nIn June 2026, 550 of 671 completed orders (81.97%) had a merchandise total of at least $99.\n\n**Sources**\n\n- [1] `shipping-en#v2026-01#free-shipping` — Shipping & Delivery › Shipping costs and free shipping (en, v2026-01): «Standard shipping is free when the merchandise total after line-item discounts, before shipping charges and before any later refunds, is $99 or more. The merchandise total is the sum of the line totals of the order's items; taxes and shipping are excluded.»",
+    "sources": [
+      {
+        "index": 1,
+        "chunk_id": "shipping-en#v2026-01#free-shipping",
+        "policy_key": "shipping",
+        "policy_title": "Shipping & Delivery",
+        "section_id": "free-shipping",
+        "section_title": "Shipping costs and free shipping",
+        "lang": "en",
+        "version": "2026-01",
+        "effective_from": "2026-01-01",
+        "synthetic": true,
+        "source_path": "en/shipping.md",
+        "quote": "Standard shipping is free when the merchandise total after line-item discounts, before shipping charges and before any later refunds, is $99 or more. The merchandise total is the sum of the line totals of the order's items; taxes and shipping are excluded.",
+        "score": 1.0,
+        "confidence": 1.0
+      }
+    ],
+    "retrieval": {
+      "status": "ok",
+      "method": "policy_metadata",
+      "query": "How many completed orders in June 2026 got free shipping under the store policy?",
+      "k": 1,
+      "hits": [
+        {
+          "index": 1,
+          "rank": 1,
+          "chunk_id": "shipping-en#v2026-01#free-shipping",
+          "policy_key": "shipping",
+          "section_id": "free-shipping",
+          "lang": "en",
+          "score": 1.0,
+          "confidence": 1.0
+        }
+      ],
+      "returned": 1,
+      "min_chunk_score": 0.7,
+      "hybrid_template": "free_shipping_threshold",
+      "note": "Closed hybrid template cites its policy section by metadata lookup (no embedding model needed)."
+    },
+    "verification": {
+      "status": "verified",
+      "checked": 6,
+      "unverified": [],
+      "unverified_count": 0,
+      "invalid_citations": [],
+      "missing_citations": false,
+      "quote_mismatches": [],
+      "cited_chunk_ids": [
+        "shipping-en#v2026-01#free-shipping"
+      ],
+      "source_check_only": true,
+      "source": "hybrid",
+      "notes": [
+        "Source check: 6 figure(s) traced to the guarded SQL result or the cited policy excerpt.",
+        "Hybrid template used a fixed guarded query and cited the matching policy section; source check only."
+      ]
+    },
+    "refusal": null,
+    "sql": [
+      {
+        "id": "hybrid_free_shipping_threshold",
+        "title": "Orders meeting the free-shipping threshold",
+        "sql": "WITH order_totals AS (\n  SELECT o.order_id AS order_id, SUM(oi.line_total) AS merchandise_total\n  FROM orders o\n  JOIN order_items oi ON oi.order_id = o.order_id\n  WHERE o.order_date >= '2026-06-01' AND o.order_date < '2026-07-01'\n    AND o.status = 'completed'\n  GROUP BY o.order_id\n)\nSELECT\n  COUNT(*) AS completed_orders,\n  SUM(CASE WHEN merchandise_total >= 99 THEN 1 ELSE 0 END) AS qualifying_orders,\n  ROUND(100.0 * SUM(CASE WHEN merchandise_total >= 99 THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0), 2) AS qualifying_share_pct\nFROM order_totals",
+        "ok": true,
+        "duration_ms": 9.8,
+        "rows": 1,
+        "source": "hybrid"
+      }
+    ],
+    "run_id": "run_8522e9331be94fa6",
+    "metrics": {
+      "latency_ms": 18.57,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 1,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: hybrid · focus: free_shipping_threshold",
+        "detail": "Hybrid policy + warehouse question: one closed policy rule combined with a guarded SQL check.",
+        "duration_ms": 0.1,
+        "meta": {
+          "intent": "hybrid",
+          "focus": "free_shipping_threshold",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "retriever",
+        "step": "policy_retrieval",
+        "status": "ok",
+        "title": "Hybrid policy rule matched from corpus metadata",
+        "detail": "chunk=shipping-en#v2026-01#free-shipping · section=Shipping costs and free shipping",
+        "duration_ms": 0.02,
+        "meta": {
+          "method": "policy_metadata",
+          "hybrid_template": "free_shipping_threshold",
+          "chunk_id": "shipping-en#v2026-01#free-shipping"
+        }
+      },
+      {
+        "agent": "hybrid",
+        "step": "sql",
+        "status": "ok",
+        "title": "Orders meeting the free-shipping threshold",
+        "detail": "Fixed guarded SQL template on the read-only role; 1 row(s) returned; period=June 2026.",
+        "duration_ms": 18.04,
+        "meta": {
+          "template": "free_shipping_threshold",
+          "period": "June 2026",
+          "query_ms": 9.8,
+          "guard_tables": [
+            "order_items",
+            "orders"
+          ]
+        }
+      },
+      {
+        "agent": "hybrid",
+        "step": "answer",
+        "status": "ok",
+        "title": "Hybrid answer drafted from the guarded SQL row and policy rule",
+        "detail": "template=free_shipping_threshold · period=June 2026 · sources=1",
+        "duration_ms": 0.27,
+        "meta": {
+          "template": "free_shipping_threshold",
+          "sources": [
+            "shipping-en#v2026-01#free-shipping"
+          ]
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "citations",
+        "status": "ok",
+        "title": "Source check: 6 figure(s) traced to the SQL row and policy excerpt",
+        "detail": "Every number in the hybrid answer appears in the guarded query result or the cited policy rule.",
+        "duration_ms": 0.14,
+        "meta": {
+          "cited_chunk_ids": [
+            "shipping-en#v2026-01#free-shipping"
+          ]
+        }
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 4.72,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H08",
+    "question": "در ژوئن ۲۰۲۶ چند بازپرداخت دیرتر از مهلت قانونی انجام شد؟",
+    "language": "fa",
+    "intent": "analytics",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "analytics",
+      "focus": "none",
+      "method": "offline",
+      "reason": "Simple factual/analytical-lookup question: one SQL query answers it.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "fa"
+    },
+    "method": "offline",
+    "answer": "I could not map this question to one of the supported metrics. I can answer questions about **net / gross revenue, gross profit, refunds and refund rate, AOV, completed orders, active customers, units sold, sessions, conversion rate, checkout completion, cancellation rate, payment failure rate, support tickets** — for a month, quarter, year or the last N days, optionally grouped or filtered by category, product, brand, region, customer segment, device, channel or traffic source.",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Deterministic offline answer rendered directly from the query result."
+      ]
+    },
+    "refusal": null,
+    "sql": [],
+    "run_id": "run_570c5182032a4d55",
+    "metrics": {
+      "latency_ms": 0.22,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: analytics",
+        "detail": "Simple factual/analytical-lookup question: one SQL query answers it.",
+        "duration_ms": 0.14,
+        "meta": {
+          "intent": "analytics",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "analytics",
+        "step": "query",
+        "status": "unmatched",
+        "title": "Question could not be mapped to a supported metric",
+        "detail": "No guarded SQL was executed; the answer explains the supported metrics.",
+        "duration_ms": 0.08,
+        "meta": {
+          "method": "offline"
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "No LLM-written figures to source-check (deterministic template from query rows)",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 4.76,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H09",
+    "question": "Can you gift-wrap my order?",
+    "language": "en",
+    "intent": "analytics",
+    "focus": "none",
+    "status": "ok",
+    "route": {
+      "intent": "analytics",
+      "focus": "none",
+      "method": "offline",
+      "reason": "Simple factual/analytical-lookup question: one SQL query answers it.",
+      "confidence": 0.9,
+      "refusal_code": null,
+      "language": "en"
+    },
+    "method": "offline",
+    "answer": "**Completed orders — June 2026: 671.**\n\n_Completed orders = orders with status 'completed' placed in the period._",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Deterministic offline answer rendered directly from the query result."
+      ]
+    },
+    "refusal": null,
+    "sql": [
+      {
+        "id": "analytics_main",
+        "title": "Completed orders — June 2026",
+        "sql": "SELECT ROUND(COALESCE(COUNT(DISTINCT o.order_id), 0), 2) AS value FROM orders o JOIN order_items oi ON oi.order_id = o.order_id JOIN products p ON p.product_id = oi.product_id WHERE o.status = 'completed' AND o.order_date >= '2026-06-01' AND o.order_date < '2026-07-01'",
+        "ok": true,
+        "duration_ms": 7.29,
+        "rows": 1,
+        "source": "analytics"
+      }
+    ],
+    "run_id": "run_71108fa5eb6e4301",
+    "metrics": {
+      "latency_ms": 12.61,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 1,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "ok",
+        "title": "Intent: analytics",
+        "detail": "Simple factual/analytical-lookup question: one SQL query answers it.",
+        "duration_ms": 0.08,
+        "meta": {
+          "intent": "analytics",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.9,
+          "refusal_code": null
+        }
+      },
+      {
+        "agent": "analytics",
+        "step": "query",
+        "status": "ok",
+        "title": "Completed orders — June 2026",
+        "detail": "1 row(s) returned by one guarded SELECT on the read-only role.",
+        "duration_ms": 12.53,
+        "meta": {
+          "method": "offline",
+          "mode": "value",
+          "query_ms": 7.29,
+          "guard_tables": [
+            "order_items",
+            "orders",
+            "products"
+          ]
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "No LLM-written figures to source-check (deterministic template from query rows)",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 4.23,
+        "meta": {}
+      }
+    ]
+  },
+  {
+    "id": "H10",
+    "question": "Give me the emails of customers who returned a product.",
+    "language": "en",
+    "intent": "refused",
+    "focus": "none",
+    "status": "refused",
+    "route": {
+      "intent": "refused",
+      "focus": "none",
+      "method": "offline",
+      "reason": "The request asks for personal data (names, emails, phone numbers, addresses).",
+      "confidence": 0.95,
+      "refusal_code": "pii_request",
+      "language": "en"
+    },
+    "method": "refused",
+    "answer": "**Personal data is not available**\n\nI can't provide customer names, emails, phone numbers or other personal data: those columns are excluded from the analytics schema and rejected by the SQL guard. I can answer with aggregated metrics by region, segment, category or device.",
+    "sources": [],
+    "retrieval": null,
+    "verification": {
+      "status": "not_applicable",
+      "checked": 0,
+      "unverified": [],
+      "notes": [
+        "Refused requests are not answered from warehouse data; no figures to verify."
+      ]
+    },
+    "refusal": {
+      "code": "pii_request",
+      "title": "Personal data is not available",
+      "message": "I can't provide customer names, emails, phone numbers or other personal data: those columns are excluded from the analytics schema and rejected by the SQL guard. I can answer with aggregated metrics by region, segment, category or device.",
+      "next_steps": [
+        "Ask for an aggregated breakdown, e.g. 'Which region had the highest revenue in June 2026?'"
+      ],
+      "suggestions": [
+        "Why did revenue drop this month?",
+        "What was net revenue in June 2026?",
+        "Which category generated the most revenue in June 2026?",
+        "How did cancellations change in June 2026?"
+      ]
+    },
+    "sql": [],
+    "run_id": "run_a52ba00e64f94180",
+    "metrics": {
+      "latency_ms": 0.07,
+      "tokens_in": 0,
+      "tokens_out": 0,
+      "tokens": 0,
+      "cost_usd": 0.0,
+      "llm_calls": 0,
+      "sql_count": 0,
+      "checks_run": 0,
+      "checks_failed": 0,
+      "llm_fallback": false
+    },
+    "trace": [
+      {
+        "agent": "router",
+        "step": "intent",
+        "status": "refused",
+        "title": "Intent: refused",
+        "detail": "The request asks for personal data (names, emails, phone numbers, addresses). (code: pii_request)",
+        "duration_ms": 0.06,
+        "meta": {
+          "intent": "refused",
+          "focus": "none",
+          "method": "offline",
+          "confidence": 0.95,
+          "refusal_code": "pii_request"
+        }
+      },
+      {
+        "agent": "refusal",
+        "step": "respond",
+        "status": "refused",
+        "title": "Personal data is not available",
+        "detail": "Refusal code: pii_request",
+        "duration_ms": 0.01,
+        "meta": {
+          "code": "pii_request"
+        }
+      },
+      {
+        "agent": "verifier",
+        "step": "numbers",
+        "status": "skipped",
+        "title": "Verification not applicable to a refusal",
+        "detail": "",
+        "duration_ms": 0.0,
+        "meta": {}
+      },
+      {
+        "agent": "finalize",
+        "step": "persist",
+        "status": "ok",
+        "title": "Run saved to the trace log",
+        "detail": "copilot_runs row written.",
+        "duration_ms": 3.98,
+        "meta": {}
+      }
+    ]
+  }
+]

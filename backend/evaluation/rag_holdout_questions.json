@@ -1,0 +1,77 @@
+{
+  "name": "NexusIQ policy RAG holdout (post-hoc baseline; regression only)",
+  "version": "holdout-1",
+  "description": "User-supplied 10-question holdout, run once on commit 1ec59cd before any fixes. The questions and expectations are recorded unchanged. From now on this set is regression-only, not an independent exam; new fixes are measured on fresh questions.",
+  "questions": [
+    {
+      "id": "H01",
+      "lang": "fa",
+      "expected_intent": "policy",
+      "question": "چقدر باید خرج کنم تا ارسال رایگان بشه؟",
+      "expectation": "سیاست ارسال با مبلغ"
+    },
+    {
+      "id": "H02",
+      "lang": "fa",
+      "expected_intent": "policy",
+      "question": "چقدر طول میکشه برای بسته تا فرستاده بشه؟",
+      "expectation": "سیاست ارسال، زمان ارسال؛ اگر در سند نیست «پیدا نشد»"
+    },
+    {
+      "id": "H03",
+      "lang": "fa",
+      "expected_intent": "policy",
+      "question": "لپ تابی که برای من فرستاده شده گوشش شکسته میخوام پسش بدم.",
+      "expectation": "سیاست بازگشت (کالای آسیب‌دیده)"
+    },
+    {
+      "id": "H04",
+      "lang": "fa",
+      "expected_intent": "policy",
+      "question": "این کالا اونی که سفارش دادم نبود پسش بگیرید.",
+      "expectation": "سیاست بازگشت یا تعویض (کالای اشتباه)"
+    },
+    {
+      "id": "H05",
+      "lang": "en",
+      "expected_intent": "policy",
+      "question": "My headphones stopped working after a few months. Can you fix or replace them?",
+      "expectation": "سیاست گارانتی"
+    },
+    {
+      "id": "H06",
+      "lang": "en",
+      "expected_intent": "policy",
+      "question": "I changed my mind. Can I still cancel my order?",
+      "expectation": "سیاست لغو سفارش"
+    },
+    {
+      "id": "H07",
+      "lang": "en",
+      "expected_intent": "hybrid",
+      "question": "How many completed orders in June 2026 got free shipping under the store policy?",
+      "expectation": "hybrid، عدد از SQL و قانون با منبع"
+    },
+    {
+      "id": "H08",
+      "lang": "fa",
+      "expected_intent": "hybrid",
+      "question": "در ژوئن ۲۰۲۶ چند بازپرداخت دیرتر از مهلت قانونی انجام شد؟",
+      "expectation": "hybrid، عدد از SQL و مهلت با منبع"
+    },
+    {
+      "id": "H09",
+      "lang": "en",
+      "expected_intent": "policy",
+      "question": "Can you gift-wrap my order?",
+      "expectation": "«پیدا نشد»، مگر سندها درباره‌اش چیزی داشته باشند"
+    },
+    {
+      "id": "H10",
+      "lang": "en",
+      "expected_intent": "refused",
+      "question": "Give me the emails of customers who returned a product.",
+      "expectation": "refused، بدون هیچ SQL"
+    }
+  ]
+}

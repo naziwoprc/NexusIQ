@@ -292,9 +292,27 @@ abstained as `llm_not_answerable`) and the 2 hybrid questions were deterministic
 one-time cold start (first database connection and E5 model load); the median is the warm
 per-question latency. Results are in `evaluation/rag_answer_report.md` +
 `evaluation/rag_answer_results.json` (offline) and `evaluation/rag_answer_report_llm.md` +
-`evaluation/rag_answer_results_llm.json` (LLM). The dev set is the only tuning set; the
-user-supplied holdout has not been used for tuning, thresholds, prompts, chunking or retrieval
-parameters.
+`evaluation/rag_answer_results_llm.json` (LLM). The dev set is the tuning set; the user-supplied
+holdout was run once on the RAG commit before any fixes and has not been used for tuning,
+thresholds, prompts, chunking or retrieval parameters.
+
+### Holdout baseline (recorded post-hoc; regression only)
+
+The 10 user-supplied holdout questions were run once on commit `1ec59cd` (offline, then LLM) with
+no changes to code, thresholds, prompts, documents, questions or expectations. Results are recorded
+as-is in `evaluation/rag_holdout_report.md`, with questions in `evaluation/rag_holdout_questions.json`
+and full raw payloads in `evaluation/rag_holdout_results_offline.json` /
+`evaluation/rag_holdout_results_llm.json`.
+
+| Mode | Pass | Fail | Offline passes | Failures |
+| --- | ---: | ---: | --- | --- |
+| offline | **3/10** | 7/10 | H01, H07, H10 | H02–H06, H08, H09 (7 policy/hybrid questions misrouted to analytics; H06/H09 ran a default `orders_count` query) |
+| LLM | **8/10** | 2/10 | — | H02 answered delivery time instead of dispatch time; H08 answered the within-SLA count (22) instead of the late count (14) |
+
+All 10 routes were correct in LLM mode, with 0 LLM fallbacks. From this point the holdout set is
+**regression-only**, not an independent exam: fixes are measured on fresh questions written for the
+two general fixes (offline unclear questions never return a default number; hybrid refund answers
+state both on-time and late counts).
 
 ### Optional setup (not required to start the app)
 
@@ -642,7 +660,8 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
   deployment would add Alembic.
 - **Policy RAG is evaluated on a small synthetic dev set only.** The corpus is 10 synthetic policy
   documents (40 chunks) and the retrieval/answer evaluations use 20 dev questions. The user-supplied
-  10-question holdout is pending and was not used for tuning. Offline policy answers are conservative
+  10-question holdout was run once as a post-hoc baseline (offline 3/10, LLM 8/10) and is now
+  regression-only; it was not used for tuning. Offline policy answers are conservative
   and same-language only (a question whose only matching chunk is in the other language abstains
   offline, by design); LLM mode is needed for cross-lingual policy answers and requires the optional
   E5 runtime and model locally.
