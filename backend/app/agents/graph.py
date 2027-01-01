@@ -912,6 +912,8 @@ def _build_payload(state: CopilotState) -> dict[str, Any]:
         period, comparison = query.get("period"), query.get("comparison")
     elif inv:
         period, comparison = inv["period"], inv["previous"]
+    elif state.get("hybrid"):
+        period = (state.get("hybrid") or {}).get("period")
     return {
         "run_id": state["run_id"],
         "conversation_id": state["conversation_id"],

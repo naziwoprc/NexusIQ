@@ -68,6 +68,20 @@ def test_refusals(question: str, code: str) -> None:
     assert detect_refusal(question) is not None
 
 
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Why is the sky blue?",
+        "چرا آسمان آبی است؟",
+        "Where is my order?",
+        "Why is my invoice wrong?",
+    ],
+)
+def test_unclear_questions_do_not_start_the_investigation(question: str) -> None:
+    d = offline_route(question)
+    assert d.intent == "analytics" and d.focus == "none"
+
+
 def test_refusal_does_not_fire_on_legit_analytics() -> None:
     for q in (
         "What was net revenue in June 2026?",

@@ -188,6 +188,22 @@ def test_unanswerable_in_scope_question_falls_back_cleanly() -> None:
     assert all(s["agent"] != "investigator" for s in p["trace"])
 
 
+def test_unclear_order_question_returns_no_default_number_or_sql() -> None:
+    p = run_copilot("Where is my order?", conversation_id="pytest-unclear-order")
+    assert p["status"] == "ok" and p["intent"] == "analytics" and p["method"] == "offline"
+    assert "didn't understand" in p["answer"].lower()
+    assert p["query"] is None and p["sql"] == [] and p["charts"] == []
+    assert p["metrics"]["sql_count"] == 0
+    assert "671" not in p["answer"]
+
+
+def test_unclear_persian_question_is_localized_end_to_end() -> None:
+    p = run_copilot("سفارشم را پیگیری کنم", conversation_id="pytest-unclear-fa")
+    assert p["status"] == "ok" and p["language"] == "fa" and p["method"] == "offline"
+    assert "متوجه نشدم" in p["answer"]
+    assert p["query"] is None and p["sql"] == [] and p["metrics"]["sql_count"] == 0
+
+
 def test_question_numbers_are_not_a_source_for_answer_figures() -> None:
     """A figure that only exists in the question ('987.65%') must be flagged, not accepted."""
     from app.agents.graph import verify_node
@@ -234,5 +250,5 @@ def test_hybrid_refund_sla_end_to_end_in_persian() -> None:
     assert p["sources"] and p["sources"][0]["chunk_id"] == "refunds-fa#v2026-01#processing-time"
     assert p["verification"]["status"] == "verified"
     assert p["sql"] and p["sql"][0]["source"] == "hybrid" and p["sql"][0]["ok"]
-    for needle in ("22", "36", "61.11", "[1]", "**منابع**", "ژوئن 2026"):
+    for needle in ("22", "36", "61.11", "14", "38.89", "به‌موقع", "دیرتر", "[1]", "**منابع**", "ژوئن 2026"):
         assert needle in p["answer"], needle

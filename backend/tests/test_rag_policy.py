@@ -290,8 +290,11 @@ def test_hybrid_plans_periods_and_sql_validate_for_both_templates() -> None:
     assert plan_refund["period"]["start"] == "2026-06-01"
     assert plan_refund["period"]["end"] == "2026-07-01"
     sql_refund = plan_refund["sql"]
-    for needle in ("r.status = 'approved'", "r.refunded_at", "r.requested_at", "INTERVAL '24 hours'"):
-        assert needle in sql_refund
+    for needle in (
+        "r.status = 'approved'", "r.refunded_at", "r.requested_at", "INTERVAL '24 hours'",
+        "AS within_sla", "AS late_refunds", "AS unprocessed_refunds", "AS late_pct",
+    ):
+        assert needle in sql_refund, needle
     guard_refund = validate_sql(sql_refund)
     assert "refunds" in guard_refund.tables
 
@@ -350,7 +353,14 @@ def test_hybrid_deterministic_answers_are_cited_and_source_checked() -> None:
     )
     refund_chunk = find_policy_chunk("refunds", "processing-time", lang="fa")
     assert refund_chunk is not None
-    refund_rows = [{"approved_refunds": 36, "within_sla": 22, "within_sla_pct": 61.11}]
+    refund_rows = [{
+        "approved_refunds": 36,
+        "within_sla": 22,
+        "late_refunds": 14,
+        "unprocessed_refunds": 0,
+        "within_sla_pct": 61.11,
+        "late_pct": 38.89,
+    }]
     refund_out = hybrid_answer(
         "refund_processing_sla",
         "fa",
@@ -361,8 +371,8 @@ def test_hybrid_deterministic_answers_are_cited_and_source_checked() -> None:
     )
     assert refund_out["answerable"] is True
     assert refund_out["sources"][0]["chunk_id"] == refund_chunk.chunk_id
-    for needle in ("22", "36", "61.11", "[1]", "**منابع**"):
-        assert needle in refund_out["answer"]
+    for needle in ("22", "36", "61.11", "14", "38.89", "به‌موقع", "دیرتر", "[1]", "**منابع**"):
+        assert needle in refund_out["answer"], needle
     assert (
         verify_hybrid_answer(
             refund_out["answer"],
@@ -370,6 +380,34 @@ def test_hybrid_deterministic_answers_are_cited_and_source_checked() -> None:
             refund_out["excerpt"],
             extra_texts=["June 2026", "ژوئن 2026", str(REFUND_PROCESSING_SLA_HOURS)],
             sources=refund_out["sources"],
+        )["status"]
+        == "verified"
+    )
+
+    refund_en_chunk = find_policy_chunk("refunds", "processing-time", lang="en")
+    assert refund_en_chunk is not None
+    refund_en_plan = plan_hybrid(
+        "refund_processing_sla",
+        "How many approved refunds in June 2026 were issued within 24 hours?",
+        "en",
+    )
+    refund_en_out = hybrid_answer(
+        "refund_processing_sla",
+        "en",
+        refund_en_plan,
+        refund_rows,
+        refund_en_chunk,
+        "How many approved refunds in June 2026 were issued within 24 hours?",
+    )
+    for needle in ("36", "22", "61.11", "14", "38.89", "on time", "late", "[1]", "**Sources**"):
+        assert needle in refund_en_out["answer"], needle
+    assert (
+        verify_hybrid_answer(
+            refund_en_out["answer"],
+            refund_rows,
+            refund_en_out["excerpt"],
+            extra_texts=["June 2026", str(REFUND_PROCESSING_SLA_HOURS)],
+            sources=refund_en_out["sources"],
         )["status"]
         == "verified"
     )

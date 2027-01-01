@@ -1,6 +1,6 @@
 # Policy RAG answer evaluation (dev)
 
-Generated: 2027-01-01T11:33:26+00:00
+Generated: 2027-01-01T15:27:45+00:00
 
 This report evaluates the **answer path** (retrieval -> policy/hybrid answer -> source check) on the 20-question dev set in offline mode (no LLM key). It is separate from `rag_retrieval_report.md`, which compares retrievers. The user-supplied holdout was not used.
 
@@ -22,7 +22,7 @@ This report evaluates the **answer path** (retrieval -> policy/hybrid answer -> 
 | Answerable answers citing the expected policy section | 10/10 |
 | Route mismatches | 0 |
 | Source-check failures on answered questions | 0 |
-| Latency avg / p50 / max | 1583.21 / 20.21 / 21102.43 ms |
+| Latency avg / p50 / max | 1625.1 / 26.44 / 21126.71 ms |
 
 ## Method breakdown
 

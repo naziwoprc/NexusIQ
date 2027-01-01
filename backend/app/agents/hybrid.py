@@ -109,9 +109,15 @@ def build_hybrid_sql(template: str, period: Period) -> str:
         "  COUNT(*) AS approved_refunds,\n"
         f"  SUM(CASE WHEN r.refunded_at IS NOT NULL AND "
         f"r.refunded_at <= r.requested_at + INTERVAL '{hours} hours' THEN 1 ELSE 0 END) AS within_sla,\n"
+        f"  SUM(CASE WHEN r.refunded_at IS NOT NULL AND "
+        f"r.refunded_at > r.requested_at + INTERVAL '{hours} hours' THEN 1 ELSE 0 END) AS late_refunds,\n"
+        "  SUM(CASE WHEN r.refunded_at IS NULL THEN 1 ELSE 0 END) AS unprocessed_refunds,\n"
         f"  ROUND(100.0 * SUM(CASE WHEN r.refunded_at IS NOT NULL AND "
         f"r.refunded_at <= r.requested_at + INTERVAL '{hours} hours' THEN 1 ELSE 0 END) "
-        "/ NULLIF(COUNT(*), 0), 2) AS within_sla_pct\n"
+        "/ NULLIF(COUNT(*), 0), 2) AS within_sla_pct,\n"
+        f"  ROUND(100.0 * SUM(CASE WHEN r.refunded_at IS NOT NULL AND "
+        f"r.refunded_at > r.requested_at + INTERVAL '{hours} hours' THEN 1 ELSE 0 END) "
+        "/ NULLIF(COUNT(*), 0), 2) AS late_pct\n"
         "FROM refunds r\n"
         "WHERE r.status = 'approved'\n"
         f"  AND r.requested_at >= {start} AND r.requested_at < {end}"
@@ -121,7 +127,7 @@ def build_hybrid_sql(template: str, period: Period) -> str:
 def hybrid_title(template: str) -> str:
     if template == "free_shipping_threshold":
         return "Orders meeting the free-shipping threshold"
-    return "Approved refunds processed within the 24-hour SLA"
+    return "Approved refunds on time vs late (24-hour SLA)"
 
 
 def _num(value: Any, default: float = 0.0) -> float:
@@ -169,7 +175,15 @@ def hybrid_answer_body(template: str, language: str, period: Period, rows: list[
     hours = int(REFUND_PROCESSING_SLA_HOURS)
     approved = int(_num(row.get("approved_refunds")))
     within = int(_num(row.get("within_sla")))
+    unprocessed = int(_num(row.get("unprocessed_refunds")))
     share = row.get("within_sla_pct")
+    if row.get("late_refunds") is None:
+        late = max(approved - within - unprocessed, 0)
+    else:
+        late = int(_num(row.get("late_refunds")))
+    late_share = row.get("late_pct")
+    if late_share is None and approved > 0:
+        late_share = round(100.0 * late / approved, 2)
     if lang == "fa":
         lead = (
             f"طبق سیاست بازپرداخت TechStore، بازپرداخت‌های تأییدشده حداکثر تا {hours} ساعت پس از "
@@ -177,20 +191,28 @@ def hybrid_answer_body(template: str, language: str, period: Period, rows: list[
         )
         if approved <= 0 or share is None:
             return f"{lead}\n\nدر {period_label} هیچ بازپرداخت تأییدشده‌ای ثبت نشده است."
-        return (
+        body = (
             f"{lead}\n\nدر {period_label}، از {format_number(approved)} بازپرداخت تأییدشده، "
-            f"{format_number(within)} مورد ({format_number(share, 2)}%) حداکثر ظرف {hours} ساعت صادر شده‌اند."
+            f"{format_number(within)} مورد ({format_number(share, 2)}%) به‌موقع و حداکثر ظرف {hours} ساعت "
+            f"صادر شده‌اند و {format_number(late)} مورد ({format_number(late_share or 0, 2)}%) دیرتر از این مهلت صادر شده‌اند."
         )
+        if unprocessed > 0:
+            body += f" {format_number(unprocessed)} مورد نیز هنوز صادر نشده‌اند."
+        return body
     lead = (
         f"Under the TechStore refund policy, approved refunds are issued within {hours} hours "
         "of the refund request [1]."
     )
     if approved <= 0 or share is None:
         return f"{lead}\n\nThere were no approved refunds in {period_label}."
-    return (
-        f"{lead}\n\nIn {period_label}, {format_number(within)} of {format_number(approved)} "
-        f"approved refunds ({format_number(share, 2)}%) were issued within {hours} hours."
+    body = (
+        f"{lead}\n\nIn {period_label}, of {format_number(approved)} approved refunds, "
+        f"{format_number(within)} ({format_number(share, 2)}%) were issued on time within {hours} hours, "
+        f"and {format_number(late)} ({format_number(late_share or 0, 2)}%) were issued late after the {hours}-hour deadline."
     )
+    if unprocessed > 0:
+        body += f" {format_number(unprocessed)} approved refunds have not been issued yet."
+    return body
 
 
 def plan_hybrid(template: str, question: str, language: str) -> dict[str, Any]:

@@ -115,7 +115,55 @@ def test_unmapped_question_returns_safe_no_match_answer() -> None:
     out = analytics.run_analytics("What was the meaning of life?")
     assert out["mode"] == "unmatched" and out["rows"] == [] and out["sql"] == ""
     assert "could not map" in out["answer"].lower()
+    assert "didn't understand" in out["answer"].lower()
     assert out["chart"] is None
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "Where is my order?",
+        "Can you change the color of my order?",
+        "Please cancel my order and tell me what happens next.",
+        "I want a refund for my last order.",
+        "My customers keep asking about this.",
+        "I opened a support ticket yesterday.",
+        "Why is the sky blue?",
+        "Why is my invoice wrong?",
+    ],
+)
+def test_unclear_question_with_generic_noun_returns_no_sql_or_default_number(question: str) -> None:
+    out = analytics.run_analytics(question)
+    assert out["mode"] == "unmatched" and out["rows"] == [] and out["sql"] == ""
+    assert out["row_count"] == 0 and out["chart"] is None
+    assert out["period"] is not None  # response metadata only; no figure is produced
+    assert "could not map" in out["answer"].lower()
+
+
+def test_unclear_persian_question_returns_localized_message_without_sql() -> None:
+    out = analytics.run_analytics("می‌خواهم سفارشم را پیگیری کنم")
+    assert out["mode"] == "unmatched" and out["rows"] == [] and out["sql"] == ""
+    assert "متوجه نشدم" in out["answer"]
+    assert "could not map" not in out["answer"].lower()
+
+
+@pytest.mark.parametrize(
+    "question,metric",
+    [
+        ("Total refunds in June 2026", "refunds_total"),
+        ("How many support tickets were created in June 2026?", "tickets_count"),
+        ("How many units were sold in June 2026?", "units_sold"),
+        ("How many sessions were there in June 2026?", "sessions_count"),
+        ("Orders by month in 2026", "orders_count"),
+        ("Customers by region in June 2026", "customers_count"),
+    ],
+)
+def test_generic_metric_nouns_still_map_with_a_clear_analytics_cue(question: str, metric: str) -> None:
+    from app.agents import offline_sql as off
+    from app.agents.timeparse import latest_month
+
+    spec = off.build_query_spec(question, default_period=latest_month())
+    assert spec is not None and spec.metric == metric
 
 
 # --------------------------------------------------------------------------- investigator

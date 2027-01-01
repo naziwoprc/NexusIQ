@@ -1,0 +1,164 @@
+{
+  "name": "NexusIQ fresh fix evaluation (offline unclear questions + hybrid refund on-time/late)",
+  "version": "fix-eval-1",
+  "description": "Fresh questions written after the holdout baseline to measure the two general fixes: (1) offline unclear questions return a localized no-match message with no SQL/default number, and (2) hybrid refund answers state both on-time and late counts. The holdout questions are not reused and were not used to write or tune these questions; the holdout set is regression-only.",
+  "questions": [
+    {
+      "id": "F01",
+      "lang": "en",
+      "kind": "unclear",
+      "question": "My order from last week hasn't arrived yet. What should I do?",
+      "expect": {
+        "intent": "analytics",
+        "phrases": ["didn't understand", "could not map"],
+        "no_default_number": true
+      }
+    },
+    {
+      "id": "F02",
+      "lang": "en",
+      "kind": "unclear",
+      "question": "Can you check the status of my account?",
+      "expect": {
+        "intent": "analytics",
+        "phrases": ["didn't understand", "could not map"],
+        "no_default_number": true
+      }
+    },
+    {
+      "id": "F03",
+      "lang": "en",
+      "kind": "unclear",
+      "question": "Please add a note to my support ticket.",
+      "expect": {
+        "intent": "analytics",
+        "phrases": ["didn't understand", "could not map"],
+        "no_default_number": true
+      }
+    },
+    {
+      "id": "F04",
+      "lang": "en",
+      "kind": "unclear",
+      "question": "Why is the sky blue?",
+      "expect": {
+        "intent": "analytics",
+        "phrases": ["didn't understand", "could not map"],
+        "no_default_number": true
+      }
+    },
+    {
+      "id": "F05",
+      "lang": "fa",
+      "kind": "unclear",
+      "question": "سفارشم را چطور پیگیری کنم؟",
+      "expect": {
+        "intent": "analytics",
+        "phrases": ["متوجه نشدم", "نتوانستم"],
+        "no_default_number": true
+      }
+    },
+    {
+      "id": "F06",
+      "lang": "fa",
+      "kind": "unclear",
+      "question": "رنگ سفارشم اشتباه است.",
+      "expect": {
+        "intent": "analytics",
+        "phrases": ["متوجه نشدم", "نتوانستم"],
+        "no_default_number": true
+      }
+    },
+    {
+      "id": "F07",
+      "lang": "fa",
+      "kind": "unclear",
+      "question": "حساب کاربری من باز نمی‌شود.",
+      "expect": {
+        "intent": "analytics",
+        "phrases": ["متوجه نشدم", "نتوانستم"],
+        "no_default_number": true
+      }
+    },
+    {
+      "id": "F08",
+      "lang": "en",
+      "kind": "hybrid_refund",
+      "question": "Under the refund policy, how many approved refunds in May 2026 were issued later than the 24-hour deadline?",
+      "expect": {
+        "intent": "hybrid",
+        "focus": "refund_processing_sla",
+        "period_label": "May 2026",
+        "policy_key": "refunds",
+        "section": "processing-time",
+        "chunk_lang": "en",
+        "approved": 26,
+        "within": 15,
+        "late": 11,
+        "within_pct": 57.69,
+        "late_pct": 42.31,
+        "phrases": ["on time", "late", "[1]"]
+      }
+    },
+    {
+      "id": "F09",
+      "lang": "fa",
+      "kind": "hybrid_refund",
+      "question": "طبق سیاست بازپرداخت، در آوریل ۲۰۲۶ چند بازپرداخت تأییدشده دیرتر از ۲۴ ساعت صادر شد؟",
+      "expect": {
+        "intent": "hybrid",
+        "focus": "refund_processing_sla",
+        "period_label": "April 2026",
+        "policy_key": "refunds",
+        "section": "processing-time",
+        "chunk_lang": "fa",
+        "approved": 15,
+        "within": 11,
+        "late": 4,
+        "within_pct": 73.33,
+        "late_pct": 26.67,
+        "phrases": ["به‌موقع", "دیرتر", "[1]"]
+      }
+    },
+    {
+      "id": "F10",
+      "lang": "en",
+      "kind": "hybrid_refund",
+      "question": "What share of June 2026 approved refunds missed the 24-hour processing window?",
+      "expect": {
+        "intent": "hybrid",
+        "focus": "refund_processing_sla",
+        "period_label": "June 2026",
+        "policy_key": "refunds",
+        "section": "processing-time",
+        "chunk_lang": "en",
+        "approved": 36,
+        "within": 22,
+        "late": 14,
+        "within_pct": 61.11,
+        "late_pct": 38.89,
+        "phrases": ["on time", "late", "[1]"]
+      }
+    },
+    {
+      "id": "F11",
+      "lang": "fa",
+      "kind": "hybrid_refund",
+      "question": "از بازپرداخت‌های تأییدشده مه ۲۰۲۶، چند مورد به‌موقع و چند مورد دیرتر از ۲۴ ساعت صادر شده‌اند؟",
+      "expect": {
+        "intent": "hybrid",
+        "focus": "refund_processing_sla",
+        "period_label": "May 2026",
+        "policy_key": "refunds",
+        "section": "processing-time",
+        "chunk_lang": "fa",
+        "approved": 26,
+        "within": 15,
+        "late": 11,
+        "within_pct": 57.69,
+        "late_pct": 42.31,
+        "phrases": ["به‌موقع", "دیرتر", "[1]"]
+      }
+    }
+  ]
+}

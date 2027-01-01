@@ -12,8 +12,8 @@ synthetic data and a deliberately planted June 2026 incident (laptop revenue col
 out-of-stock cancellations, quality refunds, and a mobile checkout leak). Because the root cause is
 known, the system's answers can be scored against it.
 
-> **Status:** complete and verified end to end. `223` backend tests passing and `1` skipped by default
-> (`224` passing in the separate RAG CI job with the real local E5 model), `30/30` evaluation questions
+> **Status:** complete and verified end to end. `244` backend tests passing and `1` skipped by default
+> (`245` passing in the separate RAG CI job with the real local E5 model), `30/30` evaluation questions
 > passing in offline mode, and the recorded LLM run reaching SQL correctness **24/24 (100.0%)** and
 > answer correctness **30/30 (100.0%)**, with **1 offline fallback (`S12`)** (PostgreSQL + FastAPI +
 > Next.js stack starts with `docker compose up`). The policy/hybrid RAG feature is covered separately
@@ -257,12 +257,14 @@ and find their policy rule by corpus metadata lookup (so they work without the e
 | Template (`focus`) | Policy constant | Warehouse calculation | Dev DB, June 2026 |
 | --- | --- | --- | --- |
 | `free_shipping_threshold` | Standard shipping is free at a merchandise total of **$99** (`shipping` / `free-shipping`) | Completed orders (`orders.status = 'completed'`, `orders.order_date` in period) whose `SUM(order_items.line_total)` is ≥ $99; returns completed and qualifying counts and the share | **550 / 671 (81.97%)** |
-| `refund_processing_sla` | Approved refunds are issued within **24 hours** of the request (`refunds` / `processing-time`) | Approved refunds (`refunds.status = 'approved'`, `requested_at` in period) with non-null `refunded_at <= requested_at + INTERVAL '24 hours'`; returns approved and within-SLA counts and the share | **22 / 36 (61.11%)** |
+| `refund_processing_sla` | Approved refunds are issued within **24 hours** of the request (`refunds` / `processing-time`) | Approved refunds (`refunds.status = 'approved'`, `requested_at` in period); returns approved count, on-time count (`refunded_at <= requested_at + 24h`), late count (`refunded_at > requested_at + 24h`), unprocessed count, and on-time/late shares | **22 on time / 36 approved (61.11%); 14 late (38.89%)** |
 
 Hybrid answers are deterministic localized EN/FA sentences built from the guarded SQL row plus the
-policy rule, with `[1]` citing the matching policy chunk. Persian month names and digits are
-normalized; a question with no period defaults to the latest month (June 2026). Both `sources` and a
-`retrieval` summary (`method: "policy_metadata"`) are returned.
+policy rule, with `[1]` citing the matching policy chunk. The refund answer states both the on-time
+count/share (`on time` / `به‌موقع`) and the late count/share (`late` / `دیرتر`), and mentions any
+unprocessed approved refunds separately. Persian month names and digits are normalized; a question
+with no period defaults to the latest month (June 2026). Both `sources` and a `retrieval` summary
+(`method: "policy_metadata"`) are returned.
 
 ### Dev answer evaluation (offline and LLM)
 
@@ -283,12 +285,12 @@ a draft rejected by the source check):
 | Route mismatches / source-check failures | 0 / 0 | 0 / 0 |
 | LLM fallbacks (`offline_fallback`) | n/a | **0** (0 answered, 0 abstained) |
 | Method breakdown | `offline` 20 | `llm` 18, `offline` 2 (hybrid) |
-| Latency avg / p50 / max | 1583.2 / 20.2 / 21102.4 ms | 5870.7 / 3756.2 / 22944.7 ms |
+| Latency avg / p50 / max | 1625.1 / 26.4 / 21126.7 ms | 7602.3 / 4443.7 / 26329.9 ms |
 
 The LLM run used `deepseek/deepseek-v4.1-flash-1214` at temperature 0.0: 18 policy questions were
 answered or abstained by the LLM (8 answerable policy questions answered, 10 unanswerable ones
 abstained as `llm_not_answerable`) and the 2 hybrid questions were deterministic (`offline`);
-38 LLM calls (20 router + 18 policy), 35,474 tokens, $0.006487. The average and max include a
+38 LLM calls (20 router + 18 policy), 35,481 tokens, $0.006494. The average and max include a
 one-time cold start (first database connection and E5 model load); the median is the warm
 per-question latency. Results are in `evaluation/rag_answer_report.md` +
 `evaluation/rag_answer_results.json` (offline) and `evaluation/rag_answer_report_llm.md` +
@@ -313,6 +315,37 @@ All 10 routes were correct in LLM mode, with 0 LLM fallbacks. From this point th
 **regression-only**, not an independent exam: fixes are measured on fresh questions written for the
 two general fixes (offline unclear questions never return a default number; hybrid refund answers
 state both on-time and late counts).
+
+### Fresh fix evaluation (offline unclear questions + hybrid refund on-time/late)
+
+Two general fixes were implemented after the baseline was committed, without using the holdout
+questions to tune them:
+
+- **Offline unclear analytics questions:** generic metric nouns (refunds, orders, customers,
+  tickets, units, sessions, …) now only map when an aggregation/period/grouping cue is present, and
+  generic nouns in personal phrases ("my order", "my support ticket") are ignored. Questions that do
+  not map to a supported metric return a localized "I didn't understand" message
+  (`Sorry, I didn't understand this question — I could not map …` / `متأسفم، این پرسش را متوجه
+  نشدم — نتوانستم … نگاشت کنم …`) with no guarded SQL and no default number.
+- **Hybrid refund answers:** the guarded `refund_processing_sla` SQL now selects `late_refunds`,
+  `unprocessed_refunds` and `late_pct` alongside the existing approved/within-SLA counts, and the
+  EN/FA answer states both the on-time count/share and the late count/share.
+
+The fresh set is `evaluation/rag_fix_questions.json` (11 questions: 7 unclear EN/FA, 4 hybrid refund
+EN/FA, none copied from the holdout) and is run by `evaluation/run_fix_eval.py`. Results are in
+`evaluation/rag_fix_report.md` + `rag_fix_results.json` (offline) and `rag_fix_report_llm.md` +
+`rag_fix_results_llm.json` (LLM):
+
+| Group | Offline | LLM |
+| --- | ---: | ---: |
+| Offline unclear questions (localized no-match, no SQL, no default number) | **7/7** | not scored (offline-only fix) |
+| Hybrid refund on-time/late questions (both counts + shares, verified, cited) | **4/4** | **4/4** |
+| **All scored fresh questions** | **11/11** | **4/4** |
+
+In LLM mode the 7 unclear questions were routed by the LLM to policy/refusal answers rather than the
+offline engine, so they are recorded as informational and excluded from the LLM score. The fixes do
+not change the 20-question dev set results above (still 10/10 answerable answered, 0 false answers)
+and the original 30-question analytics suite still scores 30/30 in offline mode.
 
 ### Optional setup (not required to start the app)
 
@@ -633,7 +666,7 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
   labels and digits for counts) — a model that has not seen the rows cannot be trusted to quote them.
   The SQL prompt also asks for a chart title in the answer language, which the model usually follows.
   Offline mode maps only English questions to its templates; a Persian simple question without an LLM
-  key falls through to the "could not map" answer.
+  key falls through to the localized "could not map" / «متوجه نشدم» answer (no SQL, no default number).
 
 ### Known failures and limitations
 
@@ -681,8 +714,8 @@ LLM-mode results in this run, as recorded in `report_llm.md`:
 ## Tests
 
 ```bash
-docker compose exec backend python -m pytest -q     # 223 passed, 1 skipped
-RAG_REAL_MODEL_TESTS=1 python -m pytest -q         # 224 passed (real E5, separate RAG job)
+docker compose exec backend python -m pytest -q     # 244 passed, 1 skipped
+RAG_REAL_MODEL_TESTS=1 python -m pytest -q         # 245 passed (real E5, separate RAG job)
 ```
 
 Coverage: SQL guard accept/reject matrix (incl. CTE-wrapped writes, star selects, PII columns,
@@ -761,10 +794,12 @@ npm run typecheck      # tsc --noEmit
 │   │                             rag_dev_questions.json, run_rag_retrieval_eval.py +
 │   │                             rag_retrieval_report.md, run_rag_answer_eval.py +
 │   │                             rag_answer_report.md / rag_answer_results.json (offline) +
-│   │                             rag_answer_report_llm.md / rag_answer_results_llm.json (LLM)
+│   │                             rag_answer_report_llm.md / rag_answer_results_llm.json (LLM);
+│   │                             rag_fix_questions.json, run_fix_eval.py + rag_fix_report.md /
+│   │                             rag_fix_results.json (offline) + _llm variants
 │   ├── requirements.txt          main runtime dependencies (no model deps)
 │   ├── requirements-rag.txt      optional sentence-transformers dependency for policy retrieval
-│   ├── tests/                    224 pytest tests (real-E5 test skipped unless RAG_REAL_MODEL_TESTS=1)
+│   ├── tests/                    245 pytest tests (real-E5 test skipped unless RAG_REAL_MODEL_TESTS=1)
 │   └── scripts/                  probe_guard.py (manual guard probe), download_rag_model.py
 │                                 (pinned E5 files only, no ONNX/OpenVINO)
 └── frontend/                     Next.js 15 dashboard

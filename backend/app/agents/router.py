@@ -244,6 +244,20 @@ _ANALYTICAL_FA = re.compile(
     r"(چرا|علت|دلیل|چه\s+عاملی|چه\s+عواملی|چه\s+چیزی\s+باعث|چه\s+چیزهایی|چه\s+اتفاقی|ریشه|بررسی\s*کن|تحلیل\s*کن|"
     r"توضیح\s*بده|چه\s+شد|چه\s+عاملی|باعث\s+شد|ناشی\s+از|به\s+خاطر|به\s+چه\s+دلیل|چگونه\s+.*(?:کاهش|افت|تغییر)|چطور\s+شد)"
 )
+# A "why" question is only an investigation when it is about the warehouse domain;
+# otherwise "Why is the sky blue?" would run the default revenue investigation.
+_DOMAIN_EN = re.compile(
+    r"\b(revenue|revenues|sales|profit|profits|margin|margins|order|orders|aov|basket|"
+    r"refund|refunds|refunded|chargebacks?|reimbursed|cancel|cancelled|canceled|cancels|"
+    r"cancellation|cancellations|conversion|convert|converted|converts|funnel|checkout|purchase|"
+    r"traffic|sessions?|visits?|visitors?|pageviews?|customer|customers|buyers?|payment|payments|"
+    r"failed|failure|failures|tickets?|units?|products?|category|categories|laptops?|monitors?|"
+    r"accessories|audio|storage)\b"
+)
+_DOMAIN_FA = re.compile(
+    r"(درآمد|فروش|سود|حاشیه|سفارش|سبد|بازپرداخت|مرجوع|ریفاند|عودت|لغو|کنسل|تبدیل|قیف|تسویه|پرداخت|"
+    r"ترافیک|بازدید|سشن|جلسه|ورودی|مشتری|خریدار|تیکت|بلیت|واحد|محصول|دسته|کتگوری|لپ\s*تاپ|لپتاپ|مانیتور|لوازم|صوتی|ذخیره)"
+)
 _REFUND = re.compile(r"\b(refunds?|refunded|refunding|chargebacks?|reimbursed?)\b|(مرجوع|بازپرداخت|باز\s*پرداخت|ریفاند|عودت\s*وجه|پس\s*گرفتن)")
 _CANCEL = re.compile(r"\b(cancell?ed|cancell?ations?|cancel|cancelling|canceling)\b|(لغو|کنسل)")
 _CONVERSION = re.compile(
@@ -299,7 +313,8 @@ def offline_route(question: str) -> RouteDecision:
             0.9, language=language,
         )
 
-    analytical = bool(_ANALYTICAL_EN.search(t) or _ANALYTICAL_FA.search(t))
+    domain = bool(_DOMAIN_EN.search(t) or _DOMAIN_FA.search(t) or _mentions_product(t))
+    analytical = bool(_ANALYTICAL_EN.search(t) or _ANALYTICAL_FA.search(t)) and domain
     if not analytical:
         return RouteDecision("analytics", "none", "offline", "Simple factual/analytical-lookup question: one SQL query answers it.", 0.9, language=language)
 

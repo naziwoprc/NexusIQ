@@ -1,6 +1,6 @@
 # Policy RAG answer evaluation (dev)
 
-Generated: 2027-01-01T11:36:11+00:00
+Generated: 2027-01-01T15:32:46+00:00
 
 This report evaluates the **answer path** (retrieval -> policy/hybrid answer -> source check) on the 20-question dev set in LLM mode (`deepseek/deepseek-v4.1-flash-1214`; answerability first, then source check, with conservative offline fallback). It is separate from `rag_retrieval_report.md`, which compares retrievers. The user-supplied holdout was not used.
 
@@ -25,8 +25,8 @@ This report evaluates the **answer path** (retrieval -> policy/hybrid answer -> 
 | LLM path fell back to offline (`offline_fallback`) | **0** (none) |
 | Fallbacks that still produced a grounded answer | 0 |
 | Fallbacks that abstained | 0 |
-| LLM calls / tokens / cost | 38 / 35474 / $0.006487 |
-| Latency avg / p50 / max | 5870.67 / 3756.22 / 22944.66 ms |
+| LLM calls / tokens / cost | 38 / 35481 / $0.006494 |
+| Latency avg / p50 / max | 7602.26 / 4443.69 / 26329.87 ms |
 
 ## Method breakdown
 

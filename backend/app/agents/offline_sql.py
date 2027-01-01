@@ -45,14 +45,42 @@ _METRIC_PATTERNS: list[tuple[str, str]] = [
     ("conversion_rate", r"\bconversion(?:\s+rate)?\b|\bconvert(?:ed|s)?\b"),
     ("payment_failure_rate", r"\b(?:payment|payments)\s+fail(?:ure|ed)?\s+rate\b|\bfailed\s+payments?\b|\bpayment\s+failures?\b"),
     ("cancellation_rate", r"\bcancell?ations?\s+(?:rate|share)\b|\bcancel(?:led)?\s+rate\b|\brate\s+of\s+cancell?ations?\b"),
-    ("refunds_total", r"\brefund(?:s|ed|ing)?\b"),
-    ("units_sold", r"\bunits?\s+(?:sold|shipped)\b|\bunits\b|\bitems?\s+sold\b"),
-    ("sessions_count", r"\b(?:sessions?|traffic|visits?|visitors?)\b"),
-    ("tickets_count", r"\bsupport\s+tickets?\b|\btickets?\b"),
-    ("orders_count", r"\bcompleted\s+orders?\b|\bnumber\s+of\s+orders\b|\bhow\s+many\s+orders\b|\borders?\b"),
-    ("customers_count", r"\bcustomers?\b|\bbuyers?\b"),
+    ("refunds_total", r"\brefund\s+(?:amount|total|sum)s?\b|\btotal\s+refunds?\b|\bsum\s+of\s+refunds?\b"),
+    ("units_sold", r"\bunits?\s+(?:sold|shipped)\b|\bitems?\s+sold\b"),
+    ("sessions_count", r"\bsessions?\s+count\b|\b(?:website\s+)?traffic\s+total\b"),
+    ("orders_count", r"\bcompleted\s+orders?\b|\border\s+count\b"),
     ("net_revenue", r"\bnet\s+(?:revenue|sales)\b|\brevenue\b|\bsales\b|\bturnover\b"),
 ]
+
+# Generic nouns ("orders", "customers", "refunds", ...) are only a metric when the wording
+# also asks for an analytics calculation/period; otherwise "my order" or "a refund" would
+# silently return a default-month count instead of an unclear-question response.
+_GENERIC_METRIC_PATTERNS: list[tuple[str, str]] = [
+    ("refunds_total", r"\brefund(?:s|ed|ing)?\b"),
+    ("units_sold", r"\bunits?\b"),
+    ("sessions_count", r"\b(?:sessions?|traffic|visits?|visitors?)\b"),
+    ("tickets_count", r"\btickets?\b"),
+    ("orders_count", r"\borders?\b"),
+    ("customers_count", r"\b(?:customers?|buyers?)\b"),
+]
+
+_ANALYTICS_CUE = re.compile(
+    r"\b(?:(?:how\s+many|how\s+much|number\s+of|count|total|sum|average|avg|mean|share|percentage|percent|"
+    r"ratio|rate|compared\s+(?:to|with)|versus|vs\.?|trend|breakdown|over\s+time|monthly|weekly|daily|"
+    r"quarterly|yearly|annual|top\s+\d+)|"
+    r"(?:by|per|each)\s+(?:category|product|brand|region|segment|device|channel|source|month|week|day|year|quarter)|"
+    r"(?:last|past)\s+\d+\s+(?:days?|weeks?|months?|years?)|"
+    r"(?:in|during|for|of|on)\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{4}|"
+    r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{4}|"
+    r"q[1-4]\s+\d{4}|"
+    r"(?:this|last|previous|next)\s+(?:month|quarter|year|week))\b"
+)
+
+# Personal noun phrases ("my order", "my support ticket") are not aggregate metric requests.
+_PERSONAL_GENERIC_RE = re.compile(
+    r"\b(?:my|our|your|his|her|their)\s+(?:[a-z]+\s+){0,2}"
+    r"(?:orders?|refunds?|tickets?|customers?|buyers?|units?|sessions?)\b"
+)
 
 _DIM_PATTERNS: list[tuple[str, str]] = [
     ("category", r"\b(?:by|per|which|each)\s+(?:product\s+)?categor(?:y|ies)\b|\bcategory\s+(?:generated|had|with|drove|was|is|breakdown)\b|\bwhich\s+category\b|\bcategories?\b.*\b(?:generated|drove|revenue|sales)\b"),
@@ -143,9 +171,14 @@ def _q(text: str) -> str:
 
 
 def detect_metric(q: str) -> str | None:
+    metric_q = _PERSONAL_GENERIC_RE.sub(" ", q)
     for key, pattern in _METRIC_PATTERNS:
-        if re.search(pattern, q):
+        if re.search(pattern, metric_q):
             return key
+    if _ANALYTICS_CUE.search(q):
+        for key, pattern in _GENERIC_METRIC_PATTERNS:
+            if re.search(pattern, metric_q):
+                return key
     return None
 
 

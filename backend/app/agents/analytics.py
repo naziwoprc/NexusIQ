@@ -501,12 +501,33 @@ def _run_llm(question: str, usage: UsageTracker) -> dict[str, Any] | None:
 
 
 NO_MATCH_ANSWER = (
-    "I could not map this question to one of the supported metrics. I can answer questions about "
-    "**net / gross revenue, gross profit, refunds and refund rate, AOV, completed orders, active customers, "
-    "units sold, sessions, conversion rate, checkout completion, cancellation rate, payment failure rate, "
-    "support tickets** — for a month, quarter, year or the last N days, optionally grouped or filtered by "
-    "category, product, brand, region, customer segment, device, channel or traffic source."
+    "Sorry, I didn't understand this question — I could not map it to one of the supported metrics. "
+    "I can answer questions about **net / gross revenue, gross profit, refunds and refund rate, AOV, "
+    "completed orders, active customers, units sold, sessions, conversion rate, checkout completion, "
+    "cancellation rate, payment failure rate, support tickets** — for a month, quarter, year or the "
+    "last N days, optionally grouped or filtered by category, product, brand, region, customer segment, "
+    "device, channel or traffic source."
 )
+
+NO_MATCH_ANSWER_FA = (
+    "متأسفم، این پرسش را متوجه نشدم — نتوانستم آن را به یکی از معیارهای پشتیبانی‌شده نگاشت کنم. "
+    "می‌توانم دربارهٔ **درآمد خالص/ناخالص، سود ناخالص، بازپرداخت‌ها و نرخ بازپرداخت، میانگین ارزش سفارش، "
+    "سفارش‌های تکمیل‌شده، مشتریان فعال، تعداد فروش، نشست‌ها، نرخ تبدیل، نرخ تکمیل پرداخت، نرخ لغو، "
+    "نرخ خطای پرداخت و تیکت‌های پشتیبانی** پاسخ دهم — برای یک ماه، فصل، سال یا N روز گذشته، "
+    "به‌صورت اختیاری به تفکیک یا با فیلتر دسته، محصول، برند، منطقه، بخش مشتری، دستگاه، کانال یا منبع ترافیک."
+)
+
+
+def _no_match_outcome(question: str) -> dict[str, Any]:
+    fa = detect_language(question) == "fa"
+    return {
+        "title": "پرسش تحلیلی پشتیبانی‌نشده" if fa else "Unsupported analytics question",
+        "metric": "none", "metric_label": "n/a", "unit": "number",
+        "period": _period_dict(latest_month()), "comparison": None, "mode": "unmatched", "group": None,
+        "method": "offline", "sql": "", "columns": [], "rows": [], "row_count": 0, "truncated": False,
+        "duration_ms": 0.0, "guard": {}, "chart": None,
+        "answer": NO_MATCH_ANSWER_FA if fa else NO_MATCH_ANSWER, "notes": [],
+    }
 
 
 def run_analytics(question: str, usage: UsageTracker | None = None) -> dict[str, Any]:
@@ -524,9 +545,4 @@ def run_analytics(question: str, usage: UsageTracker | None = None) -> dict[str,
     if settings.llm_enabled and usage is not None:
         # LLM was enabled but failed before producing a usable query: surface a clean error outcome
         pass
-    return {
-        "title": "Unsupported analytics question", "metric": "none", "metric_label": "n/a", "unit": "number",
-        "period": _period_dict(latest_month()), "comparison": None, "mode": "unmatched", "group": None,
-        "method": "offline", "sql": "", "columns": [], "rows": [], "row_count": 0, "truncated": False,
-        "duration_ms": 0.0, "guard": {}, "chart": None, "answer": NO_MATCH_ANSWER, "notes": [],
-    }
+    return _no_match_outcome(question)

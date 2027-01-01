@@ -2,7 +2,7 @@
   "meta": {
     "suite": "NexusIQ policy RAG retrieval dev set",
     "suite_version": "dev-1",
-    "generated_at": "2027-01-01T11:33:26+00:00",
+    "generated_at": "2027-01-01T15:27:45+00:00",
     "questions_path": "evaluation/rag_dev_questions.json",
     "mode": "offline",
     "llm_enabled": false,
@@ -106,9 +106,9 @@
       }
     },
     "latency_ms": {
-      "avg_ms": 1583.21,
-      "p50_ms": 20.21,
-      "max_ms": 21102.43
+      "avg_ms": 1625.1,
+      "p50_ms": 26.44,
+      "max_ms": 21126.71
     }
   },
   "questions": [
@@ -144,7 +144,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 10198.98,
+      "metrics_latency_ms": 10859.61,
       "answer_excerpt": "Based on the TechStore policy documents: - TechStore offers two domestic delivery speeds: [1] - Standard delivery arrives within 3 to 5 business days after dispatch. [1] - Express delivery arrives within 1 to 2 business…"
     },
     {
@@ -179,7 +179,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 18.42,
+      "metrics_latency_ms": 31.01,
       "answer_excerpt": "Based on the TechStore policy documents: - Customers may request a return within 30 calendar days of the delivery date. [1] - Returns requested after 30 calendar days are not accepted unless the item arrived damaged or …"
     },
     {
@@ -214,7 +214,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 19.4,
+      "metrics_latency_ms": 27.71,
       "answer_excerpt": "Based on the TechStore policy documents: - TechStore provides a 24-month warranty for laptops and monitors. [1] - Components, accessories, audio products, and storage products have a 12-month warranty. [1] - The warrant…"
     },
     {
@@ -249,7 +249,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 21102.43,
+      "metrics_latency_ms": 21126.71,
       "answer_excerpt": "Under the TechStore shipping policy, standard shipping is free when an order's merchandise total is at least $99 [1]. In June 2026, 550 of 671 completed orders (81.97%) had a merchandise total of at least $99. **Sources…"
     },
     {
@@ -284,7 +284,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 21.88,
+      "metrics_latency_ms": 24.04,
       "answer_excerpt": "Based on the TechStore policy documents: - Orders can be cancelled without a fee before shipment. [1] - Online cancellation is available within 2 hours of placing the order; after that, contact support and cancellation …"
     },
     {
@@ -319,7 +319,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 21.69,
+      "metrics_latency_ms": 21.92,
       "answer_excerpt": "بر اساس اسناد سیاست‌های TechStore: - هزینه ارسال استاندارد برای هر سفارش ۷.۹۹ دلار است. [1] - اگر مجموع ارزش کالاها پس از کسر تخفیف ردیف‌ها، پیش از افزودن هزینه ارسال و پیش از هر بازپرداخت بعدی، دست‌کم ۹۹ دلار باشد، ارس…"
     },
     {
@@ -354,7 +354,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 19.94,
+      "metrics_latency_ms": 20.04,
       "answer_excerpt": "بر اساس اسناد سیاست‌های TechStore: - کالاهای شخصی‌سازی‌شده یا سفارشی پس از شروع تولید قابل لغو نیستند. [1] - مجوزهای نرم‌افزاری فعال‌شده و خدمات دیجیتال قابل لغو نیستند. [1] - سفارش‌های پیش‌فروش را می‌توان تا پیش از تار…"
     },
     {
@@ -376,7 +376,7 @@
       ],
       "source_match": true,
       "verification_status": "verified",
-      "verification_checked": 6,
+      "verification_checked": 8,
       "verification_unverified": [],
       "abstain_reason": null,
       "retrieval_status": "ok",
@@ -389,8 +389,8 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 17.94,
-      "answer_excerpt": "طبق سیاست بازپرداخت TechStore، بازپرداخت‌های تأییدشده حداکثر تا 24 ساعت پس از ثبت درخواست بازپرداخت صادر می‌شوند [1]. در ژوئن 2026، از 36 بازپرداخت تأییدشده، 22 مورد (61.11%) حداکثر ظرف 24 ساعت صادر شده‌اند. **منابع** -…"
+      "metrics_latency_ms": 17.84,
+      "answer_excerpt": "طبق سیاست بازپرداخت TechStore، بازپرداخت‌های تأییدشده حداکثر تا 24 ساعت پس از ثبت درخواست بازپرداخت صادر می‌شوند [1]. در ژوئن 2026، از 36 بازپرداخت تأییدشده، 22 مورد (61.11%) به‌موقع و حداکثر ظرف 24 ساعت صادر شده‌اند و …"
     },
     {
       "id": "D09",
@@ -424,7 +424,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 19.6,
+      "metrics_latency_ms": 22.51,
       "answer_excerpt": "بر اساس اسناد سیاست‌های TechStore: - هزینه ارسال بازگشت بر عهده مشتری است، مگر اینکه علت اشتباه TechStore باشد (کالای اشتباه، آسیب‌دیده یا معیوب). [1] - برای بازگشت‌های ناشی از اشتباه TechStore، برچسب پیش‌پرداخت‌شده ارس…"
     },
     {
@@ -459,7 +459,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 23.17,
+      "metrics_latency_ms": 21.21,
       "answer_excerpt": "بر اساس اسناد سیاست‌های TechStore: - بازپرداخت به همان روش پرداخت اولیه انجام می‌شود. [1] - مبلغ بازپرداخت شامل هزینه ارسال نیست، مگر اینکه علت بازگشت اشتباه فروشگاه باشد. [1] **منابع** - [1] `refunds-fa#v2026-01#refund…"
     },
     {
@@ -489,7 +489,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 22.95,
+      "metrics_latency_ms": 26.75,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -519,7 +519,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 20.14,
+      "metrics_latency_ms": 29.19,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -549,7 +549,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 24.2,
+      "metrics_latency_ms": 26.12,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -579,7 +579,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 21.28,
+      "metrics_latency_ms": 61.59,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -609,7 +609,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 15.95,
+      "metrics_latency_ms": 27.65,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -639,7 +639,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 20.28,
+      "metrics_latency_ms": 48.35,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     },
     {
@@ -669,7 +669,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 17.15,
+      "metrics_latency_ms": 40.52,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     },
     {
@@ -699,7 +699,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 19.84,
+      "metrics_latency_ms": 21.36,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     },
     {
@@ -729,7 +729,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 18.44,
+      "metrics_latency_ms": 23.18,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     },
     {
@@ -759,7 +759,7 @@
       "tokens": 0,
       "llm_calls": 0,
       "cost_usd": 0.0,
-      "metrics_latency_ms": 20.62,
+      "metrics_latency_ms": 24.65,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     }
   ]

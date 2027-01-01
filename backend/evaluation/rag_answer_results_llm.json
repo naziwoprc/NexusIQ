@@ -2,7 +2,7 @@
   "meta": {
     "suite": "NexusIQ policy RAG retrieval dev set",
     "suite_version": "dev-1",
-    "generated_at": "2027-01-01T11:36:11+00:00",
+    "generated_at": "2027-01-01T15:32:46+00:00",
     "questions_path": "evaluation/rag_dev_questions.json",
     "mode": "llm",
     "llm_enabled": true,
@@ -53,9 +53,9 @@
       "details": []
     },
     "usage": {
-      "tokens_total": 35474,
+      "tokens_total": 35481,
       "llm_calls_total": 38,
-      "cost_usd_total": 0.006487
+      "cost_usd_total": 0.006494
     },
     "by_type": {
       "hybrid": {
@@ -107,9 +107,9 @@
       }
     },
     "latency_ms": {
-      "avg_ms": 5870.67,
-      "p50_ms": 3756.22,
-      "max_ms": 22944.66
+      "avg_ms": 7602.26,
+      "p50_ms": 4443.69,
+      "max_ms": 26329.87
     }
   },
   "questions": [
@@ -142,10 +142,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1699,
+      "tokens": 1698,
       "llm_calls": 2,
       "cost_usd": 0.000308,
-      "metrics_latency_ms": 18667.47,
+      "metrics_latency_ms": 22782.36,
       "answer_excerpt": "Standard delivery arrives within 3 to 5 business days after dispatch [1]. **Sources** - [1] `shipping-en#v2026-01#delivery-times` — Shipping & Delivery › Standard delivery times (en, v2026-01): «Standard delivery arrive…"
     },
     {
@@ -177,10 +177,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1774,
+      "tokens": 1771,
       "llm_calls": 2,
-      "cost_usd": 0.00033,
-      "metrics_latency_ms": 3610.86,
+      "cost_usd": 0.000328,
+      "metrics_latency_ms": 4235.82,
       "answer_excerpt": "Customers may request a return within 30 calendar days of the delivery date [1]. Returns requested after 30 calendar days are not accepted unless the item arrived damaged or incorrect [1]. **Sources** - [1] `returns-en#…"
     },
     {
@@ -215,7 +215,7 @@
       "tokens": 1733,
       "llm_calls": 2,
       "cost_usd": 0.000322,
-      "metrics_latency_ms": 3644.73,
+      "metrics_latency_ms": 4062.32,
       "answer_excerpt": "TechStore provides a 24-month warranty for laptops and monitors [1]. The warranty period starts on the delivery date and applies to the original purchaser [1]. **Sources** - [1] `warranty-en#v2026-01#coverage-period` — …"
     },
     {
@@ -250,7 +250,7 @@
       "tokens": 933,
       "llm_calls": 1,
       "cost_usd": 0.000168,
-      "metrics_latency_ms": 22944.66,
+      "metrics_latency_ms": 22524.2,
       "answer_excerpt": "Under the TechStore shipping policy, standard shipping is free when an order's merchandise total is at least $99 [1]. In June 2026, 550 of 671 completed orders (81.97%) had a merchandise total of at least $99. **Sources…"
     },
     {
@@ -282,11 +282,11 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1748,
+      "tokens": 1746,
       "llm_calls": 2,
-      "cost_usd": 0.00034,
-      "metrics_latency_ms": 3335.12,
-      "answer_excerpt": "No, orders can be cancelled without a fee before shipment [1]. Online cancellation is available within 2 hours of placing the order; after that, you must contact support and cancellation is not guaranteed [1]. Once an o…"
+      "cost_usd": 0.000338,
+      "metrics_latency_ms": 4602.07,
+      "answer_excerpt": "No — orders can be cancelled without a fee before shipment [1]. Online cancellation is available within 2 hours of placing the order; after that, you must contact support and cancellation is not guaranteed [1]. Once an …"
     },
     {
       "id": "D06",
@@ -317,10 +317,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 2005,
+      "tokens": 2003,
       "llm_calls": 2,
-      "cost_usd": 0.00036,
-      "metrics_latency_ms": 7627.95,
+      "cost_usd": 0.000359,
+      "metrics_latency_ms": 3815.17,
       "answer_excerpt": "هزینه ارسال استاندارد برای هر سفارش ۷.۹۹ دلار است [1]. **منابع** - [1] `shipping-fa#v2026-01#free-shipping` — ارسال و تحویل › هزینه ارسال و ارسال رایگان (fa, v2026-01): «هزینه ارسال استاندارد برای هر سفارش ۷.۹۹ دلار است…"
     },
     {
@@ -352,10 +352,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1978,
+      "tokens": 1974,
       "llm_calls": 2,
-      "cost_usd": 0.000364,
-      "metrics_latency_ms": 3892.95,
+      "cost_usd": 0.000361,
+      "metrics_latency_ms": 9123.54,
       "answer_excerpt": "کالاهای شخصی‌سازی‌شده یا سفارشی پس از شروع تولید قابل لغو نیستند [1]. **منابع** - [1] `cancellations-fa#v2026-01#non-cancellable` — لغو سفارش › اقلام غیرقابل لغو (fa, v2026-01): «کالاهای شخصی‌سازی‌شده یا سفارشی پس از شر…"
     },
     {
@@ -377,7 +377,7 @@
       ],
       "source_match": true,
       "verification_status": "verified",
-      "verification_checked": 6,
+      "verification_checked": 8,
       "verification_unverified": [],
       "abstain_reason": null,
       "retrieval_status": "ok",
@@ -387,11 +387,11 @@
       "method": "offline",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 972,
+      "tokens": 971,
       "llm_calls": 1,
       "cost_usd": 0.000179,
-      "metrics_latency_ms": 3512.16,
-      "answer_excerpt": "طبق سیاست بازپرداخت TechStore، بازپرداخت‌های تأییدشده حداکثر تا 24 ساعت پس از ثبت درخواست بازپرداخت صادر می‌شوند [1]. در ژوئن 2026، از 36 بازپرداخت تأییدشده، 22 مورد (61.11%) حداکثر ظرف 24 ساعت صادر شده‌اند. **منابع** -…"
+      "metrics_latency_ms": 2405.41,
+      "answer_excerpt": "طبق سیاست بازپرداخت TechStore، بازپرداخت‌های تأییدشده حداکثر تا 24 ساعت پس از ثبت درخواست بازپرداخت صادر می‌شوند [1]. در ژوئن 2026، از 36 بازپرداخت تأییدشده، 22 مورد (61.11%) به‌موقع و حداکثر ظرف 24 ساعت صادر شده‌اند و …"
     },
     {
       "id": "D09",
@@ -422,11 +422,11 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 2053,
+      "tokens": 2058,
       "llm_calls": 2,
-      "cost_usd": 0.000397,
-      "metrics_latency_ms": 4364.81,
-      "answer_excerpt": "هزینه ارسال بازگشت بر عهده مشتری است، مگر اینکه علت اشتباه TechStore باشد؛ کالای اشتباه، آسیب‌دیده یا معیوب از این موارد است [1]. برای بازگشت‌های ناشی از اشتباه TechStore، برچسب پیش‌پرداخت‌شده ارسال می‌شود [1]. **منابع*…"
+      "cost_usd": 0.0004,
+      "metrics_latency_ms": 4632.7,
+      "answer_excerpt": "هزینه ارسال بازگشت بر عهده مشتری است، مگر اینکه علت اشتباه TechStore باشد؛ کالای آسیب‌دیده یکی از این موارد است [1]. برای بازگشت‌های ناشی از اشتباه TechStore، برچسب پیش‌پرداخت‌شده ارسال می‌شود [1]. **منابع** - [1] `retu…"
     },
     {
       "id": "D10",
@@ -460,7 +460,7 @@
       "tokens": 1963,
       "llm_calls": 2,
       "cost_usd": 0.000376,
-      "metrics_latency_ms": 6363.8,
+      "metrics_latency_ms": 4851.28,
       "answer_excerpt": "بازپرداخت به همان روش پرداخت اولیه انجام می‌شود [1]. اگر روش اولیه در دسترس نباشد، پشتیبانی روش جایگزین را هماهنگ می‌کند و این کار خودکار نیست [1]. **منابع** - [1] `refunds-fa#v2026-01#refund-method` — بازپرداخت › روش ب…"
     },
     {
@@ -487,10 +487,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1843,
+      "tokens": 1845,
       "llm_calls": 2,
-      "cost_usd": 0.00033,
-      "metrics_latency_ms": 3637.93,
+      "cost_usd": 0.000331,
+      "metrics_latency_ms": 3138.98,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -517,10 +517,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1791,
+      "tokens": 1795,
       "llm_calls": 2,
-      "cost_usd": 0.000319,
-      "metrics_latency_ms": 6061.89,
+      "cost_usd": 0.000321,
+      "metrics_latency_ms": 4831.42,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -547,10 +547,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1661,
+      "tokens": 1667,
       "llm_calls": 2,
-      "cost_usd": 0.0003,
-      "metrics_latency_ms": 3383.0,
+      "cost_usd": 0.000304,
+      "metrics_latency_ms": 3654.71,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -577,10 +577,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1720,
+      "tokens": 1722,
       "llm_calls": 2,
-      "cost_usd": 0.000308,
-      "metrics_latency_ms": 3818.68,
+      "cost_usd": 0.00031,
+      "metrics_latency_ms": 2988.8,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -607,10 +607,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1691,
+      "tokens": 1695,
       "llm_calls": 2,
-      "cost_usd": 0.000303,
-      "metrics_latency_ms": 6101.79,
+      "cost_usd": 0.000306,
+      "metrics_latency_ms": 2910.49,
       "answer_excerpt": "I couldn't find an answer to this question in the TechStore policy documents. I can answer questions about shipping, returns, refunds, cancellations and warranty policies."
     },
     {
@@ -640,7 +640,7 @@
       "tokens": 1951,
       "llm_calls": 2,
       "cost_usd": 0.000348,
-      "metrics_latency_ms": 4146.32,
+      "metrics_latency_ms": 3631.14,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     },
     {
@@ -667,10 +667,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1976,
+      "tokens": 1980,
       "llm_calls": 2,
-      "cost_usd": 0.000356,
-      "metrics_latency_ms": 2904.02,
+      "cost_usd": 0.000359,
+      "metrics_latency_ms": 26329.87,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     },
     {
@@ -697,10 +697,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 2006,
+      "tokens": 1995,
       "llm_calls": 2,
-      "cost_usd": 0.000367,
-      "metrics_latency_ms": 2931.88,
+      "cost_usd": 0.000361,
+      "metrics_latency_ms": 9003.54,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     },
     {
@@ -727,10 +727,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 2034,
+      "tokens": 2037,
       "llm_calls": 2,
-      "cost_usd": 0.00036,
-      "metrics_latency_ms": 3693.76,
+      "cost_usd": 0.000362,
+      "metrics_latency_ms": 4285.31,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     },
     {
@@ -757,10 +757,10 @@
       "method": "llm",
       "llm_fallback": false,
       "fallback_reason": "",
-      "tokens": 1943,
+      "tokens": 1944,
       "llm_calls": 2,
-      "cost_usd": 0.000352,
-      "metrics_latency_ms": 2769.64,
+      "cost_usd": 0.000353,
+      "metrics_latency_ms": 8236.05,
       "answer_excerpt": "پاسخی برای این پرسش در اسناد سیاست‌های TechStore پیدا نکردم. می‌توانم درباره سیاست‌های ارسال، بازگشت کالا، بازپرداخت، لغو سفارش و گارانتی پاسخ دهم."
     }
   ]
